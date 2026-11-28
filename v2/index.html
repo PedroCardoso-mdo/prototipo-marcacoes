@@ -48,6 +48,7 @@ h1{font-family:'EB Garamond',serif;font-weight:400;font-size:30px;color:var(--es
 .c.s{border-radius:0}
 .c:not(.x){touch-action:none}
 .c.x{touch-action:pan-y}
+body.rola .c:not(.x){touch-action:pan-y}
 .c.h{margin-top:4px}
 .c.x{background:repeating-linear-gradient(-45deg,#fff 0 3px,#e2dbd4 3px 4px);cursor:not-allowed}
 .c.s{background:var(--esc)}
@@ -264,11 +265,13 @@ function ajustar(){const g=document.querySelector('.cols .grelha');if(!g)return;
   const topo=g.getBoundingClientRect().top+scrollY;const livre=innerHeight-bar-topo-14;
   const n=MANHA.length,v=Math.max(28,Math.min(40,Math.floor((livre-(n-1)*4)/n)));
   document.documentElement.style.setProperty('--bt',v+'px');
-  document.documentElement.style.setProperty('--fundo',(bar+14)+'px');}
+  document.documentElement.style.setProperty('--fundo',(bar+14)+'px');
+  // se não cabe, o dedo rola a página; as horas marcam-se com toques
+  document.body.classList.toggle('rola',document.documentElement.scrollHeight>innerHeight+1);}
 addEventListener('resize',()=>{if(document.body.classList.contains('p1'))ajustar();});
 // pintar não muda a cor do dia de cima enquanto se arrasta; muda no fim
 function marcarDia(){const b=document.querySelector(`.dc[data-d="${dia}"]`);if(b)b.classList.toggle('tem',temHoras(dia));}
-let modo=null,ult=null,aRolar=false;
+let modo=null,ult=null,aRolar=false,toque=null;
 // a pintar perto do topo ou do fundo do ecrã, a página rola devagar (sem saltos)
 function rolar(){if(aRolar)return;aRolar=true;(function passo(){if(!modo||!ult){aRolar=false;return;}
   const y=ult[1],M=70;let v=0;if(y<M)v=-Math.ceil((M-y)/7);else if(y>innerHeight-M)v=Math.ceil((y-(innerHeight-M))/7);
@@ -276,9 +279,13 @@ function rolar(){if(aRolar)return;aRolar=true;(function passo(){if(!modo||!ult){
 function aplicar(el){if(!el||!el.dataset||!el.dataset.k||el.classList.contains('x'))return;
   if(modo==='p'){esc.add(el.dataset.k);el.classList.add('s');}else{esc.delete(el.dataset.k);el.classList.remove('s');}prog();}
 function ligar(){document.querySelectorAll('.grelha').forEach(g=>{
-  g.onpointerdown=e=>{if(!e.target.closest('.c')||e.target.closest('.c.x'))return;    const el=e.target.closest('.c');if(!el||el.classList.contains('x'))return;modo=el.classList.contains('s')?'a':'p';aplicar(el);g.setPointerCapture&&g.setPointerCapture(e.pointerId);e.preventDefault();};
+  g.onpointerdown=e=>{if(!e.target.closest('.c')||e.target.closest('.c.x'))return;
+    if(document.body.classList.contains('rola')&&e.pointerType!=='mouse'){toque=[e.target.closest('.c'),e.clientX,e.clientY];return;}    const el=e.target.closest('.c');if(!el||el.classList.contains('x'))return;modo=el.classList.contains('s')?'a':'p';aplicar(el);g.setPointerCapture&&g.setPointerCapture(e.pointerId);e.preventDefault();};
   g.onpointermove=e=>{if(!modo)return;ult=[e.clientX,e.clientY];aplicar(document.elementFromPoint(e.clientX,e.clientY));};
-  g.onpointerup=g.onpointercancel=()=>{modo=null;ult=null;marcarDia();contar();};
+  g.onpointercancel=()=>{toque=null;modo=null;ult=null;};
+  g.onpointerup=e=>{if(toque){const[el,x,y]=toque;toque=null;
+      if(Math.hypot(e.clientX-x,e.clientY-y)<10){modo=el.classList.contains('s')?'a':'p';aplicar(el);}}
+    modo=null;ult=null;marcarDia();contar();};
 });}
 // deslizar para o lado no título da semana (no telemóvel)
 let sx=null;document.addEventListener('touchstart',e=>{if(e.target.closest('.semtit'))sx=e.touches[0].clientX;},{passive:true});
