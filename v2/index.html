@@ -244,10 +244,12 @@ function montar(){
   h+='<div class="cols">'+col('MANHÃ',MANHA)+col('TARDE',TARDE)+'</div>';
   box.innerHTML=h;
   box.querySelectorAll('.dc:not(.off)').forEach(b=>b.onclick=()=>irDia(+b.dataset.d));
-  ajustar();const cur=box.querySelector('.dc.cur');if(cur)cur.scrollIntoView({inline:'center',block:'nearest',behavior:montado?'smooth':'auto'});montado=true;
+  ajustar();const fila=box.querySelector('.dias'),cur=box.querySelector('.dc.cur');fila.scrollLeft=xDias;
+  if(cur){const alvo=Math.max(0,cur.offsetLeft-fila.offsetLeft-(fila.clientWidth-cur.offsetWidth)/2);fila.scrollTo({left:alvo,behavior:montado?'smooth':'auto'});}
+  fila.onscroll=()=>{xDias=fila.scrollLeft;};montado=true;
   ligar();contar();
 }
-let montado=false;
+let montado=false,xDias=0;
 // os botões das horas ficam da altura que cabe no ecrã (entre 28 e 40 px); só se não couber, rola
 function ajustar(){const g=document.querySelector('.cols .grelha');if(!g)return;
   const bar=document.getElementById('barra').offsetHeight||78;
