@@ -116,17 +116,6 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
   body.p2 .marcar>div:first-child{display:none}
   body.p2 .resumo{display:block;background:none;padding:0;margin:0 0 4px}
 }
-/* PC: também em dois passos; primeiro as duas semanas, depois a morada sozinha */
-body.p1 #form{display:none}
-body.p1 .marcar,body.p2 .marcar{grid-template-columns:minmax(0,1fr)}
-body.p1 .barra,body.p2 .barra{display:flex}
-body.p2 #enviar,body.p2 #conta{display:none}
-body.p1 main,body.p2 main{padding-bottom:110px}
-body.p2 .etapas{display:none}
-body.p2 .marcar>div:first-child{display:none}
-body.p2 .resumo{display:block;background:none;padding:0;margin:0 0 4px}
-body.p2 #form{max-width:440px;width:100%;margin:0 auto}
-@media (min-width:821px){.barra .lin{max-width:640px;width:100%;margin:0 auto;padding:14px 16px}body.p1 .lead,body.p2 .lead{margin-bottom:18px}}
 .barra{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
 .barra .prog{height:5px;background:#e6e1dc}
 .barra .prog i{display:block;height:100%;width:0;background:var(--esc);transition:width .25s ease-out}
@@ -273,7 +262,7 @@ document.getElementById('enviar').onclick=()=>{const av=document.getElementById(
     if(barraPasso===2)document.getElementById('conta2').innerHTML='<span class="ps">PASSO 2 DE 2</span><b style="color:#a33">Falta a morada</b>';return;}
   av.textContent='';document.getElementById('progi').style.width='100%';setTimeout(()=>trocar(()=>mostrar('feito')),300);};
 document.getElementById('editar').onclick=()=>trocar(()=>mostrar(estadoInst?'instalar':'marcar'));
-const telemovel=()=>true;   // os dois passos (horas, depois morada) também no PC
+const telemovel=()=>innerWidth<=820;
 function passo(n){const lead=document.getElementById('lead');const tel=telemovel();
   if(tel&&n===1)lead.textContent=estadoInst?'Quando podemos ir?':'Quando nos pode receber?';
   if(tel&&n===2)lead.textContent='A morada para a visita';
