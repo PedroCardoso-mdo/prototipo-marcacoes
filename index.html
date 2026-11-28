@@ -46,11 +46,11 @@ h1{font-family:'EB Garamond',serif;font-weight:400;font-size:30px;color:var(--es
 .grelha{display:grid;grid-template-columns:repeat(7,1fr);gap:3px 5px;user-select:none;-webkit-user-select:none}
 .dia{text-align:center;font-size:11px;color:#a39a92;padding-bottom:4px;line-height:1.2}
 .dia b{display:block;font-size:15px;color:var(--esc);font-weight:600}
-.c{height:var(--cel,22px);background:#fff;box-shadow:inset 0 0 0 1px #d3cbc2;border-radius:4px;cursor:pointer}
+.c{height:var(--cel,22px);background:#fff;box-shadow:inset 0 0 0 1px #bfb5ab;border-radius:4px;cursor:pointer}
 .c:not(.x){touch-action:none}
 .c.x{touch-action:pan-y}
 .c.h{margin-top:4px}
-.c.x{background:#ece7e1;box-shadow:none;cursor:default}
+.c.x{background:#e3ddd5;box-shadow:none;cursor:default}
 .c.s{background:var(--esc);box-shadow:none}
 .horas{display:grid;gap:3px;font-size:11px;color:#a39a92;text-align:right;padding-right:6px}
 .comhoras{display:grid;grid-template-columns:40px minmax(0,1fr)}
@@ -125,13 +125,13 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 .tg-s::-webkit-scrollbar{display:none}
 .tg-in{display:flex;gap:4px;width:max-content}
 .tg-d{flex:none;width:var(--dw);scroll-snap-align:start}
-.tg-d.dom .dia{cursor:default}.tg-d.w2{margin-left:14px}
+.tg-d.dom .dia{cursor:default}.tg-d.w2{margin-left:8px}
 .tg-d .dia{height:36px;padding:0;cursor:pointer;white-space:nowrap}
 .tg-d.dom .dia b{color:#b9b0a7}
 .tg .c{height:var(--cel);margin-bottom:var(--gap,2px);border-radius:4px;touch-action:manipulation!important}
-.tg .c{background:#fff;border:1px solid #d3cbc2;box-shadow:none}
+.tg .c{background:#fff;border:1px solid #bfb5ab;box-shadow:none}
 .tg .c.s{background:var(--esc);border-color:var(--esc)}
-.tg .c.x{background:#ece7e1;border-color:transparent;cursor:default}
+.tg .c.x{background:#e3ddd5;border-color:transparent;cursor:default}
 .tg-d .dia{font-size:12px;color:#a39a92}.tg-d .dia b{font-size:18px}
 .tg-h div{font-size:11px;color:#a39a92}
 body.p1 .legenda{display:none}
@@ -171,7 +171,7 @@ body.p1 .lead{height:26px;line-height:26px}
   <section id="v-marcar" class="marcar">
     <div>
       <div class="semanas" id="semanas"></div>
-      <div class="legenda"><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #d3cbc2"></i>livre</span><span><i style="background:var(--esc)"></i>posso</span><span><i style="background:#ece7e1"></i>indisponível</span></div>
+      <div class="legenda"><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #bfb5ab"></i>livre</span><span><i style="background:var(--esc)"></i>posso</span><span><i style="background:#e3ddd5"></i>indisponível</span></div>
     </div>
     <div class="form" id="form">
       <div class="resumo" id="resumo"></div>
