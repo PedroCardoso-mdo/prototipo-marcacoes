@@ -102,7 +102,8 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 @media all{
   main{padding:16px 16px 32px}
   h1{font-size:26px}
-  .marcar{grid-template-columns:1fr;gap:18px}
+  .marcar{grid-template-columns:minmax(0,1fr);gap:18px}
+  .marcar>div{min-width:0}
   .semanas{display:block}
   .semana:not(.vis){display:none}
   .semtit button{display:block}
