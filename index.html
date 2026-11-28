@@ -243,6 +243,10 @@ function montarTel(box){
     if(!dom)h+=HORAS.map(m=>{const k=d+'-'+m;return `<div class="c${indisp(d,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}"></div>`;}).join('');
     h+='</div>';}
   box.innerHTML=h+'</div></div></div>';
+  // os quadrados enchem o ecrã até à barra de baixo; nunca menos de 30 px (se não couber, a página rola)
+  { const tg0=box.querySelector('.tg'),top=tg0.getBoundingClientRect().top+scrollY+36;
+    const livre=innerHeight-top-document.getElementById('barra').offsetHeight-14;
+    tg0.style.setProperty('--cel',Math.max(30,Math.min(48,Math.floor((livre-3*HORAS.length)/HORAS.length)))+'px'); }
   const ir=n=>{const v=Math.max(0,Math.min(1,semVis+n));if(v===semVis)return;semVis=v;montar();};
   document.getElementById('tgA').onclick=()=>ir(-1);document.getElementById('tgS').onclick=()=>ir(1);
   // deslizar o dedo para o lado na grelha também muda de semana
