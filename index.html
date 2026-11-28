@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>fetch('versao.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{v=v.trim();const q=new URLSearchParams(location.search);if(v&&q.get('v')!==v){q.set('v',v);location.replace(location.pathname+'?'+q);}}).catch(()=>{});</script>
 <script>(function(){const q=new URLSearchParams(location.search);if(q.get('de')!=='v2')return;const ir=()=>{if(innerWidth<=820){q.delete('de');location.replace('v2/?'+q);}};ir();addEventListener('resize',ir);})();</script>
 <meta name="robots" content="noindex, nofollow">
 <title>Marcação — Atelier de Cortinas</title>
