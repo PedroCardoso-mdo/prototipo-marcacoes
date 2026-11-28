@@ -128,7 +128,7 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 .tg-d.dom .dia{cursor:default}.tg-d.w2{margin-left:8px}
 .tg-d .dia{height:36px;padding:0;cursor:pointer;white-space:nowrap}
 .tg-d.dom .dia b{color:#b9b0a7}
-.tg .c{height:var(--cel);margin-bottom:var(--gap,2px);border-radius:4px;touch-action:manipulation!important}
+.tg .c{height:var(--cel);margin-bottom:var(--gap,2px);border-radius:4px;touch-action:pan-x!important}
 .tg .c{background:#fff;border:1px solid #bfb5ab;box-shadow:none}
 .tg .c.s{background:var(--esc);border-color:var(--esc)}
 .tg .c.x{background:#e3ddd5;border-color:transparent;cursor:default}
@@ -142,7 +142,7 @@ body.p1 .legenda{display:none}
 .tgres span{flex:none;display:flex;align-items:center;background:var(--bege);color:var(--esc);border-radius:13px;padding:0 10px;font-size:12px}
 .tgres span b{font-weight:600;margin-right:6px}
 body.p1 .lead{height:26px;line-height:26px}
-.tgnav button{width:32px;height:32px;border:0;border-radius:50%;background:var(--esc);color:#fff;font-size:18px;line-height:1;cursor:pointer;transition:opacity .2s}
+.tgnav button{width:26px;height:26px;border:0;border-radius:50%;background:var(--esc);color:#fff;font-size:15px;line-height:1;cursor:pointer;transition:opacity .2s}
 .tgnav button.off{opacity:.15;pointer-events:none}
 .tgbar{height:2px;background:#efebe6;border-radius:2px;margin:2px 0 8px 34px;position:relative;overflow:hidden}
 .tgbar i{position:absolute;top:0;bottom:0;background:var(--esc);border-radius:2px;transition:left .1s}
@@ -267,8 +267,15 @@ function montarTel(box){
   document.getElementById('tgA').onclick=()=>passar(-1);document.getElementById('tgS').onclick=()=>passar(1);
   sc.onscroll=()=>{xTel=sc.scrollLeft;fim();};fim();
   if(!tgVisto){tgVisto=true;setTimeout(()=>{sc.scrollTo({left:80,behavior:'smooth'});setTimeout(()=>sc.scrollTo({left:0,behavior:'smooth'}),550);},700);}
-  box.querySelectorAll('.tg .c:not(.x)').forEach(el=>el.onclick=()=>{const k=el.dataset.k;
-    if(esc.has(k)){esc.delete(k);el.classList.remove('s');}else{esc.add(k);el.classList.add('s');}contar();});
+  // tocar marca; arrastar para baixo ou para cima marca as seguintes do mesmo dia; para o lado não marca (desliza a fila)
+  let pm=null,col=null;const marca=el=>{if(!el||!el.dataset||!el.dataset.k||el.classList.contains('x'))return;
+    if(pm==='p'){esc.add(el.dataset.k);el.classList.add('s');}else{esc.delete(el.dataset.k);el.classList.remove('s');}};
+  const fila=box.querySelector('.tg-in');
+  fila.onpointerdown=e=>{const el=e.target.closest('.c');if(!el||el.classList.contains('x'))return;
+    pm=el.classList.contains('s')?'a':'p';col=el.parentNode;marca(el);prog();fila.setPointerCapture&&fila.setPointerCapture(e.pointerId);};
+  fila.onpointermove=e=>{if(!pm)return;const r=col.getBoundingClientRect();
+    const el=document.elementFromPoint(r.left+r.width/2,e.clientY);if(el&&el.parentNode===col){marca(el);prog();}};
+  fila.onpointerup=fila.onpointercancel=()=>{if(pm){pm=null;col=null;contar();}};
   // tocar no dia marca (ou desmarca) as horas livres desse dia
   box.querySelectorAll('.tg-d:not(.dom) .dia').forEach(el=>el.onclick=()=>{const cs=[...el.parentNode.querySelectorAll('.c:not(.x)')];
     const tudo=cs.every(c=>c.classList.contains('s'));cs.forEach(c=>{tudo?esc.delete(c.dataset.k):esc.add(c.dataset.k);c.classList.toggle('s',!tudo);});contar();});
