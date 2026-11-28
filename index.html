@@ -121,11 +121,11 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 .tg-h{flex:none;width:34px;font-size:11px;color:var(--mut);text-align:right;padding-right:6px}
 .tg-h div{height:var(--cel);margin-bottom:var(--gap,2px);line-height:1;display:flex;align-items:center;justify-content:flex-end}
 .horas>div{display:flex;align-items:center;justify-content:flex-end}
-.tg-s{flex:1;min-width:0}
+.tg-s{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
 .tg-s::-webkit-scrollbar{display:none}
-.tg-in{display:flex;gap:4px}
-.tg-d{flex:1;min-width:0}
-.tg-d.dom{flex:0 0 18px}.tg-d.w2{margin-left:14px}
+.tg-in{display:flex;gap:4px;width:max-content}
+.tg-d{flex:none;width:var(--dw);scroll-snap-align:start}
+.tg-d.dom{width:24px}.tg-d.w2{margin-left:14px}
 .tg-d .dia{height:36px;padding:0;cursor:pointer;white-space:nowrap}
 .tg-d.dom .dia{cursor:default}.tg-d.dom .dia b{color:#cfc8c1;font-weight:400;font-size:12px}
 .tg .c{height:var(--cel);margin-bottom:var(--gap,2px);border-radius:4px;touch-action:manipulation!important}
@@ -135,14 +135,13 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 .tg-d .dia{font-size:11px;color:#a39a92}.tg-d .dia b{font-size:16px}
 .tg-h div{font-size:11px;color:#a39a92}
 body.p1 .legenda{display:none}
-.tg{--cel:30px;--gap:3px}
-.tgnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.tgnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px 34px}
 .tgnav span{font-size:14px;color:var(--esc)}
 .tgnav button{width:32px;height:32px;border:0;border-radius:50%;background:var(--esc);color:#fff;font-size:18px;line-height:1;cursor:pointer;transition:opacity .2s}
 .tgnav button.off{opacity:.15;pointer-events:none}
 .tgbar{height:2px;background:#efebe6;border-radius:2px;margin:0 0 2px 34px;position:relative;overflow:hidden}
 .tgbar i{position:absolute;top:0;bottom:0;background:var(--esc);border-radius:2px;transition:left .1s}
-/*sem esbatido*/.tg::after{display:none;content:'';position:absolute;top:0;bottom:0;right:-16px;width:26px;background:linear-gradient(-90deg,#fff,rgba(255,255,255,0));pointer-events:none;transition:opacity .2s}
+.tg::after{content:'';position:absolute;top:0;bottom:0;right:-16px;width:26px;background:linear-gradient(-90deg,#fff,rgba(255,255,255,0));pointer-events:none;transition:opacity .2s}
 .tg.fim::after{opacity:0}
 .barra{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
 .barra .prog{height:5px;background:#e6e1dc}
@@ -234,26 +233,35 @@ function indisp(d,m){const dow=(d%7);if(dow===0)return true;
 const esc=new Set();let semVis=0;
 let xTel=0,tgVisto=false;
 function montarTel(box){
-  // telemóvel: uma semana inteira à vista (sem deslizar para o lado); setas pretas para a outra; a página rola na vertical
-  const w=semVis,a=new Date(INI);a.setDate(a.getDate()+w*7);const b=new Date(a);b.setDate(b.getDate()+6);
-  let h=`<div class="tgnav"><button id="tgA" aria-label="Semana anterior" class="${w===0?'off':''}">‹</button><span>${a.getDate()} ${MES[a.getMonth()]} – ${b.getDate()} ${MES[b.getMonth()]}</span><button id="tgS" aria-label="Semana seguinte" class="${w===1?'off':''}">›</button></div>`;
-  h+='<div class="tg"><div class="tg-h"><div style="height:36px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
-  for(let i=0;i<7;i++){const d=w*7+i;const dt=new Date(INI);dt.setDate(dt.getDate()+d);const dom=dt.getDay()===0;
-    h+=`<div class="tg-d${dom?' dom':''}" data-d="${d}"><div class="dia">${dom?'':DS[dt.getDay()]}<b>${dt.getDate()}</b></div>`;
+  let h='<div class="tgnav"><button id="tgA" aria-label="Dias anteriores">‹</button><span id="tgT"></span><button id="tgS" aria-label="Dias seguintes">›</button></div><div class="tgbar"><i id="tgI"></i></div><div class="tg"><div class="tg-h"><div style="height:36px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
+  for(let d=0;d<14;d++){const dt=new Date(INI);dt.setDate(dt.getDate()+d);const dom=dt.getDay()===0;
+    h+=`<div class="tg-d${dom?' dom':''}${d===7?' w2':''}" data-d="${d}"><div class="dia">${dom?'':DS[dt.getDay()]}<b>${dt.getDate()}</b></div>`;
     if(!dom)h+=HORAS.map(m=>{const k=d+'-'+m;return `<div class="c${indisp(d,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}"></div>`;}).join('');
     h+='</div>';}
   box.innerHTML=h+'</div></div></div>';
-  // os quadrados enchem o ecrã até à barra de baixo; nunca menos de 30 px (se não couber, a página rola)
-  { const tg0=box.querySelector('.tg'),top=tg0.getBoundingClientRect().top+scrollY+36;
-    const livre=innerHeight-top-document.getElementById('barra').offsetHeight-14;
-    tg0.style.setProperty('--cel',Math.max(30,Math.min(48,Math.floor((livre-3*HORAS.length)/HORAS.length)))+'px'); }
-  const ir=n=>{const v=Math.max(0,Math.min(1,semVis+n));if(v===semVis)return;semVis=v;montar();};
-  document.getElementById('tgA').onclick=()=>ir(-1);document.getElementById('tgS').onclick=()=>ir(1);
-  // deslizar o dedo para o lado na grelha também muda de semana
-  const tg=box.querySelector('.tg');let x0=null,y0=null;
-  tg.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
-  tg.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
-    if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))ir(dx<0?1:-1);});
+  const tg=box.querySelector('.tg'),sc=box.querySelector('.tg-s');
+  const top=sc.getBoundingClientRect().top+36;  // (as setas e a barrinha já estão por cima)
+  const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-30;
+  // as horas encolhem até caber sempre (em ecrãs baixos também o espaço entre elas)
+  const gap=livre/HORAS.length<22?1:2;tg.style.setProperty('--gap',gap+'px');
+  tg.style.setProperty('--cel',Math.max(12,Math.min(40,Math.floor((livre-gap*HORAS.length)/HORAS.length)))+'px');
+  tg.style.setProperty('--dw',Math.floor((sc.clientWidth-16-5*4)/5.4)+'px');
+  sc.scrollLeft=xTel;
+  // em cima: que dias estão à vista, setas pretas e uma barrinha que mostra onde se está nas duas semanas
+  const cols=[...box.querySelectorAll('.tg-d')];
+  const fim=()=>{const x=sc.scrollLeft,max=sc.scrollWidth-sc.clientWidth;tg.classList.toggle('fim',x>max-4);
+    document.getElementById('tgA').classList.toggle('off',x<4);document.getElementById('tgS').classList.toggle('off',x>max-4);
+    const vis=cols.filter(c=>!c.classList.contains('dom')&&c.offsetLeft-sc.offsetLeft+c.offsetWidth/2>x&&c.offsetLeft-sc.offsetLeft+c.offsetWidth/2<x+sc.clientWidth-16);
+    if(vis.length){const dt=d=>{const t=new Date(INI);t.setDate(t.getDate()+ +d.dataset.d);return t;};const a=dt(vis[0]),b=dt(vis[vis.length-1]);
+      document.getElementById('tgT').textContent=a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} ${MES[b.getMonth()]}`:`${a.getDate()} ${MES[a.getMonth()]} – ${b.getDate()} ${MES[b.getMonth()]}`;}
+    const I=document.getElementById('tgI'),w=sc.clientWidth/sc.scrollWidth*100;I.style.width=w+'%';I.style.left=(max?x/max*(100-w):0)+'%';};
+  // as setas andam 4 dias e param no início de um dia
+  const passar=n=>{const xs=cols.map(c=>c.offsetLeft-cols[0].offsetLeft);const x=sc.scrollLeft;
+    let i=xs.findIndex(v=>v>=x-2);if(i<0)i=xs.length-1;i=Math.max(0,Math.min(xs.length-1,i+4*n));
+    sc.scrollTo({left:xs[i],behavior:'smooth'});};
+  document.getElementById('tgA').onclick=()=>passar(-1);document.getElementById('tgS').onclick=()=>passar(1);
+  sc.onscroll=()=>{xTel=sc.scrollLeft;fim();};fim();
+  if(!tgVisto){tgVisto=true;setTimeout(()=>{sc.scrollTo({left:80,behavior:'smooth'});setTimeout(()=>sc.scrollTo({left:0,behavior:'smooth'}),550);},700);}
   box.querySelectorAll('.tg .c:not(.x)').forEach(el=>el.onclick=()=>{const k=el.dataset.k;
     if(esc.has(k)){esc.delete(k);el.classList.remove('s');}else{esc.add(k);el.classList.add('s');}contar();});
   // tocar no dia marca (ou desmarca) as horas livres desse dia
