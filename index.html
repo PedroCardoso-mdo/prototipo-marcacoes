@@ -141,7 +141,6 @@ body.p1 .legenda{display:none}
 .tgres::-webkit-scrollbar{display:none}
 .tgres span{flex:none;display:flex;align-items:center;background:var(--bege);color:var(--esc);border-radius:13px;padding:0 10px;font-size:12px}
 .tgres span b{font-weight:600;margin-right:6px}
-body.p1.temres .lead{display:none}
 body.p1 .lead{height:26px;line-height:26px}
 .tgnav button{width:32px;height:32px;border:0;border-radius:50%;background:var(--esc);color:#fff;font-size:18px;line-height:1;cursor:pointer;transition:opacity .2s}
 .tgnav button.off{opacity:.15;pointer-events:none}
@@ -239,15 +238,15 @@ function indisp(d,m){const dow=(d%7);if(dow===0)return true;
 const esc=new Set();let semVis=0;
 let xTel=0,tgVisto=false;
 function montarTel(box){
-  let h='<div class="tgres" id="tgRes"></div><div class="tgnav"><button id="tgA" aria-label="Dias anteriores">‹</button><span id="tgT"></span><button id="tgS" aria-label="Dias seguintes">›</button></div><div class="tgbar"><i id="tgI"></i></div><div class="tg"><div class="tg-h"><div style="height:36px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
+  let h='<div class="tgnav"><button id="tgA" aria-label="Dias anteriores">‹</button><span id="tgT"></span><button id="tgS" aria-label="Dias seguintes">›</button></div><div class="tgbar"><i id="tgI"></i></div><div class="tg"><div class="tg-h"><div style="height:36px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
   for(let d=0;d<14;d++){const dt=new Date(INI);dt.setDate(dt.getDate()+d);const dom=dt.getDay()===0;
     h+=`<div class="tg-d${dom?' dom':''}${d===7?' w2':''}" data-d="${d}"><div class="dia">${dom?'':DS[dt.getDay()]}<b>${dt.getDate()}</b></div>`;
     if(!dom)h+=HORAS.map(m=>{const k=d+'-'+m;return `<div class="c${indisp(d,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}"></div>`;}).join('');
     h+='</div>';}
-  box.innerHTML=h+'</div></div></div>';resumoTel();
+  box.innerHTML=h+'</div></div></div>';
   const tg=box.querySelector('.tg'),sc=box.querySelector('.tg-s');
   const top=sc.getBoundingClientRect().top+36;  // (as setas e a barrinha já estão por cima)
-  const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-22;
+  const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-12;
   // as horas encolhem até caber sempre (em ecrãs baixos também o espaço entre elas)
   const gap=livre/HORAS.length<22?1:2;tg.style.setProperty('--gap',gap+'px');
   tg.style.setProperty('--cel',Math.max(12,Math.min(44,(livre-gap*HORAS.length)/HORAS.length))+'px');
@@ -331,7 +330,7 @@ function resumoTel(){const r=document.getElementById('tgRes');if(!r)return;
     for(const m of ms.slice(1).concat([null])){if(m!==p+30){out.push(`${hh(i0)}–${hh(p+30)}`);i0=m;}p=m;}
     const dt=new Date(INI);dt.setDate(dt.getDate()+d);return `<span><b>${DS[dt.getDay()]} ${dt.getDate()}</b>${out.join(', ')}</span>`;}).join('');
   r.style.display=ds.length?'':'none';document.body.classList.toggle('temres',ds.length>0);}
-function contar(){resumoTel();if(typeof prog==='function')try{prog()}catch(e){}const n=periodos().length;const h=(esc.size/2).toLocaleString('pt-PT');
+function contar(){if(typeof prog==='function')try{prog()}catch(e){}const n=periodos().length;const h=(esc.size/2).toLocaleString('pt-PT');
   const ps=estadoInst?'':`<span class="ps">PASSO ${barraPasso} DE 2</span>`;
   document.getElementById('conta2').innerHTML=ps+(barraPasso===2?'<b>A morada</b>':'<b>As horas</b>');}
 document.getElementById('cp').oninput=e=>{let v=e.target.value.replace(/\D/g,'').slice(0,7);if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4);e.target.value=v;};
@@ -346,7 +345,7 @@ const telemovel=()=>innerWidth<=820;
 let eraTel=telemovel();addEventListener('resize',()=>{const t=telemovel();if(t===eraTel)return;eraTel=t;
   if(!document.getElementById('v-marcar').classList.contains('oculto'))mostrar(estadoInst?'instalar':'marcar');});
 function passo(n){const lead=document.getElementById('lead');const tel=telemovel();
-  if(tel&&n===1)lead.textContent=estadoInst?'Quando podemos ir?':'Quando nos pode receber?';
+  if(tel&&n===1)lead.textContent=estadoInst?'Quando podemos ir?':'Indique os intervalos de disponibilidade';
   if(tel&&n===2)lead.textContent='A morada para a visita';
   barraPasso=n;prog();
 document.body.classList.toggle('p1',telemovel()&&n===1);document.body.classList.toggle('p2',telemovel()&&n===2);
