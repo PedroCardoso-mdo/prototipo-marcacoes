@@ -268,14 +268,20 @@ function montarTel(box){
   sc.onscroll=()=>{xTel=sc.scrollLeft;fim();};fim();
   if(!tgVisto){tgVisto=true;setTimeout(()=>{sc.scrollTo({left:80,behavior:'smooth'});setTimeout(()=>sc.scrollTo({left:0,behavior:'smooth'}),550);},700);}
   // tocar marca; arrastar para baixo ou para cima marca as seguintes do mesmo dia; para o lado não marca (desliza a fila)
-  let pm=null,col=null;const marca=el=>{if(!el||!el.dataset||!el.dataset.k||el.classList.contains('x'))return;
+  // (só começa a marcar quando se sabe a direção: deslizar para o lado não marca nada)
+  let pm=null,col=null,ini=null,el0=null;const marca=el=>{if(!el||!el.dataset||!el.dataset.k||el.classList.contains('x'))return;
     if(pm==='p'){esc.add(el.dataset.k);el.classList.add('s');}else{esc.delete(el.dataset.k);el.classList.remove('s');}};
   const fila=box.querySelector('.tg-in');
   fila.onpointerdown=e=>{const el=e.target.closest('.c');if(!el||el.classList.contains('x'))return;
-    pm=el.classList.contains('s')?'a':'p';col=el.parentNode;marca(el);prog();fila.setPointerCapture&&fila.setPointerCapture(e.pointerId);};
-  fila.onpointermove=e=>{if(!pm)return;const r=col.getBoundingClientRect();
-    const el=document.elementFromPoint(r.left+r.width/2,e.clientY);if(el&&el.parentNode===col){marca(el);prog();}};
-  fila.onpointerup=fila.onpointercancel=()=>{if(pm){pm=null;col=null;contar();}};
+    el0=el;col=el.parentNode;ini=[e.clientX,e.clientY];pm=null;};
+  fila.onpointermove=e=>{if(!el0)return;
+    if(!pm){const dx=Math.abs(e.clientX-ini[0]),dy=Math.abs(e.clientY-ini[1]);if(dy<6||dy<dx)return;
+      pm=el0.classList.contains('s')?'a':'p';marca(el0);fila.setPointerCapture&&fila.setPointerCapture(e.pointerId);}
+    const r=col.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,e.clientY);
+    if(el&&el.parentNode===col){marca(el);prog();}};
+  fila.onpointerup=()=>{if(el0&&!pm){pm=el0.classList.contains('s')?'a':'p';marca(el0);}
+    if(el0){el0=null;pm=null;col=null;contar();}};
+  fila.onpointercancel=()=>{el0=null;pm=null;col=null;contar();};
   // tocar no dia marca (ou desmarca) as horas livres desse dia
   box.querySelectorAll('.tg-d:not(.dom) .dia').forEach(el=>el.onclick=()=>{const cs=[...el.parentNode.querySelectorAll('.c:not(.x)')];
     const tudo=cs.every(c=>c.classList.contains('s'));cs.forEach(c=>{tudo?esc.delete(c.dataset.k):esc.add(c.dataset.k);c.classList.toggle('s',!tudo);});contar();});
