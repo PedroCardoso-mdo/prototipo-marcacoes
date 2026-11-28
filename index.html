@@ -125,9 +125,9 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 .tg-s::-webkit-scrollbar{display:none}
 .tg-in{display:flex;gap:4px;width:max-content}
 .tg-d{flex:none;width:var(--dw);scroll-snap-align:start}
-.tg-d.dom{width:24px}.tg-d.w2{margin-left:14px}
+.tg-d.dom .dia{cursor:default}.tg-d.w2{margin-left:14px}
 .tg-d .dia{height:36px;padding:0;cursor:pointer;white-space:nowrap}
-.tg-d.dom .dia{cursor:default}.tg-d.dom .dia b{color:#cfc8c1;font-weight:400;font-size:12px}
+.tg-d.dom .dia b{color:#b9b0a7}
 .tg .c{height:var(--cel);margin-bottom:var(--gap,2px);border-radius:4px;touch-action:manipulation!important}
 .tg .c{background:#fff;border:1px solid #d3cbc2;box-shadow:none}
 .tg .c.s{background:var(--esc);border-color:var(--esc)}
@@ -240,8 +240,8 @@ let xTel=0,tgVisto=false;
 function montarTel(box){
   let h='<div class="tgnav"><button id="tgA" aria-label="Dias anteriores">‹</button><span id="tgT"></span><button id="tgS" aria-label="Dias seguintes">›</button></div><div class="tgbar"><i id="tgI"></i></div><div class="tg"><div class="tg-h"><div style="height:36px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
   for(let d=0;d<14;d++){const dt=new Date(INI);dt.setDate(dt.getDate()+d);const dom=dt.getDay()===0;
-    h+=`<div class="tg-d${dom?' dom':''}${d===7?' w2':''}" data-d="${d}"><div class="dia">${dom?'':DS[dt.getDay()]}<b>${dt.getDate()}</b></div>`;
-    if(!dom)h+=HORAS.map(m=>{const k=d+'-'+m;return `<div class="c${indisp(d,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}"></div>`;}).join('');
+    h+=`<div class="tg-d${dom?' dom':''}${d===7?' w2':''}" data-d="${d}"><div class="dia">${DS[dt.getDay()]}<b>${dt.getDate()}</b></div>`;
+    h+=HORAS.map(m=>{const k=d+'-'+m;return `<div class="c${indisp(d,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}"></div>`;}).join('');
     h+='</div>';}
   box.innerHTML=h+'</div></div></div>';
   const tg=box.querySelector('.tg'),sc=box.querySelector('.tg-s');
