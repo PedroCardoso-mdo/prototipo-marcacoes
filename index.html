@@ -278,7 +278,8 @@ function montarTel(box){
     if(!pm){const dx=Math.abs(e.clientX-ini[0]),dy=Math.abs(e.clientY-ini[1]);if(dy<6||dy<dx)return;
       pm=el0.classList.contains('s')?'a':'p';marca(el0);fila.setPointerCapture&&fila.setPointerCapture(e.pointerId);}
     const r=col.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,e.clientY);
-    if(el&&el.parentNode===col){marca(el);prog();}};
+    if(el&&el.parentNode===col&&el.dataset.k){const cs=[...col.querySelectorAll('.c')],a=cs.indexOf(el0),b=cs.indexOf(el);
+      cs.slice(Math.min(a,b),Math.max(a,b)+1).forEach(marca);prog();}};
   fila.onpointerup=()=>{if(el0&&!pm){pm=el0.classList.contains('s')?'a':'p';marca(el0);}
     if(el0){el0=null;pm=null;col=null;contar();}};
   fila.onpointercancel=()=>{el0=null;pm=null;col=null;contar();};
