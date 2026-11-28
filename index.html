@@ -170,8 +170,8 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 
   <section id="v-marcado" class="cartao oculto">
     <div class="kick" id="kick">VISITA MARCADA</div>
-    <div class="dia1">Quinta-feira<br>3 de dezembro</div>
-    <div class="hora">10h30</div>
+    <div class="dia1" id="m-dia">Quinta-feira<br>3 de dezembro</div>
+    <div class="hora" id="m-hora">10h30</div>
     <button class="btn2">Adicionar ao calendário</button>
   </section>
 
@@ -308,7 +308,11 @@ function mostrar(e){document.querySelectorAll('.proto button').forEach(b=>b.clas
     etapas(estadoInst?4:1,estadoInst?[null,'3 dez','5 dez','','']:null);}
   if(e==='enviado'){document.getElementById('v-enviado').classList.remove('oculto');lead.textContent='';
     const p=periodos();document.getElementById('lista').innerHTML=(p.length?p:['Quinta, 3 dez · 10h00–12h00','Segunda, 7 dez · 9h00–11h00']).join('<br>');etapas(1);}
-  if(e==='marcado'){document.getElementById('v-marcado').classList.remove('oculto');lead.textContent='';etapas(1,[null,'3 dez']);}
+  if(e==='marcado'||e==='colmarcada'){const col=e==='colmarcada';document.getElementById('v-marcado').classList.remove('oculto');lead.textContent='';
+    document.getElementById('kick').textContent=col?'COLOCAÇÃO MARCADA':'VISITA MARCADA';
+    document.getElementById('m-dia').innerHTML=col?'Terça-feira<br>12 de janeiro':'Quinta-feira<br>3 de dezembro';
+    document.getElementById('m-hora').textContent=col?'9h30':'10h30';
+    etapas(col?4:1,col?[null,'3 dez','5 dez','','12 jan']:[null,'3 dez']);}
   if(e==='opiniao'){document.getElementById('v-opiniao').classList.remove('oculto');lead.textContent='';etapas(5,[null,'3 dez','5 dez','','13 jan']);}
   if(e==='expirado'){document.getElementById('v-expirado').classList.remove('oculto');lead.textContent='';document.getElementById('etapas').style.display='none';}
 }
@@ -316,7 +320,7 @@ document.querySelectorAll('.proto button').forEach(b=>b.onclick=()=>mostrar(b.da
 addEventListener('resize',()=>montar());
 let NOME='Ana Silva',LOC='Porto';
 function nome(){const t=`${NOME} — ${LOC}`;nomeCab.innerHTML='';const b=document.createElement('b');b.textContent=NOME;const sm=document.createElement('small');sm.textContent=LOC;nomeCab.append(b,sm);nomeCab.title=t;nomeH1.textContent=t;}
-const SEQ=[['marcar','Ana Silva','Porto'],['enviado'],['marcado'],['instalar'],['opiniao'],['expirado'],['marcar','Maria Fernanda de Albuquerque Sousa Ribeiro','Vila Nova de Gaia']];
+const SEQ=[['marcar','Ana Silva','Porto'],['enviado'],['marcado'],['instalar'],['colmarcada'],['opiniao'],['expirado'],['marcar','Maria Fernanda de Albuquerque Sousa Ribeiro','Vila Nova de Gaia']];
 let iSeq=0;
 document.getElementById('proximo').onclick=()=>{iSeq=(iSeq+1)%SEQ.length;const[e,n,l]=SEQ[iSeq];
   if(n){NOME=n;LOC=l;nome();}if(e==='marcar'||e==='instalar'){esc.clear();['rua','num','andar','cp'].forEach(id=>document.getElementById(id).value='');escreveu=false;}
