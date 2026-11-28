@@ -275,9 +275,8 @@ const CAMPOS=['rua','num','cp','loc'];
 function campoOk(id){const v=document.getElementById(id).value.trim();return id==='cp'?/^\d{4}-\d{3}$/.test(v):!!v;}
 function prog(){let v;
   // passo 1: 35 % dele sem horas, 66 % dele com horas (Pedro)
-  // e vai subindo a cada meia hora pintada, até 66 % dele
-  if(estadoInst)v=Math.min(66,10+esc.size*5);
-  else if(barraPasso!==2)v=Math.min(0.66*50,0.35*50+esc.size*1.5);
+  if(estadoInst)v=esc.size?66:10;
+  else if(barraPasso!==2)v=(esc.size?0.66:0.35)*50;
   else if(!escreveu)v=50;
   else v=50+0.35*50+(95-50-0.35*50)*CAMPOS.filter(campoOk).length/CAMPOS.length;
   document.getElementById('progi').style.width=v+'%';}
