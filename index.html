@@ -236,7 +236,7 @@ function montarTel(box){
   const tg=box.querySelector('.tg'),sc=box.querySelector('.tg-s');
   const top=sc.getBoundingClientRect().top+40;
   const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-30;
-  tg.style.setProperty('--cel',Math.max(20,Math.min(40,Math.floor((livre-2*HORAS.length)/HORAS.length)))+'px');
+  tg.style.setProperty('--cel',Math.max(18,Math.min(40,Math.floor((livre-2*HORAS.length)/HORAS.length)))+'px');
   tg.style.setProperty('--dw',Math.floor((sc.clientWidth-16-4*4)/4.4)+'px');
   sc.scrollLeft=xTel;const fim=()=>tg.classList.toggle('fim',sc.scrollLeft>sc.scrollWidth-sc.clientWidth-4);
   sc.onscroll=()=>{xTel=sc.scrollLeft;fim();};fim();
