@@ -264,6 +264,9 @@ document.getElementById('enviar').onclick=()=>{const av=document.getElementById(
   av.textContent='';document.getElementById('progi').style.width='100%';setTimeout(()=>trocar(()=>mostrar('feito')),300);};
 document.getElementById('editar').onclick=()=>trocar(()=>mostrar(estadoInst?'instalar':'marcar'));
 const telemovel=()=>innerWidth<=820;
+// ao estreitar ou alargar a janela, passa a ser a página do telemóvel (por passos) ou a do PC (tudo junto)
+let eraTel=telemovel();addEventListener('resize',()=>{const t=telemovel();if(t===eraTel)return;eraTel=t;
+  if(!document.getElementById('v-marcar').classList.contains('oculto'))mostrar(estadoInst?'instalar':'marcar');});
 function passo(n){const lead=document.getElementById('lead');const tel=telemovel();
   if(tel&&n===1)lead.textContent=estadoInst?'Quando podemos ir?':'Quando nos pode receber?';
   if(tel&&n===2)lead.textContent='A morada para a visita';
