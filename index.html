@@ -117,6 +117,25 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
   body.p2 .marcar>div:first-child{display:none}
   body.p2 .resumo{display:block;background:none;padding:0;margin:0 0 4px}
 }
+.tg{display:flex;position:relative;user-select:none;-webkit-user-select:none}
+.tg-h{flex:none;width:34px;font-size:11px;color:var(--mut);text-align:right;padding-right:6px}
+.tg-h div{height:var(--cel);margin-bottom:2px;line-height:1}
+.tg-s{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px;scroll-snap-type:x proximity}
+.tg-s::-webkit-scrollbar{display:none}
+.tg-in{display:flex;gap:4px;width:max-content}
+.tg-d{flex:none;width:var(--dw);scroll-snap-align:start}
+.tg-d.dom{width:24px}.tg-d.w2{margin-left:14px}
+.tg-d .dia{height:40px;padding:0;cursor:pointer;white-space:nowrap}
+.tg-d.dom .dia{cursor:default}.tg-d.dom .dia b{color:#cfc8c1;font-weight:400;font-size:12px}
+.tg .c{height:var(--cel);margin-bottom:2px;border-radius:4px;touch-action:manipulation!important}
+.tg .c{background:#fff;border:1px solid #e9e4de}
+.tg .c.s{background:var(--esc);border-color:var(--esc)}
+.tg .c.x{background:#f7f5f2;border-color:transparent;cursor:default}
+.tg-d .dia{font-size:11px;color:#a39a92}.tg-d .dia b{font-size:16px}
+.tg-h div{font-size:11px;color:#a39a92}
+body.p1 .legenda{display:none}
+.tg::after{content:'';position:absolute;top:0;bottom:0;right:-16px;width:26px;background:linear-gradient(-90deg,#fff,rgba(255,255,255,0));pointer-events:none;transition:opacity .2s}
+.tg.fim::after{opacity:0}
 .barra{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
 .barra .prog{height:5px;background:#e6e1dc}
 .barra .prog i{display:block;height:100%;width:0;background:var(--esc);transition:width .25s ease-out}
@@ -205,8 +224,32 @@ function indisp(d,m){const dow=(d%7);if(dow===0)return true;
   if(d===6&&m>=13*60)return true; if(d===9&&m>=10*60&&m<11*60+30)return true;
   if(d===13&&m>=13*60)return true; if(m>=13*60&&m<14*60)return true; return false;}
 const esc=new Set();let semVis=0;
+let xTel=0,tgVisto=false;
+function montarTel(box){
+  let h='<div class="tg"><div class="tg-h"><div style="height:40px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
+  for(let d=0;d<14;d++){const dt=new Date(INI);dt.setDate(dt.getDate()+d);const dom=dt.getDay()===0;
+    h+=`<div class="tg-d${dom?' dom':''}${d===7?' w2':''}" data-d="${d}"><div class="dia">${dom?'':DS[dt.getDay()]}<b>${dt.getDate()}</b></div>`;
+    if(!dom)h+=HORAS.map(m=>{const k=d+'-'+m;return `<div class="c${indisp(d,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}"></div>`;}).join('');
+    h+='</div>';}
+  box.innerHTML=h+'</div></div></div>';
+  const tg=box.querySelector('.tg'),sc=box.querySelector('.tg-s');
+  const top=sc.getBoundingClientRect().top+40;
+  const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-22;
+  tg.style.setProperty('--cel',Math.max(20,Math.min(40,Math.floor((livre-2*HORAS.length)/HORAS.length)))+'px');
+  tg.style.setProperty('--dw',Math.floor((sc.clientWidth-16-4*4)/4.4)+'px');
+  sc.scrollLeft=xTel;const fim=()=>tg.classList.toggle('fim',sc.scrollLeft>sc.scrollWidth-sc.clientWidth-4);
+  sc.onscroll=()=>{xTel=sc.scrollLeft;fim();};fim();
+  if(!tgVisto){tgVisto=true;setTimeout(()=>{sc.scrollTo({left:80,behavior:'smooth'});setTimeout(()=>sc.scrollTo({left:0,behavior:'smooth'}),550);},700);}
+  box.querySelectorAll('.tg .c:not(.x)').forEach(el=>el.onclick=()=>{const k=el.dataset.k;
+    if(esc.has(k)){esc.delete(k);el.classList.remove('s');}else{esc.add(k);el.classList.add('s');}contar();});
+  // tocar no dia marca (ou desmarca) as horas livres desse dia
+  box.querySelectorAll('.tg-d:not(.dom) .dia').forEach(el=>el.onclick=()=>{const cs=[...el.parentNode.querySelectorAll('.c:not(.x)')];
+    const tudo=cs.every(c=>c.classList.contains('s'));cs.forEach(c=>{tudo?esc.delete(c.dataset.k):esc.add(c.dataset.k);c.classList.toggle('s',!tudo);});contar();});
+  contar();
+}
 function montar(){
   const box=document.getElementById('semanas');box.innerHTML='';
+  if(telemovel()&&document.body.classList.contains('p1')){montarTel(box);return;}
   for(let w=0;w<2;w++){
     const a=new Date(INI);a.setDate(a.getDate()+w*7);const b=new Date(a);b.setDate(b.getDate()+6);
     const s=document.createElement('div');s.className='semana'+(w===semVis?' vis':'');
