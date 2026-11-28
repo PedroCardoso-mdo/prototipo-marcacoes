@@ -105,7 +105,7 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
   header .nome small{display:block;font-family:Mulish,sans-serif;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   h1{display:none}
   body.p1 main{padding-top:22px;padding-bottom:96px}
-  body.p1 .lead{margin:0 0 10px;font-size:14px}
+  body.p1 .lead{margin:0 0 8px;font-size:15px}
   body.p1 .semtit button{width:40px;height:40px}
   body.p1 .dia{padding-bottom:2px}
   body.p1 .etapas,body.p1 #form{display:none}
@@ -118,7 +118,7 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
   body.p2 .resumo{display:block;background:none;padding:0;margin:0 0 4px}
 }
 .tg{display:flex;position:relative;user-select:none;-webkit-user-select:none}
-.tg-h{flex:none;width:34px;font-size:11px;color:var(--mut);text-align:right;padding-right:6px}
+.tg-h{flex:none;width:34px;font-size:12px;color:var(--mut);text-align:right;padding-right:6px}
 .tg-h div{height:var(--cel);margin-bottom:var(--gap,2px);line-height:1;display:flex;align-items:center;justify-content:flex-end}
 .horas>div{display:flex;align-items:center;justify-content:flex-end}
 .tg-s{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
@@ -132,11 +132,17 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 .tg .c{background:#fff;border:1px solid #d3cbc2;box-shadow:none}
 .tg .c.s{background:var(--esc);border-color:var(--esc)}
 .tg .c.x{background:#ece7e1;border-color:transparent;cursor:default}
-.tg-d .dia{font-size:11px;color:#a39a92}.tg-d .dia b{font-size:16px}
+.tg-d .dia{font-size:12px;color:#a39a92}.tg-d .dia b{font-size:18px}
 .tg-h div{font-size:11px;color:#a39a92}
 body.p1 .legenda{display:none}
 .tgnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px 34px}
-.tgnav span{font-size:14px;color:var(--esc)}
+.tgnav span{font-size:15px;color:var(--esc)}
+.tgres{height:26px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin:0 -16px 8px;padding:0 16px}
+.tgres::-webkit-scrollbar{display:none}
+.tgres span{flex:none;display:flex;align-items:center;background:var(--esc);color:#fff;border-radius:13px;padding:0 10px;font-size:12px}
+.tgres span b{font-weight:600;margin-right:6px}
+body.p1.temres .lead{display:none}
+body.p1 .lead{height:26px;line-height:26px}
 .tgnav button{width:32px;height:32px;border:0;border-radius:50%;background:var(--esc);color:#fff;font-size:18px;line-height:1;cursor:pointer;transition:opacity .2s}
 .tgnav button.off{opacity:.15;pointer-events:none}
 .tgbar{height:2px;background:#efebe6;border-radius:2px;margin:2px 0 8px 34px;position:relative;overflow:hidden}
@@ -233,18 +239,18 @@ function indisp(d,m){const dow=(d%7);if(dow===0)return true;
 const esc=new Set();let semVis=0;
 let xTel=0,tgVisto=false;
 function montarTel(box){
-  let h='<div class="tgnav"><button id="tgA" aria-label="Dias anteriores">‹</button><span id="tgT"></span><button id="tgS" aria-label="Dias seguintes">›</button></div><div class="tgbar"><i id="tgI"></i></div><div class="tg"><div class="tg-h"><div style="height:36px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
+  let h='<div class="tgres" id="tgRes"></div><div class="tgnav"><button id="tgA" aria-label="Dias anteriores">‹</button><span id="tgT"></span><button id="tgS" aria-label="Dias seguintes">›</button></div><div class="tgbar"><i id="tgI"></i></div><div class="tg"><div class="tg-h"><div style="height:36px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
   for(let d=0;d<14;d++){const dt=new Date(INI);dt.setDate(dt.getDate()+d);const dom=dt.getDay()===0;
     h+=`<div class="tg-d${dom?' dom':''}${d===7?' w2':''}" data-d="${d}"><div class="dia">${dom?'':DS[dt.getDay()]}<b>${dt.getDate()}</b></div>`;
     if(!dom)h+=HORAS.map(m=>{const k=d+'-'+m;return `<div class="c${indisp(d,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}"></div>`;}).join('');
     h+='</div>';}
-  box.innerHTML=h+'</div></div></div>';
+  box.innerHTML=h+'</div></div></div>';resumoTel();
   const tg=box.querySelector('.tg'),sc=box.querySelector('.tg-s');
   const top=sc.getBoundingClientRect().top+36;  // (as setas e a barrinha já estão por cima)
-  const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-12;
+  const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-10;
   // as horas encolhem até caber sempre (em ecrãs baixos também o espaço entre elas)
   const gap=livre/HORAS.length<22?1:2;tg.style.setProperty('--gap',gap+'px');
-  tg.style.setProperty('--cel',Math.max(12,Math.min(40,Math.floor((livre-gap*HORAS.length)/HORAS.length)))+'px');
+  tg.style.setProperty('--cel',Math.max(12,Math.min(44,(livre-gap*HORAS.length)/HORAS.length))+'px');
   tg.style.setProperty('--dw',Math.floor((sc.clientWidth-16-5*4)/5.4)+'px');
   sc.scrollLeft=xTel;
   // em cima: que dias estão à vista, setas pretas e uma barrinha que mostra onde se está nas duas semanas
@@ -318,7 +324,14 @@ function horasHtml(){const por={};[...esc].forEach(k=>{const[d,m]=k.split('-').m
   return '<div class="lh">'+Object.keys(por).map(Number).sort((a,b)=>a-b).map(d=>{const ms=por[d].sort((a,b)=>a-b);const out=[];let i0=ms[0],p=ms[0];
     for(const m of ms.slice(1).concat([null])){if(m!==p+30){out.push(`${hh(i0)}–${hh(p+30)}`);i0=m;}p=m;}
     const dt=new Date(INI);dt.setDate(dt.getDate()+d);return `<span>${DS[dt.getDay()]}, ${dt.getDate()} ${MES[dt.getMonth()]}</span><span>${out.join('<br>')}</span>`;}).join('')+'</div>';}
-function contar(){if(typeof prog==='function')try{prog()}catch(e){}const n=periodos().length;const h=(esc.size/2).toLocaleString('pt-PT');
+function resumoTel(){const r=document.getElementById('tgRes');if(!r)return;
+  const por={};[...esc].forEach(k=>{const[d,m]=k.split('-').map(Number);(por[d]=por[d]||[]).push(m);});
+  const ds=Object.keys(por).map(Number).sort((a,b)=>a-b);
+  r.innerHTML=ds.map(d=>{const ms=por[d].sort((a,b)=>a-b);const out=[];let i0=ms[0],p=ms[0];
+    for(const m of ms.slice(1).concat([null])){if(m!==p+30){out.push(`${hh(i0)}–${hh(p+30)}`);i0=m;}p=m;}
+    const dt=new Date(INI);dt.setDate(dt.getDate()+d);return `<span><b>${DS[dt.getDay()]} ${dt.getDate()}</b>${out.join(', ')}</span>`;}).join('');
+  r.style.display=ds.length?'':'none';document.body.classList.toggle('temres',ds.length>0);}
+function contar(){resumoTel();if(typeof prog==='function')try{prog()}catch(e){}const n=periodos().length;const h=(esc.size/2).toLocaleString('pt-PT');
   const ps=estadoInst?'':`<span class="ps">PASSO ${barraPasso} DE 2</span>`;
   document.getElementById('conta2').innerHTML=ps+(barraPasso===2?'<b>A morada</b>':'<b>As horas</b>');}
 document.getElementById('cp').oninput=e=>{let v=e.target.value.replace(/\D/g,'').slice(0,7);if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4);e.target.value=v;};
