@@ -134,6 +134,12 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 .tg-d .dia{font-size:11px;color:#a39a92}.tg-d .dia b{font-size:16px}
 .tg-h div{font-size:11px;color:#a39a92}
 body.p1 .legenda{display:none}
+.tgnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.tgnav span{font-size:14px;color:var(--esc)}
+.tgnav button{width:40px;height:40px;border:0;border-radius:50%;background:var(--esc);color:#fff;font-size:22px;line-height:1;cursor:pointer;transition:opacity .2s}
+.tgnav button.off{opacity:.15;pointer-events:none}
+.tgbar{height:3px;background:#efebe6;border-radius:2px;margin:0 0 8px 34px;position:relative;overflow:hidden}
+.tgbar i{position:absolute;top:0;bottom:0;background:var(--esc);border-radius:2px;transition:left .1s}
 .tg::after{content:'';position:absolute;top:0;bottom:0;right:-16px;width:26px;background:linear-gradient(-90deg,#fff,rgba(255,255,255,0));pointer-events:none;transition:opacity .2s}
 .tg.fim::after{opacity:0}
 .barra{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
@@ -226,18 +232,28 @@ function indisp(d,m){const dow=(d%7);if(dow===0)return true;
 const esc=new Set();let semVis=0;
 let xTel=0,tgVisto=false;
 function montarTel(box){
-  let h='<div class="tg"><div class="tg-h"><div style="height:40px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
+  let h='<div class="tgnav"><button id="tgA" aria-label="Dias anteriores">‹</button><span id="tgT"></span><button id="tgS" aria-label="Dias seguintes">›</button></div><div class="tgbar"><i id="tgI"></i></div><div class="tg"><div class="tg-h"><div style="height:40px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
   for(let d=0;d<14;d++){const dt=new Date(INI);dt.setDate(dt.getDate()+d);const dom=dt.getDay()===0;
     h+=`<div class="tg-d${dom?' dom':''}${d===7?' w2':''}" data-d="${d}"><div class="dia">${dom?'':DS[dt.getDay()]}<b>${dt.getDate()}</b></div>`;
     if(!dom)h+=HORAS.map(m=>{const k=d+'-'+m;return `<div class="c${indisp(d,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}"></div>`;}).join('');
     h+='</div>';}
   box.innerHTML=h+'</div></div></div>';
   const tg=box.querySelector('.tg'),sc=box.querySelector('.tg-s');
-  const top=sc.getBoundingClientRect().top+40;
+  const top=sc.getBoundingClientRect().top+40;  // (as setas e a barrinha já estão por cima)
   const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-30;
   tg.style.setProperty('--cel',Math.max(18,Math.min(40,Math.floor((livre-2*HORAS.length)/HORAS.length)))+'px');
   tg.style.setProperty('--dw',Math.floor((sc.clientWidth-16-4*4)/4.4)+'px');
-  sc.scrollLeft=xTel;const fim=()=>tg.classList.toggle('fim',sc.scrollLeft>sc.scrollWidth-sc.clientWidth-4);
+  sc.scrollLeft=xTel;
+  // em cima: que dias estão à vista, setas pretas e uma barrinha que mostra onde se está nas duas semanas
+  const cols=[...box.querySelectorAll('.tg-d')];
+  const fim=()=>{const x=sc.scrollLeft,max=sc.scrollWidth-sc.clientWidth;tg.classList.toggle('fim',x>max-4);
+    document.getElementById('tgA').classList.toggle('off',x<4);document.getElementById('tgS').classList.toggle('off',x>max-4);
+    const vis=cols.filter(c=>!c.classList.contains('dom')&&c.offsetLeft-sc.offsetLeft+c.offsetWidth/2>x&&c.offsetLeft-sc.offsetLeft+c.offsetWidth/2<x+sc.clientWidth-16);
+    if(vis.length){const dt=d=>{const t=new Date(INI);t.setDate(t.getDate()+ +d.dataset.d);return t;};const a=dt(vis[0]),b=dt(vis[vis.length-1]);
+      document.getElementById('tgT').textContent=a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} ${MES[b.getMonth()]}`:`${a.getDate()} ${MES[a.getMonth()]} – ${b.getDate()} ${MES[b.getMonth()]}`;}
+    const I=document.getElementById('tgI'),w=sc.clientWidth/sc.scrollWidth*100;I.style.width=w+'%';I.style.left=(max?x/max*(100-w):0)+'%';};
+  const passar=n=>sc.scrollBy({left:n*(parseInt(getComputedStyle(tg).getPropertyValue('--dw'))+4)*4,behavior:'smooth'});
+  document.getElementById('tgA').onclick=()=>passar(-1);document.getElementById('tgS').onclick=()=>passar(1);
   sc.onscroll=()=>{xTel=sc.scrollLeft;fim();};fim();
   if(!tgVisto){tgVisto=true;setTimeout(()=>{sc.scrollTo({left:80,behavior:'smooth'});setTimeout(()=>sc.scrollTo({left:0,behavior:'smooth'}),550);},700);}
   box.querySelectorAll('.tg .c:not(.x)').forEach(el=>el.onclick=()=>{const k=el.dataset.k;
