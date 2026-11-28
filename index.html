@@ -71,6 +71,8 @@ h1{font-family:'EB Garamond',serif;font-weight:400;font-size:30px;color:var(--es
 .cartao p{line-height:1.6}
 .lista{display:inline-block;text-align:left;line-height:1.9;margin:6px 0 10px;color:var(--esc)}
 .oculto{display:none!important}
+.flut{position:fixed;right:12px;bottom:16px;z-index:8;border:0;border-radius:20px;background:rgba(46,42,39,.82);color:#fff;font:600 13px Mulish,sans-serif;padding:9px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+body.p1 .flut,body.p2 .flut{bottom:86px}
 main{transition:opacity .14s ease,transform .14s ease}
 main.sai{opacity:0;transform:translateX(-12px)}
 main.entra{opacity:0;transform:translateX(12px);transition:none}
@@ -126,9 +128,6 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 </style>
 </head>
 <body>
-<div class="proto">Protótipo — estado:
-  <button data-e="marcar" class="on">Marcar visita</button><button data-e="enviado">Enviado</button><button data-e="marcado">Visita marcada</button><button data-e="instalar">Marcar colocação</button><button data-e="opiniao">Depois da colocação</button><button data-e="expirado">Link expirado</button><button id="nomeLongo">Nome longo</button>
-</div>
 <header><span class="m"><i><img src="https://www.ateliercortinasmm.com/img/logo.webp" alt="Atelier de Cortinas Manuela Marques"></i></span><span class="nome" id="nomeCab"></span></header>
 <main>
   <h1 id="nomeH1"></h1>
@@ -188,6 +187,7 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
     <button class="btn">Ligar ao atelier</button>
   </section>
 </main>
+<button id="proximo" class="flut">Próximo ecrã ›</button>
 <div class="barra" id="barra"><div class="prog"><i id="progi"></i></div><div class="lin"><span id="conta2"></span><button class="btn" id="seguinte">Seguinte</button></div></div>
 <script>
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -314,7 +314,11 @@ document.querySelectorAll('.proto button').forEach(b=>b.onclick=()=>mostrar(b.da
 addEventListener('resize',()=>montar());
 let NOME='Ana Silva',LOC='Porto';
 function nome(){const t=`${NOME} — ${LOC}`;nomeCab.innerHTML='';const b=document.createElement('b');b.textContent=NOME;const sm=document.createElement('small');sm.textContent=LOC;nomeCab.append(b,sm);nomeCab.title=t;nomeH1.textContent=t;}
-document.getElementById('nomeLongo').onclick=e=>{e.stopPropagation();NOME=NOME.length>20?'Ana Silva':'Maria Fernanda de Albuquerque Sousa Ribeiro';LOC=LOC.length>10?'Porto':'Vila Nova de Gaia';nome();};
+const SEQ=[['marcar','Ana Silva','Porto'],['enviado'],['marcado'],['instalar'],['opiniao'],['expirado'],['marcar','Maria Fernanda de Albuquerque Sousa Ribeiro','Vila Nova de Gaia']];
+let iSeq=0;
+document.getElementById('proximo').onclick=()=>{iSeq=(iSeq+1)%SEQ.length;const[e,n,l]=SEQ[iSeq];
+  if(n){NOME=n;LOC=l;nome();}if(e==='marcar'||e==='instalar'){esc.clear();['rua','num','andar','cp'].forEach(id=>document.getElementById(id).value='');escreveu=false;}
+  trocar(()=>{mostrar(e);scrollTo(0,0);});};
 nome();montar();mostrar('marcar');
 </script>
 </body>
