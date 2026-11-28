@@ -73,7 +73,12 @@ h1{font-family:'EB Garamond',serif;font-weight:400;font-size:30px;color:var(--es
 .oculto{display:none!important}
 .dias{display:flex;gap:6px;margin:4px -16px 10px;padding:2px 16px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .dias::-webkit-scrollbar{display:none}
-.dc{flex:0 0 46px;scroll-snap-align:center}
+.dc{flex:0 0 min(54px,calc((100vw - 55px)/6.5));scroll-snap-align:center}
+.fila{position:relative}
+.fila::before,.fila::after{content:'';position:absolute;top:0;bottom:10px;width:28px;pointer-events:none;z-index:1;transition:opacity .2s}
+.fila::before{left:-16px;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
+.fila::after{right:-16px;background:linear-gradient(-90deg,#fff,rgba(255,255,255,0))}
+.fila.ini::before,.fila.fim::after{opacity:0}
 .dc{border:0;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--linha);height:48px;font:12px Mulish,sans-serif;color:var(--mut);cursor:pointer;padding:0;line-height:1.15;transition:background .2s,color .2s,box-shadow .2s}
 .dc b{display:block;font-size:16px;color:var(--esc);font-weight:600}
 .dc.vis{background:var(--bege);box-shadow:none}
@@ -121,8 +126,7 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
   header .nome b{font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   header .nome small{display:block;font-family:Mulish,sans-serif;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   h1{display:none}
-  body.p1 main{padding-top:8px;padding-bottom:0}
-  body.p1{overflow:hidden;overscroll-behavior:none}
+  body.p1 main{padding-top:8px;padding-bottom:var(--fundo,96px)}
   body.p1 .lead{margin:0 0 2px;font-size:14px}
   body.p1 .semtit button{width:40px;height:40px}
   body.p1 .dia{padding-bottom:2px}
@@ -233,11 +237,11 @@ function irDia(d){if(!DISP.includes(d)||d===dia)return;const cols=document.query
   if(!cols){fn();return;}cols.classList.add('sai');setTimeout(()=>{fn();const c=document.querySelector('.cols');c.classList.add('entra');void c.offsetWidth;c.classList.remove('entra');},120);}
 function montar(){
   const box=document.getElementById('semanas');
-  let h='<div class="dias">';
+  let h='<div class="fila"><div class="dias">';
   for(let d=0;d<14;d++){const dt=new Date(INI);dt.setDate(dt.getDate()+d);const off=!DISP.includes(d);
     const cl=off?'off':[vistos.has(d)?'vis':'',temHoras(d)?'tem':'',d===dia?'cur':''].join(' ');
     h+=`<button class="dc ${cl}" data-d="${d}" ${off?'disabled':''}>${DS[dt.getDay()]}<b>${dt.getDate()}</b></button>`;}
-  h+='</div>';
+  h+='</div></div>';
   const dt=new Date(INI);dt.setDate(dt.getDate()+dia);
   h+=`<p class="diatit">${DL[dt.getDay()]}, ${dt.getDate()} de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][dt.getMonth()]}</p>`;
   const col=(tit,ms)=>`<div><h4>${tit}</h4><div class="grelha">`+ms.map(m=>{const k=dia+'-'+m;return `<div class="c${indisp(dia,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}">${hh(m)}</div>`;}).join('')+'</div></div>';
@@ -246,7 +250,11 @@ function montar(){
   box.querySelectorAll('.dc:not(.off)').forEach(b=>b.onclick=()=>irDia(+b.dataset.d));
   ajustar();const fila=box.querySelector('.dias'),cur=box.querySelector('.dc.cur');fila.scrollLeft=xDias;
   if(cur){const alvo=Math.max(0,cur.offsetLeft-fila.offsetLeft-(fila.clientWidth-cur.offsetWidth)/2);fila.scrollTo({left:alvo,behavior:montado?'smooth':'auto'});}
-  fila.onscroll=()=>{xDias=fila.scrollLeft;};montado=true;
+  const pontas=()=>{const f=fila.parentNode;f.classList.toggle('ini',fila.scrollLeft<4);f.classList.toggle('fim',fila.scrollLeft>fila.scrollWidth-fila.clientWidth-4);};
+  fila.onscroll=()=>{xDias=fila.scrollLeft;pontas();};pontas();
+  // da primeira vez, a linha mexe-se sozinha um bocadinho para mostrar que desliza
+  if(!montado)setTimeout(()=>{fila.scrollTo({left:70,behavior:'smooth'});setTimeout(()=>fila.scrollTo({left:0,behavior:'smooth'}),550);},700);
+  montado=true;
   ligar();contar();
 }
 let montado=false,xDias=0;
@@ -256,7 +264,7 @@ function ajustar(){const g=document.querySelector('.cols .grelha');if(!g)return;
   const topo=g.getBoundingClientRect().top+scrollY;const livre=innerHeight-bar-topo-14;
   const n=MANHA.length,v=Math.max(28,Math.min(40,Math.floor((livre-(n-1)*4)/n)));
   document.documentElement.style.setProperty('--bt',v+'px');
-  document.body.style.overflow=(livre<n*28+(n-1)*4)?'auto':'';}
+  document.documentElement.style.setProperty('--fundo',(bar+14)+'px');}
 addEventListener('resize',()=>{if(document.body.classList.contains('p1'))ajustar();});
 // pintar não muda a cor do dia de cima enquanto se arrasta; muda no fim
 function marcarDia(){const b=document.querySelector(`.dc[data-d="${dia}"]`);if(b)b.classList.toggle('tem',temHoras(dia));}
