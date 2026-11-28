@@ -274,8 +274,9 @@ let barraPasso=1,escreveu=false;
 const CAMPOS=['rua','num','cp','loc'];
 function campoOk(id){const v=document.getElementById(id).value.trim();return id==='cp'?/^\d{4}-\d{3}$/.test(v):!!v;}
 function prog(){let v;
-  if(estadoInst)v=esc.size?80:10;
-  else if(barraPasso!==2)v=(esc.size?0.8:0.35)*50;
+  // sobe devagar: um pouco com a primeira hora, depois mais um bocadinho por cada meia hora
+  if(estadoInst)v=esc.size?Math.min(60,25+esc.size*2):10;
+  else if(barraPasso!==2)v=esc.size?Math.min(40,20+esc.size):10;
   else if(!escreveu)v=50;
   else v=50+0.35*50+(95-50-0.35*50)*CAMPOS.filter(campoOk).length/CAMPOS.length;
   document.getElementById('progi').style.width=v+'%';}
