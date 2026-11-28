@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Marcação — Atelier de Cortinas</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--esc:#2E2A27;--txt:#4A4540;--mut:#8a817a;--bege:#EEE9E3;--linha:#e6e1dc}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--txt);font-family:Mulish,system-ui,sans-serif;font-size:15px}
+.proto{position:sticky;top:0;z-index:9;background:#222;color:#ccc;font:12px system-ui;padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap}
+.proto button{font:12px system-ui;background:#444;color:#fff;border:0;border-radius:4px;padding:4px 8px;cursor:pointer}
+.proto button.on{background:#fff;color:#222}
+header{text-align:center;padding:18px 16px 14px;border-bottom:1px solid var(--bege)}
+header img{height:34px}
+header .nome{display:none}
+h1{overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:22px 16px 40px}
+h1{font-family:'EB Garamond',serif;font-weight:400;font-size:30px;color:var(--esc);text-align:center;margin:0}
+.lead{text-align:center;color:var(--mut);margin:4px 0 22px}
+/* etapas */
+.etapas{display:flex;max-width:560px;margin:0 auto 26px;padding:0}
+.etapas li{list-style:none;flex:1;text-align:center;position:relative;font-size:12px;color:var(--mut)}
+.etapas li::before{content:"";display:block;width:14px;height:14px;border-radius:50%;border:2px solid #cfc8c1;background:#fff;margin:0 auto 6px;position:relative;z-index:1}
+.etapas li::after{content:"";position:absolute;top:7px;left:-50%;width:100%;height:2px;background:#e3ddd6}
+.etapas li:first-child::after{display:none}
+.etapas li.feito::before{background:var(--esc);border-color:var(--esc)}
+.etapas li.feito::after{background:var(--esc)}
+.etapas li.agora::before{border-color:var(--esc);box-shadow:0 0 0 4px var(--bege)}
+.etapas li.agora{color:var(--esc);font-weight:600}
+.etapas li.agora::after{background:linear-gradient(var(--esc),var(--esc)) no-repeat left/0% 100%,#e3ddd6;animation:carrega 2.4s ease-in-out infinite}
+@keyframes carrega{0%{background-size:0% 100%}70%,100%{background-size:100% 100%}}
+@keyframes acende{0%,60%{border-color:#cfc8c1}75%{border-color:var(--esc)}100%{border-color:#cfc8c1}}
+@media (prefers-reduced-motion:reduce){.etapas li.agora::after{animation:none}}
+.etapas small{display:block;font-weight:400;color:var(--mut);margin-top:1px}
+/* marcar */
+.marcar{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+.semanas{display:flex;gap:22px}
+.semana{flex:1;min-width:0}
+.semtit{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:14px;color:var(--esc)}
+.semtit button{display:none;width:44px;height:44px;border:0;background:var(--esc);border-radius:50%;font-size:22px;line-height:1;color:#fff;cursor:pointer}
+.grelha{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 4px;user-select:none;-webkit-user-select:none}
+.dia{text-align:center;font-size:12px;color:var(--mut);padding-bottom:4px;line-height:1.2}
+.dia b{display:block;font-size:15px;color:var(--esc);font-weight:600}
+.c{height:var(--cel,22px);background:var(--bege);border-radius:2px;cursor:pointer}
+.c.s{border-radius:0}
+.c:not(.x){touch-action:none}
+.c.x{touch-action:pan-y}
+.c.h{margin-top:4px}
+.c.x{background:repeating-linear-gradient(-45deg,#fff 0 3px,#e2dbd4 3px 4px);cursor:not-allowed}
+.c.s{background:var(--esc)}
+.horas{display:grid;gap:1px;font-size:11px;color:var(--mut);text-align:right;padding-right:6px}
+.comhoras{display:grid;grid-template-columns:40px minmax(0,1fr)}
+.legenda{display:flex;gap:16px;justify-content:center;font-size:12px;color:var(--mut);margin-top:12px}
+.legenda i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.form label{display:block;font-size:13px;color:var(--mut);margin:14px 0 5px}
+.form input{width:100%;height:48px;border:1px solid #ddd6cf;border-radius:4px;padding:0 12px;font:16px Mulish,sans-serif;color:var(--esc)}
+.form input:focus{outline:2px solid var(--esc);outline-offset:-1px;border-color:transparent}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;height:52px;border:0;border-radius:4px;background:var(--esc);color:#fff;font:600 16px Mulish,sans-serif;margin-top:22px;cursor:pointer}
+.btn2{display:block;width:100%;height:50px;border:1px solid var(--esc);border-radius:4px;background:#fff;color:var(--esc);font:600 15px Mulish,sans-serif;margin-top:14px;cursor:pointer}
+.conta{font-size:13px;color:var(--mut);margin-top:10px;text-align:center}
+.aviso{color:#a33;font-size:13px;margin-top:8px;text-align:center;min-height:1em}
+/* estados */
+.cartao{max-width:460px;margin:0 auto;text-align:center}
+.cartao .kick{font-size:12px;letter-spacing:2px;color:var(--mut);margin:10px 0 10px}
+.cartao .dia1{font-family:'EB Garamond',serif;font-size:40px;line-height:1.15;color:var(--esc)}
+.cartao .hora{font-family:'EB Garamond',serif;font-size:34px;color:var(--esc);margin:6px 0 14px}
+.cartao p{line-height:1.6}
+.lista{display:inline-block;text-align:left;line-height:1.9;margin:6px 0 10px;color:var(--esc)}
+.oculto{display:none!important}
+main{transition:opacity .14s ease,transform .14s ease}
+main.sai{opacity:0;transform:translateX(-12px)}
+main.entra{opacity:0;transform:translateX(12px);transition:none}
+.ok{width:56px;height:56px;border-radius:50%;background:var(--esc);color:#fff;display:flex;align-items:center;justify-content:center;margin:8px auto 10px;font-size:28px}
+.bloco{background:var(--bege);border-radius:4px;padding:14px 16px;text-align:left;margin:10px 0;color:var(--esc);line-height:1.7}
+.lh{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin-top:4px}
+.lh span:nth-child(even){text-align:right}
+.bloco small{display:block;font-size:11px;letter-spacing:1.5px;color:var(--mut)}
+@media (max-width:820px){
+  main{padding:16px 16px 32px}
+  h1{font-size:26px}
+  .marcar{grid-template-columns:1fr;gap:18px}
+  .semanas{display:block}
+  .semana:not(.vis){display:none}
+  .semtit button{display:block}
+  .semtit{justify-content:space-between}
+  .c{height:var(--cel,28px)}
+  .comhoras{grid-template-columns:44px minmax(0,1fr)}
+  .etapas li{font-size:11px}
+  .legenda{margin-top:8px;gap:12px}
+  /* passo 1: só a grelha, do tamanho do ecrã, e o botão fixo em baixo */
+  header{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 16px}
+  header .m{flex:none;width:30px;height:32px;overflow:hidden}
+  header .m img{height:32px;width:auto;max-width:none}
+  header .nome{display:block;flex:1;min-width:0;font-family:'EB Garamond',serif;font-size:20px;line-height:1.15;color:var(--esc)}
+  header .nome b{font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  header .nome small{display:block;font-family:Mulish,sans-serif;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  h1{display:none}
+  body.p1 main{padding-top:8px;padding-bottom:96px}
+  body.p1 .lead{margin:0 0 2px;font-size:14px}
+  body.p1 .semtit button{width:40px;height:40px}
+  body.p1 .dia{padding-bottom:2px}
+  body.p1 .etapas,body.p1 #form{display:none}
+  body.p1 .barra,body.p2 .barra{display:flex}
+  body.p2 #enviar,body.p2 #conta{display:none}
+  body.p2 main{padding-bottom:96px}
+  /* passo 2: a morada */
+  body.p2 .marcar>div:first-child{display:none}
+  body.p2 .resumo{display:block;background:none;padding:0;margin:0 0 4px}
+}
+.barra{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
+.barra .prog{height:5px;background:#e6e1dc}
+.barra .prog i{display:block;height:100%;width:0;background:var(--esc);transition:width .35s ease}
+.barra .lin{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.barra .ps{display:block;font-size:11px;letter-spacing:1.5px;color:var(--mut)}
+.barra .btn{margin:0;flex:1.3}
+.barra span{flex:1;font-size:13px;color:var(--mut);line-height:1.3}
+.barra span b{display:block;color:var(--esc);font-size:15px}
+.passo{display:block;font-size:11px;letter-spacing:1.5px;color:var(--mut);margin-bottom:1px}
+.resumo{display:none;background:var(--bege);border-radius:4px;padding:12px 14px;margin-bottom:6px;font-size:14px;line-height:1.7;color:var(--esc)}
+.resumo a{color:var(--esc);font-size:14px}
+</style>
+</head>
+<body>
+<div class="proto">Protótipo — estado:
+  <button data-e="marcar" class="on">Marcar visita</button><button data-e="enviado">Enviado</button><button data-e="marcado">Visita marcada</button><button data-e="instalar">Marcar colocação</button><button data-e="opiniao">Depois da colocação</button><button data-e="expirado">Link expirado</button><button id="nomeLongo">Nome longo</button>
+</div>
+<header><span class="m"><img src="https://www.ateliercortinasmm.com/img/logo.webp" alt="Atelier de Cortinas Manuela Marques"></span><span class="nome" id="nomeCab"></span></header>
+<main>
+  <h1 id="nomeH1"></h1>
+  <p class="lead" id="lead"></p>
+  <ol class="etapas" id="etapas"></ol>
+
+  <section id="v-marcar" class="marcar">
+    <div>
+      <div class="semanas" id="semanas"></div>
+      <div class="legenda"><span><i style="background:var(--bege)"></i>livre</span><span><i style="background:var(--esc)"></i>posso</span><span><i style="background:repeating-linear-gradient(-45deg,#fff 0 3px,#e2dbd4 3px 4px)"></i>indisponível</span></div>
+    </div>
+    <div class="form" id="form">
+      <div class="resumo" id="resumo"></div>
+      <div id="morada">
+        <label for="rua" style="margin-top:0">Rua</label><input id="rua" autocomplete="address-line1">
+        <div class="duas"><div><label for="num">Número</label><input id="num" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="andar">Andar</label><input id="andar" autocomplete="address-line2"></div></div>
+        <div class="duas"><div><label for="cp">Código postal</label><input id="cp" inputmode="numeric" placeholder="0000-000" maxlength="8" autocomplete="postal-code"></div>
+          <div><label for="loc">Localidade</label><input id="loc" value="Porto" autocomplete="address-level2"></div></div>
+      </div>
+      <button class="btn" id="enviar">Enviar</button>
+      <div class="aviso" id="aviso"></div>
+    </div>
+  </section>
+
+  <section id="v-feito" class="cartao oculto">
+    <div class="ok">✓</div>
+    <div class="dia1" style="font-size:34px">Está feito</div>
+    <p style="margin:4px 0 6px">Vamos confirmar o dia e a hora.</p>
+    <div class="bloco"><small>AS SUAS HORAS</small><div id="f-horas"></div></div>
+    <div class="bloco" id="f-morada-b"><small>MORADA</small><div id="f-morada"></div></div>
+    <button class="btn2" id="editar">Editar</button>
+  </section>
+
+  <section id="v-enviado" class="cartao oculto">
+    <div class="kick">RECEBEMOS A SUA DISPONIBILIDADE</div>
+    <p>Vamos confirmar o dia e a hora.<br>Quando estiver marcado, aparece aqui.</p>
+    <div class="lista" id="lista"></div>
+  </section>
+
+  <section id="v-marcado" class="cartao oculto">
+    <div class="kick" id="kick">VISITA MARCADA</div>
+    <div class="dia1">Quinta-feira<br>3 de dezembro</div>
+    <div class="hora">10h30</div>
+    <button class="btn2">Adicionar ao calendário</button>
+  </section>
+
+  <section id="v-opiniao" class="cartao oculto">
+    <div class="dia1" style="font-size:34px;margin-top:6px">Obrigado pela confiança</div>
+    <p>Como correu? A sua opinião ajuda outras pessoas a encontrar-nos.</p>
+    <button class="btn">Deixar opinião no Google</button>
+  </section>
+
+  <section id="v-expirado" class="cartao oculto">
+    <div class="dia1" style="font-size:32px;margin-top:6px">Este link já não está ativo</div>
+    <p>Para marcar, fale connosco.</p>
+    <button class="btn">Ligar ao atelier</button>
+  </section>
+</main>
+<div class="barra" id="barra"><div class="prog"><i id="progi"></i></div><div class="lin"><span id="conta2"></span><button class="btn" id="seguinte">Seguinte</button></div></div>
+<script>
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DL=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const INI=new Date(2026,10,29); // domingo 29 nov
+const HORAS=[];for(let m=9*60;m<20*60;m+=30)HORAS.push(m);
+const hh=m=>`${Math.floor(m/60)}h${m%60?String(m%60).padStart(2,'0'):'00'}`;
+// indisponíveis: domingos, e alguns blocos (marcações de outros, folgas)
+function indisp(d,m){const dow=(d%7);if(dow===0)return true;
+  if(d===2&&m<12*60)return true; if(d===4&&m>=14*60&&m<16*60)return true;
+  if(d===6&&m>=13*60)return true; if(d===9&&m>=10*60&&m<11*60+30)return true;
+  if(d===13&&m>=13*60)return true; if(m>=13*60&&m<14*60)return true; return false;}
+const esc=new Set();let semVis=0;
+function montar(){
+  const box=document.getElementById('semanas');box.innerHTML='';
+  for(let w=0;w<2;w++){
+    const a=new Date(INI);a.setDate(a.getDate()+w*7);const b=new Date(a);b.setDate(b.getDate()+6);
+    const s=document.createElement('div');s.className='semana'+(w===semVis?' vis':'');
+    s.innerHTML=`<div class="semtit"><button aria-label="Semana anterior" data-n="-1" ${w===0?'style="visibility:hidden"':''}>‹</button><span>${a.getDate()} ${MES[a.getMonth()]} – ${b.getDate()} ${MES[b.getMonth()]}</span><button aria-label="Semana seguinte" data-n="1" ${w===1?'style="visibility:hidden"':''}>›</button></div>`;
+    const ch=document.createElement('div');ch.className='comhoras';
+    const hs=document.createElement('div');hs.className='horas';
+    const g=document.createElement('div');g.className='grelha';
+    hs.innerHTML='<div style="height:38px"></div>'+HORAS.map(m=>`<div class="${m%60?'':'hl'}" style="height:var(--ch);line-height:1;${m%60?'visibility:hidden':''}">${m/60}h</div>`).join('');
+    for(let i=0;i<7;i++){const d=new Date(a);d.setDate(d.getDate()+i);g.insertAdjacentHTML('beforeend',`<div class="dia">${DS[d.getDay()]}<b>${d.getDate()}</b></div>`);}
+    HORAS.forEach(m=>{for(let i=0;i<7;i++){const d=w*7+i;const k=d+'-'+m;
+      g.insertAdjacentHTML('beforeend',`<div class="c${indisp(d,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}"></div>`);}});
+    ch.append(hs,g);s.append(ch);box.append(s);
+  }
+  // telemóvel, passo 1: a grelha toda cabe entre o topo e o botão de baixo (não é preciso rolar)
+  if(document.body.classList.contains('p1')){scrollTo(0,0);const c0=box.querySelector('.semana.vis .c');
+    const livre=innerHeight-c0.getBoundingClientRect().top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-20;
+    const h=Math.max(20,Math.min(34,Math.floor((livre-(HORAS.length-1))/HORAS.length)));
+    box.querySelectorAll('.grelha').forEach(g=>g.style.setProperty('--cel',h+'px'));}
+  const ch=getComputedStyle(document.querySelector('.semana.vis .c')||document.querySelector('.c')).height;document.querySelectorAll('.horas').forEach(h=>h.style.setProperty('--ch',ch));
+  box.querySelectorAll('.semtit button').forEach(b=>b.onclick=()=>{semVis=Math.max(0,Math.min(1,semVis+ +b.dataset.n));montar();});
+  ligar();contar();
+}
+let modo=null,ult=null,aRolar=false;
+// a pintar perto do topo ou do fundo do ecrã, a página rola devagar (sem saltos)
+function rolar(){if(aRolar)return;aRolar=true;(function passo(){if(!modo||!ult){aRolar=false;return;}
+  const y=ult[1],M=70;let v=0;if(y<M)v=-Math.ceil((M-y)/7);else if(y>innerHeight-M)v=Math.ceil((y-(innerHeight-M))/7);
+  if(!v){aRolar=false;return;}scrollBy(0,v);aplicar(document.elementFromPoint(ult[0],ult[1]));requestAnimationFrame(passo);})();}
+function aplicar(el){if(!el||!el.dataset||!el.dataset.k||el.classList.contains('x'))return;
+  if(modo==='p'){esc.add(el.dataset.k);el.classList.add('s');}else{esc.delete(el.dataset.k);el.classList.remove('s');}}
+function ligar(){document.querySelectorAll('.grelha').forEach(g=>{
+  g.onpointerdown=e=>{if(!e.target.closest('.c')||e.target.closest('.c.x'))return;    const el=e.target.closest('.c');if(!el||el.classList.contains('x'))return;modo=el.classList.contains('s')?'a':'p';aplicar(el);g.setPointerCapture&&g.setPointerCapture(e.pointerId);e.preventDefault();};
+  g.onpointermove=e=>{if(!modo)return;ult=[e.clientX,e.clientY];aplicar(document.elementFromPoint(e.clientX,e.clientY));rolar();};
+  g.onpointerup=g.onpointercancel=()=>{modo=null;ult=null;contar();};
+});}
+// deslizar para o lado no título da semana (no telemóvel)
+let sx=null;document.addEventListener('touchstart',e=>{if(e.target.closest('.semtit'))sx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40){semVis=dx<0?1:0;montar();}});
+function periodos(){const por={};[...esc].forEach(k=>{const[d,m]=k.split('-').map(Number);(por[d]=por[d]||[]).push(m);});
+  return Object.keys(por).map(Number).sort((a,b)=>a-b).map(d=>{const ms=por[d].sort((a,b)=>a-b);const out=[];let i0=ms[0],p=ms[0];
+    for(const m of ms.slice(1).concat([null])){if(m!==p+30){out.push([i0,p+30]);i0=m;}p=m;}
+    const dt=new Date(INI);dt.setDate(dt.getDate()+d);return `${DL[dt.getDay()]}, ${dt.getDate()} ${MES[dt.getMonth()]} · `+out.map(([a,b])=>`${hh(a)}–${hh(b)}`).join(', ');});}
+// as horas por dia, em duas colunas (dia | períodos, um por linha)
+function horasHtml(){const por={};[...esc].forEach(k=>{const[d,m]=k.split('-').map(Number);(por[d]=por[d]||[]).push(m);});
+  return '<div class="lh">'+Object.keys(por).map(Number).sort((a,b)=>a-b).map(d=>{const ms=por[d].sort((a,b)=>a-b);const out=[];let i0=ms[0],p=ms[0];
+    for(const m of ms.slice(1).concat([null])){if(m!==p+30){out.push(`${hh(i0)}–${hh(p+30)}`);i0=m;}p=m;}
+    const dt=new Date(INI);dt.setDate(dt.getDate()+d);return `<span>${DS[dt.getDay()]}, ${dt.getDate()} ${MES[dt.getMonth()]}</span><span>${out.join('<br>')}</span>`;}).join('')+'</div>';}
+function contar(){if(typeof prog==='function')try{prog()}catch(e){}const n=periodos().length;const h=(esc.size/2).toLocaleString('pt-PT');
+  const ps=estadoInst?'':`<span class="ps">PASSO ${barraPasso} DE 2</span>`;
+  document.getElementById('conta2').innerHTML=ps+(barraPasso===2?'<b>A morada</b>':'<b>As horas</b>');}
+document.getElementById('cp').oninput=e=>{let v=e.target.value.replace(/\D/g,'').slice(0,7);if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4);e.target.value=v;};
+document.getElementById('enviar').onclick=()=>{const av=document.getElementById('aviso');
+  if(!esc.size){av.textContent='Escolha pelo menos uma hora no calendário.';return;}
+  if(!estadoInst&&(!rua.value.trim()||!num.value.trim()||!/^\d{4}-\d{3}$/.test(cp.value))){av.textContent='Falta a morada completa.';
+    if(barraPasso===2)document.getElementById('conta2').innerHTML='<span class="ps">PASSO 2 DE 2</span><b style="color:#a33">Falta a morada</b>';return;}
+  av.textContent='';document.getElementById('progi').style.width='100%';setTimeout(()=>trocar(()=>mostrar('feito')),300);};
+document.getElementById('editar').onclick=()=>trocar(()=>mostrar(estadoInst?'instalar':'marcar'));
+const telemovel=()=>innerWidth<=820;
+function passo(n){const lead=document.getElementById('lead');const tel=telemovel();
+  if(tel&&n===1)lead.textContent=estadoInst?'Quando podemos ir?':'Quando nos pode receber?';
+  if(tel&&n===2)lead.textContent='A morada para a visita';
+  barraPasso=n;prog();
+document.body.classList.toggle('p1',telemovel()&&n===1);document.body.classList.toggle('p2',telemovel()&&n===2);
+  document.getElementById('seguinte').textContent=estadoInst||n===2?'Enviar':'Seguinte';
+  document.getElementById('resumo').innerHTML='<a href="#" id="alterar">‹ Alterar horas</a>';
+  const a=document.getElementById('alterar');if(a)a.onclick=e=>{e.preventDefault();barraPasso=1;prog();trocar(()=>passo(1));};
+  scrollTo(0,0);montar();}
+let barraPasso=1,escreveu=false;
+const CAMPOS=['rua','num','cp','loc'];
+function campoOk(id){const v=document.getElementById(id).value.trim();return id==='cp'?/^\d{4}-\d{3}$/.test(v):!!v;}
+function prog(){let v;
+  if(estadoInst)v=esc.size?80:10;
+  else if(barraPasso!==2)v=(esc.size?0.8:0.35)*50;
+  else if(!escreveu)v=50;
+  else v=50+0.35*50+(95-50-0.35*50)*CAMPOS.filter(campoOk).length/CAMPOS.length;
+  document.getElementById('progi').style.width=v+'%';}
+['rua','num','andar','cp','loc'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{escreveu=true;prog();}));
+document.getElementById('seguinte').onclick=()=>{if(barraPasso===2){document.getElementById('enviar').click();return;}
+  if(!esc.size){document.getElementById('conta2').innerHTML='<span class="ps">PASSO 1 DE 2</span><b style="color:#a33">Escolha uma hora</b>';return;}
+  if(estadoInst){document.getElementById('enviar').click();return;}
+  barraPasso=2;prog();trocar(()=>passo(2));};
+// troca de ecrã: sai para a esquerda, entra da direita, em ~0,3 s
+function trocar(fn){const m=document.querySelector('main');m.classList.add('sai');
+  setTimeout(()=>{fn();m.classList.remove('sai');m.classList.add('entra');void m.offsetWidth;m.classList.remove('entra');},140);}
+const ET=[['Orçamento','20 nov'],['Visita',''],['Retificado',''],['Produção',''],['Colocação','']];
+function etapas(agora,datas){document.getElementById('etapas').innerHTML=ET.map(([n,d],i)=>`<li class="${i<agora?'feito':i===agora?'agora':''}">${n}<small>${(datas&&datas[i])||(i===0?d:'')||'&nbsp;'}</small></li>`).join('');}
+let estadoInst=false;
+function mostrar(e){document.querySelectorAll('.proto button').forEach(b=>b.classList.toggle('on',b.dataset.e===e));
+  ['marcar','feito','enviado','marcado','opiniao','expirado'].forEach(v=>document.getElementById('v-'+v).classList.add('oculto'));
+  const lead=document.getElementById('lead');document.getElementById('etapas').style.display='';
+  if(e==='marcar'||e==='instalar')estadoInst=e==='instalar';document.getElementById('morada').style.display=estadoInst?'none':'';
+  passo(0);
+  if(e==='marcar'||e==='instalar'){document.getElementById('v-marcar').classList.remove('oculto');
+    lead.textContent=estadoInst?'Marque a colocação: escolha as horas em que podemos ir':'Marque a visita: escolha as horas em que pode receber-nos';
+    etapas(estadoInst?4:1,estadoInst?[null,'3 dez','5 dez','','']:null);passo(1);}
+  if(e==='feito'){document.getElementById('v-feito').classList.remove('oculto');lead.textContent='';
+    document.getElementById('f-horas').innerHTML=horasHtml();
+    // na colocação a morada vem do programa (a da visita); na visita, a que o cliente escreveu
+    document.getElementById('f-morada').innerHTML=estadoInst?'Rua de Cedofeita 123, 3.º esq.<br>4050-000 Porto'
+      :`${rua.value} ${num.value}${andar.value?', '+andar.value:''}<br>${cp.value} ${loc.value}`;
+    etapas(estadoInst?4:1,estadoInst?[null,'3 dez','5 dez','','']:null);}
+  if(e==='enviado'){document.getElementById('v-enviado').classList.remove('oculto');lead.textContent='';
+    const p=periodos();document.getElementById('lista').innerHTML=(p.length?p:['Quinta, 3 dez · 10h00–12h00','Segunda, 7 dez · 9h00–11h00']).join('<br>');etapas(1);}
+  if(e==='marcado'){document.getElementById('v-marcado').classList.remove('oculto');lead.textContent='';etapas(1,[null,'3 dez']);}
+  if(e==='opiniao'){document.getElementById('v-opiniao').classList.remove('oculto');lead.textContent='';etapas(5,[null,'3 dez','5 dez','','13 jan']);}
+  if(e==='expirado'){document.getElementById('v-expirado').classList.remove('oculto');lead.textContent='';document.getElementById('etapas').style.display='none';}
+}
+document.querySelectorAll('.proto button').forEach(b=>b.onclick=()=>mostrar(b.dataset.e));
+addEventListener('resize',()=>montar());
+let NOME='Ana Silva',LOC='Porto';
+function nome(){const t=`${NOME} — ${LOC}`;nomeCab.innerHTML='';const b=document.createElement('b');b.textContent=NOME;const sm=document.createElement('small');sm.textContent=LOC;nomeCab.append(b,sm);nomeCab.title=t;nomeH1.textContent=t;}
+document.getElementById('nomeLongo').onclick=e=>{e.stopPropagation();NOME=NOME.length>20?'Ana Silva':'Maria Fernanda de Albuquerque Sousa Ribeiro';LOC=LOC.length>10?'Porto':'Vila Nova de Gaia';nome();};
+nome();montar();mostrar('marcar');
+</script>
+</body>
+</html>
