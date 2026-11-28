@@ -120,7 +120,7 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 .tg{display:flex;position:relative;user-select:none;-webkit-user-select:none}
 .tg-h{flex:none;width:34px;font-size:11px;color:var(--mut);text-align:right;padding-right:6px}
 .tg-h div{height:var(--cel);margin-bottom:2px;line-height:1}
-.tg-s{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px;scroll-snap-type:x proximity}
+.tg-s{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
 .tg-s::-webkit-scrollbar{display:none}
 .tg-in{display:flex;gap:4px;width:max-content}
 .tg-d{flex:none;width:var(--dw);scroll-snap-align:start}
@@ -252,7 +252,10 @@ function montarTel(box){
     if(vis.length){const dt=d=>{const t=new Date(INI);t.setDate(t.getDate()+ +d.dataset.d);return t;};const a=dt(vis[0]),b=dt(vis[vis.length-1]);
       document.getElementById('tgT').textContent=a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} ${MES[b.getMonth()]}`:`${a.getDate()} ${MES[a.getMonth()]} – ${b.getDate()} ${MES[b.getMonth()]}`;}
     const I=document.getElementById('tgI'),w=sc.clientWidth/sc.scrollWidth*100;I.style.width=w+'%';I.style.left=(max?x/max*(100-w):0)+'%';};
-  const passar=n=>sc.scrollBy({left:n*(parseInt(getComputedStyle(tg).getPropertyValue('--dw'))+4)*4,behavior:'smooth'});
+  // as setas andam 4 dias e param no início de um dia
+  const passar=n=>{const xs=cols.map(c=>c.offsetLeft-cols[0].offsetLeft);const x=sc.scrollLeft;
+    let i=xs.findIndex(v=>v>=x-2);if(i<0)i=xs.length-1;i=Math.max(0,Math.min(xs.length-1,i+4*n));
+    sc.scrollTo({left:xs[i],behavior:'smooth'});};
   document.getElementById('tgA').onclick=()=>passar(-1);document.getElementById('tgS').onclick=()=>passar(1);
   sc.onscroll=()=>{xTel=sc.scrollLeft;fim();};fim();
   if(!tgVisto){tgVisto=true;setTimeout(()=>{sc.scrollTo({left:80,behavior:'smooth'});setTimeout(()=>sc.scrollTo({left:0,behavior:'smooth'}),550);},700);}
