@@ -105,7 +105,7 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
   header .nome small{display:block;font-family:Mulish,sans-serif;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   h1{display:none}
   body.p1 main{padding-top:8px;padding-bottom:96px}
-  body.p1 .lead{margin:0 0 2px;font-size:14px}
+  body.p1 .lead{margin:0 0 4px;font-size:14px}
   body.p1 .semtit button{width:40px;height:40px}
   body.p1 .dia{padding-bottom:2px}
   body.p1 .etapas,body.p1 #form{display:none}
@@ -125,7 +125,7 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 .tg-in{display:flex;gap:4px;width:max-content}
 .tg-d{flex:none;width:var(--dw);scroll-snap-align:start}
 .tg-d.dom{width:24px}.tg-d.w2{margin-left:14px}
-.tg-d .dia{height:40px;padding:0;cursor:pointer;white-space:nowrap}
+.tg-d .dia{height:36px;padding:0;cursor:pointer;white-space:nowrap}
 .tg-d.dom .dia{cursor:default}.tg-d.dom .dia b{color:#cfc8c1;font-weight:400;font-size:12px}
 .tg .c{height:var(--cel);margin-bottom:2px;border-radius:4px;touch-action:manipulation!important}
 .tg .c{background:#fff;border:1px solid #e9e4de;box-shadow:none}
@@ -134,11 +134,11 @@ main.entra{opacity:0;transform:translateX(12px);transition:none}
 .tg-d .dia{font-size:11px;color:#a39a92}.tg-d .dia b{font-size:16px}
 .tg-h div{font-size:11px;color:#a39a92}
 body.p1 .legenda{display:none}
-.tgnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.tgnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px 34px}
 .tgnav span{font-size:14px;color:var(--esc)}
-.tgnav button{width:40px;height:40px;border:0;border-radius:50%;background:var(--esc);color:#fff;font-size:22px;line-height:1;cursor:pointer;transition:opacity .2s}
+.tgnav button{width:32px;height:32px;border:0;border-radius:50%;background:var(--esc);color:#fff;font-size:18px;line-height:1;cursor:pointer;transition:opacity .2s}
 .tgnav button.off{opacity:.15;pointer-events:none}
-.tgbar{height:3px;background:#efebe6;border-radius:2px;margin:0 0 8px 34px;position:relative;overflow:hidden}
+.tgbar{height:2px;background:#efebe6;border-radius:2px;margin:0 0 2px 34px;position:relative;overflow:hidden}
 .tgbar i{position:absolute;top:0;bottom:0;background:var(--esc);border-radius:2px;transition:left .1s}
 .tg::after{content:'';position:absolute;top:0;bottom:0;right:-16px;width:26px;background:linear-gradient(-90deg,#fff,rgba(255,255,255,0));pointer-events:none;transition:opacity .2s}
 .tg.fim::after{opacity:0}
@@ -232,17 +232,17 @@ function indisp(d,m){const dow=(d%7);if(dow===0)return true;
 const esc=new Set();let semVis=0;
 let xTel=0,tgVisto=false;
 function montarTel(box){
-  let h='<div class="tgnav"><button id="tgA" aria-label="Dias anteriores">‹</button><span id="tgT"></span><button id="tgS" aria-label="Dias seguintes">›</button></div><div class="tgbar"><i id="tgI"></i></div><div class="tg"><div class="tg-h"><div style="height:40px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
+  let h='<div class="tgnav"><button id="tgA" aria-label="Dias anteriores">‹</button><span id="tgT"></span><button id="tgS" aria-label="Dias seguintes">›</button></div><div class="tgbar"><i id="tgI"></i></div><div class="tg"><div class="tg-h"><div style="height:36px;margin:0"></div>'+HORAS.map(m=>`<div>${m%60?'':m/60+'h'}</div>`).join('')+'</div><div class="tg-s"><div class="tg-in">';
   for(let d=0;d<14;d++){const dt=new Date(INI);dt.setDate(dt.getDate()+d);const dom=dt.getDay()===0;
     h+=`<div class="tg-d${dom?' dom':''}${d===7?' w2':''}" data-d="${d}"><div class="dia">${dom?'':DS[dt.getDay()]}<b>${dt.getDate()}</b></div>`;
     if(!dom)h+=HORAS.map(m=>{const k=d+'-'+m;return `<div class="c${indisp(d,m)?' x':''}${esc.has(k)?' s':''}" data-k="${k}"></div>`;}).join('');
     h+='</div>';}
   box.innerHTML=h+'</div></div></div>';
   const tg=box.querySelector('.tg'),sc=box.querySelector('.tg-s');
-  const top=sc.getBoundingClientRect().top+40;  // (as setas e a barrinha já estão por cima)
+  const top=sc.getBoundingClientRect().top+36;  // (as setas e a barrinha já estão por cima)
   const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-30;
   tg.style.setProperty('--cel',Math.max(18,Math.min(40,Math.floor((livre-2*HORAS.length)/HORAS.length)))+'px');
-  tg.style.setProperty('--dw',Math.floor((sc.clientWidth-16-4*4)/4.4)+'px');
+  tg.style.setProperty('--dw',Math.floor((sc.clientWidth-16-5*4)/5.4)+'px');
   sc.scrollLeft=xTel;
   // em cima: que dias estão à vista, setas pretas e uma barrinha que mostra onde se está nas duas semanas
   const cols=[...box.querySelectorAll('.tg-d')];
