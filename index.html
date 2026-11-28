@@ -139,7 +139,7 @@ body.p1 .legenda{display:none}
 .tgnav span{font-size:15px;color:var(--esc)}
 .tgres{height:26px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin:0 -16px 8px;padding:0 16px}
 .tgres::-webkit-scrollbar{display:none}
-.tgres span{flex:none;display:flex;align-items:center;background:var(--esc);color:#fff;border-radius:13px;padding:0 10px;font-size:12px}
+.tgres span{flex:none;display:flex;align-items:center;background:var(--bege);color:var(--esc);border-radius:13px;padding:0 10px;font-size:12px}
 .tgres span b{font-weight:600;margin-right:6px}
 body.p1.temres .lead{display:none}
 body.p1 .lead{height:26px;line-height:26px}
@@ -247,7 +247,7 @@ function montarTel(box){
   box.innerHTML=h+'</div></div></div>';resumoTel();
   const tg=box.querySelector('.tg'),sc=box.querySelector('.tg-s');
   const top=sc.getBoundingClientRect().top+36;  // (as setas e a barrinha já estão por cima)
-  const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-10;
+  const livre=innerHeight-top-document.getElementById('barra').offsetHeight-document.querySelector('.legenda').offsetHeight-22;
   // as horas encolhem até caber sempre (em ecrãs baixos também o espaço entre elas)
   const gap=livre/HORAS.length<22?1:2;tg.style.setProperty('--gap',gap+'px');
   tg.style.setProperty('--cel',Math.max(12,Math.min(44,(livre-gap*HORAS.length)/HORAS.length))+'px');
