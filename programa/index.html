@@ -152,6 +152,9 @@
 .chip.resp{background:#e3edf7;color:var(--azul)}
 .chip.ok{background:#e3f3e8;color:#1f7a44}
 .mk .esp{flex:1}
+.mk-tg{background:none;border:none;color:#5b6b7b;padding:0 4px 0 0;font-size:13px;cursor:pointer;box-shadow:none}
+.mk-tg:hover{color:var(--azul)}
+.mk-l.fx .b-mini,.mk-l.fx .b-ajuda{display:none}
 .mk-disp{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .dsp{border:1px solid #9fd4b3;background:#fff;color:#1f5c38;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:normal}
 .dsp:hover{background:#e3f3e8}
@@ -455,14 +458,14 @@ const DUR={visita:1.5,colocacao:3};
 
 const CLIENTES={
   ana:{nome:'Ana Ribeiro',loc:'Sintra',projs:['Sala e quartos','Escritório'],
-    visita:{estado:'respondeu',enviado:'2026-11-27',disp:[['2026-11-30',14,18],['2026-12-02',9,12],['2026-12-03',15,19]]},
+    visita:{estado:'respondeu',enviado:'2026-11-27',de:'2026-11-30',ate:'2026-12-13',disp:[['2026-11-30',14,18],['2026-12-02',9,12],['2026-12-03',15,19]]},
     colocacao:{estado:'nada'}},
   joao:{nome:'João Matos',loc:'Lisboa',
     visita:{estado:'marcada',quando:['2026-11-20',10]},
-    colocacao:{estado:'respondeu',enviado:'2026-11-26',disp:[['2026-12-01',9,13],['2026-12-04',9,19]]}},
-  teresa:{nome:'Teresa Gomes',loc:'Loures',visita:{estado:'respondeu',enviado:'2026-11-28',disp:[['2026-11-30',15,19],['2026-12-02',10,13],['2026-12-05',9,12]]},colocacao:{estado:'nada'}},
-  sofia:{nome:'Sofia Pires',loc:'Cascais',visita:{estado:'enviado',enviado:'2026-11-28'},colocacao:{estado:'nada'}},
-  carlos:{nome:'Carlos Nunes',loc:'Oeiras',projs:['Moradia','Loja da Rua Direita'],visita:{estado:'marcada',quando:['2026-12-03',11],enviado:'2026-11-27',disp:[['2026-12-01',9,12],['2026-12-03',10,13],['2026-12-07',14,18]]},colocacao:{estado:'enviado',enviado:'2026-11-25'}},
+    colocacao:{estado:'respondeu',enviado:'2026-11-26',de:'2026-12-01',ate:'2026-12-23',disp:[['2026-12-01',9,13],['2026-12-04',9,19]]}},
+  teresa:{nome:'Teresa Gomes',loc:'Loures',visita:{estado:'respondeu',enviado:'2026-11-28',de:'2026-11-30',ate:'2026-12-12',disp:[['2026-11-30',15,19],['2026-12-02',10,13],['2026-12-05',9,12]]},colocacao:{estado:'nada'}},
+  sofia:{nome:'Sofia Pires',loc:'Cascais',visita:{estado:'enviado',enviado:'2026-11-28',de:'2026-11-30',ate:'2026-12-12'},colocacao:{estado:'nada'}},
+  carlos:{nome:'Carlos Nunes',loc:'Oeiras',projs:['Moradia','Loja da Rua Direita'],visita:{estado:'marcada',quando:['2026-12-03',11],enviado:'2026-11-27',de:'2026-11-30',ate:'2026-12-11',disp:[['2026-12-01',9,12],['2026-12-03',10,13],['2026-12-07',14,18]]},colocacao:{estado:'enviado',enviado:'2026-11-25',de:'2026-12-07',ate:'2026-12-31'}},
   rui:{nome:'Rui Fonseca',loc:'Lisboa',visita:{estado:'nada'},colocacao:{estado:'marcada',quando:['2026-12-01',14.5]}},
   marta:{nome:'Marta Lopes',loc:'Cascais',visita:{estado:'marcada',quando:['2026-12-02',15]},colocacao:{estado:'nada'}},
   ines:{nome:'Inês Duarte',loc:'Amadora',visita:{estado:'marcada',quando:['2026-12-04',10]},colocacao:{estado:'nada'}},
@@ -528,7 +531,9 @@ const NOME={visita:'Visita',colocacao:'Colocação'};
 function blocoMarcacao(tipo){
   const m=CLIENTES[CLI][tipo], el=document.getElementById('mk_'+tipo);
   const link='https://marcar.atelier.pt/'+(tipo==='visita'?'k7Qm2xT9':'r4Lp8wZ3');
-  let h=`<div class="mk-l"><span class="mk-tit">Marcação</span>`;
+  const fx=COLAP.has(CLI+'|'+tipo);
+  let h=`<div class="mk-l${fx?' fx':''}"><button class="mk-tg" type="button" onclick="colapsar('${tipo}')" title="${fx?'Mostrar':'Esconder'}">${fx?'▸':'▾'}</button><span class="mk-tit">Marcação</span>`+
+    (m.de?`<span class="chip nada" title="Os dias em que o cliente pode escolher">${dpt(m.de)} a ${dpt(m.ate)}</span>`:'');
   const APAGAR=`<button class="b-mini" onclick="apagarRespostas('${tipo}')">Apagar respostas</button>${AJ('Apaga as horas que o cliente deu'+(m.estado==='marcada'?' e desmarca':'')+'. O mesmo link volta a abrir para ele escolher outra vez.')}`;
   // sem link: as Datas ficam como sempre; só o botão «Gerar link» no título da fase
   document.querySelector('#gl_'+tipo+' span').textContent=m.estado==='nada'?'Gerar link':'Novo link';
@@ -545,10 +550,12 @@ function blocoMarcacao(tipo){
         <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button><button class="b-mini" onclick="desmarcar('${tipo}')">Desmarcar</button>${m.disp?APAGAR:''}`;
   const temDisp=(m.estado==='respondeu'||m.estado==='marcada')&&m.disp&&m.disp.length;
   if(m.estado==='nada'){}else h+=`</div>`;
+  h+=`<div class="mk-resto"${fx?' hidden':''}>`;
   if(m.estado!=='nada'&&m.enviado)
-    h+=`<div class="mk-link"><input readonly id="lk_${tipo}" value="${link}" onclick="this.select()"><button class="b-mini" onclick="copiar('${tipo}',this)">Copiar link</button><button class="b-mini">WhatsApp</button><button class="b-mini">E-mail</button></div>`;
+    h+=`<div class="mk-link"><input readonly id="lk_${tipo}" value="${link}" onclick="this.select()"><button class="b-mini" onclick="copiar('${tipo}',this)">Copiar link</button></div>`;
   if(temDisp)
     h+=(m.estado==='marcada'?`<div class="mk-sub">Horas que deu ${AJ('A disponibilidade que o cliente deu no link. Para remarcar, clica numa hora a azul.')}</div>`:'')+`<div class="mk-grelha"><div class="sg" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
+  h+='</div>';
   if(m.estado!=='nada')el.innerHTML=h;
   if(temDisp){
     const cel=(d,ds,x)=>fechado(d,x)?['fx']:bloqueado(ds,x)?['bq']:m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2])?['s']:[''];
@@ -560,9 +567,31 @@ function blocoMarcacao(tipo){
   if(m.estado==='marcada')f.value=tipo==='visita'?m.quando[0]+'T'+hhmm(m.quando[1]):m.quando[0];
   else if(!m.manual)f.value='';
 }
-function criarLink(t){CLIENTES[CLI][t]={estado:'enviado',enviado:iso(HOJE)};desenhar();}
+const COLAP=new Set();
+function colapsar(t){const k=CLI+'|'+t;COLAP.has(k)?COLAP.delete(k):COLAP.add(k);desenhar();}
+function criarLink(t){
+  fecharPop();
+  const m=CLIENTES[CLI][t], novo=m.estado!=='nada';
+  const p=document.createElement('div'); p.className='pop'; p.id='pop';
+  p.addEventListener('mousedown',e=>e.stopPropagation());
+  const de=iso(addD(HOJE,1)), ate=iso(addD(HOJE,t==='visita'?14:28));
+  p.innerHTML=`<p style="margin:0 0 10px;font-weight:bold;color:#1d2733;font-size:14px">${novo?'Novo link':'Gerar link'} · ${NOME[t]}</p>
+    <div style="margin-bottom:6px"><label>Dias que o cliente pode escolher ${AJ('O cliente só vê e só pode dar horas entre estes dois dias. O que está fechado ou bloqueado nesses dias não lhe aparece.')}</label></div>
+    <div class="lin2"><div><label>De</label><input type="date" id="lk_de" value="${de}"></div><div><label>Até</label><input type="date" id="lk_ate" value="${ate}"></div></div>
+    ${novo?`<p style="color:#a36b00">O link anterior deixa de funcionar e as respostas dele apagam-se.</p>`:''}
+    <div class="bts"><button class="b-cinza" onclick="fecharPop()">Cancelar</button><button class="b-azul" onclick="gerarLink('${t}')">Gerar</button></div>`;
+  document.body.appendChild(p);
+  const r=document.getElementById('gl_'+t).getBoundingClientRect();
+  p.style.left=Math.max(8,r.right-290)+'px'; p.style.top=(r.bottom+6)+'px';
+}
+function gerarLink(t){
+  const de=document.getElementById('lk_de').value, ate=document.getElementById('lk_ate').value;
+  if(!de||!ate||ate<de)return;
+  EVENTOS=EVENTOS.filter(e=>!(e.cli===CLI&&e.tipo===t));
+  CLIENTES[CLI][t]={estado:'enviado',enviado:iso(HOJE),de,ate}; fecharPop(); desenhar();
+}
 function anular(t){CLIENTES[CLI][t]={estado:'nada'};desenhar();}
-function desmarcar(t){const c=CLIENTES[CLI],m=c[t];EVENTOS=EVENTOS.filter(e=>!(e.cli===CLI&&e.tipo===t));c[t]=m.disp?{estado:'respondeu',enviado:m.enviado,disp:m.disp}:{estado:'nada'};desenhar();}
+function desmarcar(t){const c=CLIENTES[CLI],m=c[t];EVENTOS=EVENTOS.filter(e=>!(e.cli===CLI&&e.tipo===t));c[t]=m.disp?{estado:'respondeu',enviado:m.enviado,de:m.de,ate:m.ate,disp:m.disp}:{estado:'nada'};desenhar();}
 function copiar(t,b){const i=document.getElementById('lk_'+t);i.select();
   (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(()=>document.execCommand('copy'));
   b.textContent='✓ Copiado';setTimeout(()=>b.textContent='Copiar link',1500);}
@@ -570,7 +599,7 @@ function apagarRespostas(t){
   const c=CLIENTES[CLI],m=c[t];
   if(!confirm('Apagar as horas que '+c.nome+' deu'+(m.estado==='marcada'?' e desmarcar':'')+'? O link volta a abrir para escolher outra vez.'))return;
   EVENTOS=EVENTOS.filter(e=>!(e.cli===CLI&&e.tipo===t));
-  c[t]={estado:'enviado',enviado:m.enviado||iso(HOJE)};desenhar();}
+  c[t]={estado:'enviado',enviado:m.enviado||iso(HOJE),de:m.de,ate:m.ate};desenhar();}
 function simularResposta(){
   const c=CLIENTES[CLI]; const t=['visita','colocacao'].find(t=>c[t].estado==='enviado');
   if(!t)return;
@@ -801,11 +830,11 @@ function marcar(d){
   EVENTOS=EVENTOS.filter(e=>!(e.cli===k&&e.tipo===t));   // remarcar: sai a anterior
   EVENTOS.forEach(e=>e.novo=false);
   EVENTOS.push({d,h,dur,tipo:t,nome:c.nome,loc:c.loc,cli:k,proj:pj?pj.value:'',novo:true});
-  c[t]={estado:'marcada',quando:[d,h],disp:ant.disp,enviado:ant.enviado};
+  c[t]={estado:'marcada',quando:[d,h],disp:ant.disp,enviado:ant.enviado,de:ant.de,ate:ant.ate};
   if(SEL&&SEL.cli===k&&SEL.tipo===t)SEL=null;
   fecharPop(); desenhar();
 }
-document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.k')&&!e.target.closest('.cg-dh')&&document.getElementById('pop')){fecharPop();desenharCal();}});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.k')&&!e.target.closest('.cg-dh')&&!e.target.closest('.b-link')&&document.getElementById('pop')){fecharPop();desenharCal();}});
 
 // ---------- mês ----------
 let MESV=null;   // null = o mês da agenda
