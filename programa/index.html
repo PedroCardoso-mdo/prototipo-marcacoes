@@ -461,7 +461,7 @@ const CLIENTES={
     colocacao:{estado:'respondeu',enviado:'2026-11-26',disp:[['2026-12-01',9,13],['2026-12-04',9,19]]}},
   teresa:{nome:'Teresa Gomes',loc:'Loures',visita:{estado:'respondeu',enviado:'2026-11-28',disp:[['2026-11-30',15,19],['2026-12-02',10,13],['2026-12-05',9,12]]},colocacao:{estado:'nada'}},
   sofia:{nome:'Sofia Pires',loc:'Cascais',visita:{estado:'enviado',enviado:'2026-11-28'},colocacao:{estado:'nada'}},
-  carlos:{nome:'Carlos Nunes',loc:'Oeiras',projs:['Moradia','Loja da Rua Direita'],visita:{estado:'marcada',quando:['2026-12-03',11],disp:[['2026-12-01',9,12],['2026-12-03',10,13],['2026-12-07',14,18]]},colocacao:{estado:'enviado',enviado:'2026-11-25'}},
+  carlos:{nome:'Carlos Nunes',loc:'Oeiras',projs:['Moradia','Loja da Rua Direita'],visita:{estado:'marcada',quando:['2026-12-03',11],enviado:'2026-11-27',disp:[['2026-12-01',9,12],['2026-12-03',10,13],['2026-12-07',14,18]]},colocacao:{estado:'enviado',enviado:'2026-11-25'}},
   rui:{nome:'Rui Fonseca',loc:'Lisboa',visita:{estado:'nada'},colocacao:{estado:'marcada',quando:['2026-12-01',14.5]}},
   marta:{nome:'Marta Lopes',loc:'Cascais',visita:{estado:'marcada',quando:['2026-12-02',15]},colocacao:{estado:'nada'}},
   ines:{nome:'Inês Duarte',loc:'Amadora',visita:{estado:'marcada',quando:['2026-12-04',10]},colocacao:{estado:'nada'}},
@@ -528,24 +528,24 @@ function blocoMarcacao(tipo){
   const m=CLIENTES[CLI][tipo], el=document.getElementById('mk_'+tipo);
   const link='https://marcar.atelier.pt/'+(tipo==='visita'?'k7Qm2xT9':'r4Lp8wZ3');
   let h=`<div class="mk-l"><span class="mk-tit">Marcação</span>`;
+  const APAGAR=`<button class="b-mini" onclick="apagarRespostas('${tipo}')">Apagar respostas</button>${AJ('Apaga as horas que o cliente deu'+(m.estado==='marcada'?' e desmarca':'')+'. O mesmo link volta a abrir para ele escolher outra vez.')}`;
   // sem link: as Datas ficam como sempre; só o botão «Gerar link» no título da fase
   document.querySelector('#gl_'+tipo+' span').textContent=m.estado==='nada'?'Gerar link':'Novo link';
   el.style.display=m.estado==='nada'?'none':'';
   if(m.estado==='nada'){el.innerHTML='';}
   else if(m.estado==='enviado')
     h+=`<span class="chip env">Link enviado ${dpt(m.enviado)}</span><span class="chip nada">sem resposta</span><span class="esp"></span>
-        <button class="b-mini" onclick="copiar()">Copiar link</button><button class="b-mini">WhatsApp</button><button class="b-mini">E-mail</button>
-        <button class="b-mini" onclick="anular('${tipo}')">Anular</button>`;
+        <button class="b-mini" onclick="anular('${tipo}')">Anular</button>${AJ('Anular: o link deixa de funcionar e as Datas ficam como antes.')}`;
   else if(m.estado==='respondeu')
     h+=`<span class="chip resp">Respondeu</span><span class="esp"></span>
-        <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button>`;
+        <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button>${APAGAR}`;
   else
     h+=`<span class="chip ok">✓ Marcada ${dpt(m.quando[0])}, ${hhmm(m.quando[1])}</span><span class="esp"></span>
-        <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button><button class="b-mini" onclick="desmarcar('${tipo}')">Desmarcar</button>`;
+        <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button><button class="b-mini" onclick="desmarcar('${tipo}')">Desmarcar</button>${m.disp?APAGAR:''}`;
   const temDisp=(m.estado==='respondeu'||m.estado==='marcada')&&m.disp&&m.disp.length;
   if(m.estado==='nada'){}else h+=`</div>`;
-  if(m.estado==='enviado')
-    h+=`<div class="mk-link"><input readonly value="${link}"></div>`;
+  if(m.estado!=='nada'&&m.enviado)
+    h+=`<div class="mk-link"><input readonly id="lk_${tipo}" value="${link}" onclick="this.select()"><button class="b-mini" onclick="copiar('${tipo}',this)">Copiar link</button><button class="b-mini">WhatsApp</button><button class="b-mini">E-mail</button></div>`;
   if(temDisp)
     h+=(m.estado==='marcada'?`<div class="mk-sub">Horas que deu ${AJ('A disponibilidade que o cliente deu no link. Para remarcar, clica numa hora a azul.')}</div>`:'')+`<div class="mk-grelha"><div class="sg" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
   if(m.estado!=='nada')el.innerHTML=h;
@@ -562,7 +562,14 @@ function blocoMarcacao(tipo){
 function criarLink(t){CLIENTES[CLI][t]={estado:'enviado',enviado:iso(HOJE)};desenhar();}
 function anular(t){CLIENTES[CLI][t]={estado:'nada'};desenhar();}
 function desmarcar(t){const c=CLIENTES[CLI],m=c[t];EVENTOS=EVENTOS.filter(e=>!(e.cli===CLI&&e.tipo===t));c[t]=m.disp?{estado:'respondeu',enviado:m.enviado,disp:m.disp}:{estado:'nada'};desenhar();}
-function copiar(){}
+function copiar(t,b){const i=document.getElementById('lk_'+t);i.select();
+  (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(()=>document.execCommand('copy'));
+  b.textContent='✓ Copiado';setTimeout(()=>b.textContent='Copiar link',1500);}
+function apagarRespostas(t){
+  const c=CLIENTES[CLI],m=c[t];
+  if(!confirm('Apagar as horas que '+c.nome+' deu'+(m.estado==='marcada'?' e desmarcar':'')+'? O link volta a abrir para escolher outra vez.'))return;
+  EVENTOS=EVENTOS.filter(e=>!(e.cli===CLI&&e.tipo===t));
+  c[t]={estado:'enviado',enviado:m.enviado||iso(HOJE)};desenhar();}
 function simularResposta(){
   const c=CLIENTES[CLI]; const t=['visita','colocacao'].find(t=>c[t].estado==='enviado');
   if(!t)return;
