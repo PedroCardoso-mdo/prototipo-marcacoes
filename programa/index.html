@@ -360,8 +360,8 @@ body:not(.em-mc) .so-mc{display:none!important}
     <button class="nav-btn nav-btn-geral"><span class="nav-ico"><svg class="ico"><use href="#i-folder"/></svg></span>Arquivo</button>
     <span id="h_user"><button type="button" id="h_user_nome" onclick="menuNome(event)"><span class="h-av">U<span class="nb" id="nav_badge"></span></span>Utilizador</button>
       <span id="h_user_menu" hidden>
-        <button class="b-mini" id="mn_orc" onclick="lugar('orc')">Orçamentos</button>
-        <button class="b-mini" id="mn_mc" onclick="lugar('mc')">Marcações<span class="nb" id="nav_badge2"></span></button>
+        <button class="b-mini on" id="mn_orc" onclick="lugar('orc')">Orçamentos</button>
+        <button class="b-mini" id="mn_mc" onclick="lugar('mc')">Marcações<span id="nav_badge2" hidden></span></button>
         <button class="b-mini">Admin</button>
         <button class="b-mini">Sair</button>
       </span></span>
@@ -509,8 +509,8 @@ function desenharLado(){
   document.getElementById('n_esp').textContent=esp.length;
   document.getElementById('nav_badge').textContent=resp.length||'';
   document.getElementById('nav_badge').style.display=resp.length?'':'none';
-  document.getElementById('nav_badge2').textContent=resp.length||'';
-  document.getElementById('nav_badge2').style.display=resp.length?'':'none';
+  
+  
   document.getElementById('l_resp').innerHTML=resp.length?resp.map(({k,t,m})=>{
     const c=CLIENTES[k], s=SEL&&SEL.cli===k&&SEL.tipo===t;
     return `<div class="mc-item${s?' sel':''}" onclick="selecionar('${k}','${t}')"><span class="pt" style="background:${corDe(k,t)}"></span>
