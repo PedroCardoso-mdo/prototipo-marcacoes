@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>fetch('../versao.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{v=v.trim();const q=new URLSearchParams(location.search);if(v&&q.get('v')!==v){q.set('v',v);location.replace(location.pathname+'?'+q);}}).catch(()=>{});</script>
+<meta name="robots" content="noindex,nofollow">
+<title>Atelier — Marcações (protótipo)</title>
+<link rel="stylesheet" href="editor.css">
+<style>
+/* ---- Marcações: só deste protótipo ---- */
+.nav-badge{margin-left:auto;background:#c0392b;color:#fff;border-radius:9px;font-size:11px;font-weight:bold;padding:1px 6px;line-height:16px}
+.nav-btn.ativo .nav-badge{background:#fff;color:#c0392b}
+
+.mc{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+.mc-lado .cartao{padding:14px}
+.mc-grupo{font-size:11px;font-weight:bold;color:#5b6b7b;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.mc-grupo .n{background:#eef3f8;color:var(--azul);border-radius:9px;padding:0 6px;font-size:11px}
+.mc-item{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--linha);border-radius:8px;margin-bottom:6px;cursor:pointer;background:#fff}
+.mc-item:hover{border-color:#b8c4d0}
+.mc-item.sel{border-color:var(--azul);box-shadow:inset 3px 0 0 var(--azul);background:#f5f9fd}
+.mc-item .pt{width:8px;height:8px;border-radius:50%}
+.mc-item b{display:block;font-size:13px;color:#1d2733}
+.mc-item small{color:#7a8794;font-size:11.5px}
+.mc-item .tag{font-size:11px;color:#5b6b7b;white-space:nowrap}
+.mc-item.espera{cursor:default}
+.mc-item.espera .tag{color:#a36b00}
+.t-visita{background:#2E6CA4}.t-colocacao{background:#b8742a}
+
+.cal-cab{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal-cab h2{margin:0!important}
+.cal-cab .esp{flex:1}
+.cal-leg{display:flex;gap:14px;font-size:12px;color:#5b6b7b;align-items:center}
+.cal-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cal{display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));border:1px solid var(--linha);border-radius:8px;overflow:hidden;background:#fff}
+.cal-dh{padding:8px 6px;text-align:center;font-size:12px;color:#5b6b7b;border-bottom:1px solid var(--linha);border-left:1px solid var(--linha);background:#f7f9fb}
+.cal-dh b{display:block;font-size:15px;color:#1d2733}
+.cal-dh.hoje b{color:#fff;background:var(--azul);border-radius:50%;width:26px;height:26px;line-height:26px;margin:2px auto 0}
+.cal-h{font-size:11px;color:#8a96a3;text-align:right;padding-right:6px;position:relative}
+.cal-h span{position:relative;top:-7px}
+.cal-col{position:relative;border-left:1px solid var(--linha)}
+.cal-slot{height:22px;border-top:1px solid #eef1f5}
+.cal-slot:nth-child(2n+1){border-top-color:#e2e7ed}
+.cal-slot.disp{background:#e3f3e8;cursor:pointer;border-top-color:#cfe9d8}
+.cal-slot.disp:hover{background:#c6e8d2}
+.ev{position:absolute;left:3px;right:3px;border-radius:6px;padding:4px 7px;font-size:11.5px;color:#fff;overflow:hidden;line-height:1.3;cursor:pointer}
+.ev b{display:block;font-size:12px}
+.ev.visita{background:#2E6CA4}.ev.colocacao{background:#b8742a}
+.ev.novo{outline:2px solid #1f7a44;outline-offset:1px}
+
+.pop{position:fixed;z-index:200;background:#fff;border:1px solid #cfd8e2;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:14px;width:290px}
+.pop h4{margin:0 0 2px;font-size:14px;color:#1d2733}
+.pop p{margin:0 0 10px;color:#5b6b7b;font-size:12.5px}
+.pop .lin2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pop .bts{display:flex;gap:8px;justify-content:flex-end}
+.b-azul{background:var(--azul);color:#fff}
+.b-cinza{background:#eef3f8;color:#33424f}
+
+/* ---- bloco de marcação dentro das Datas ---- */
+.mk{border:1px solid var(--linha);border-radius:8px;padding:10px 12px;margin-top:10px;background:#fafcfe}
+.mk-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mk-tit{font-size:12px;font-weight:bold;color:#33424f;min-width:72px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:bold;white-space:nowrap}
+.chip.nada{background:#eef1f5;color:#6b7785}
+.chip.env{background:#fff6e0;color:#a36b00}
+.chip.resp{background:#e3edf7;color:var(--azul)}
+.chip.ok{background:#e3f3e8;color:#1f7a44}
+.mk .esp{flex:1}
+.mk-disp{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.dsp{border:1px solid #9fd4b3;background:#fff;color:#1f5c38;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:normal}
+.dsp:hover{background:#e3f3e8}
+.dsp b{font-weight:bold}
+.mk-link{display:flex;gap:6px;margin-top:9px;align-items:center}
+.mk-link input{font-size:12px;padding:5px 8px;color:#5b6b7b;background:#fff}
+.proto{position:fixed;right:170px;bottom:12px;z-index:300;font-size:11px;color:#8a96a3;background:#fff;border:1px dashed #cfd8e2;border-radius:8px;padding:6px 8px;display:flex;gap:6px;align-items:center}
+.proto button{padding:3px 7px;font-size:11px;font-weight:normal;background:#f3f5f8;color:#33424f}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M19 8v6M16 11h6"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 11v6M9 14h6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.5a4 4 0 1 0 0 7M7.5 11h6M7.5 13.5h6"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+</defs></svg>
+
+<header>
+  <h1 id="titulo">Atelier</h1>
+  <div class="h-grp" id="h_cliente_grp">
+    <label>Cliente</label>
+    <select class="h-sel" id="sel_cli" onchange="trocarCliente(this.value)"></select>
+    <button class="h-ib" title="Pesquisa"><svg class="ico"><use href="#i-search"/></svg></button>
+    <button class="h-ib" title="Cliente novo"><svg class="ico"><use href="#i-user-plus"/></svg></button>
+    <button class="h-ib" title="Arquivar"><svg class="ico"><use href="#i-archive"/></svg></button>
+    <button class="h-ib h-perigo" title="Apagar"><svg class="ico"><use href="#i-trash"/></svg></button>
+  </div>
+  <div class="h-grp">
+    <label>Projeto</label>
+    <select class="h-sel"><option>Sala e quartos</option></select>
+    <button class="h-ib"><svg class="ico"><use href="#i-pencil"/></svg></button>
+    <button class="h-ib"><svg class="ico"><use href="#i-folder-plus"/></svg></button>
+    <button class="h-ib h-perigo"><svg class="ico"><use href="#i-trash"/></svg></button>
+  </div>
+  <span class="h-espaco"></span>
+  <button type="button" class="h-badge" id="h_estado">Enviado</button>
+  <button class="h-bt"><svg class="ico"><use href="#i-x"/></svg><span class="h-txt">Fechar</span></button>
+</header>
+
+<div id="layout">
+<div id="main">
+
+  <!-- ===== Datas do cliente ===== -->
+  <div class="painel ativo" id="painel_datas">
+    <div class="cartao">
+      <h2>Datas do projeto</h2>
+      <p style="color:var(--cinza);font-size:12px;margin:0 0 14px" id="datas_sub">—</p>
+      <div class="fases">
+        <div class="fase feita">
+          <div class="fase-trilho"><span class="fase-ponto"></span></div>
+          <div class="fase-corpo"><div class="fase-tit">1 · Contacto e visita</div>
+            <div class="fase-campos" style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)">
+              <div><label>Data de contacto</label><div class="lin"><input type="date" value="2026-11-24"><button class="b-mini">Hoje</button></div></div>
+              <div><label>Data e hora de visita</label><div class="lin"><input type="datetime-local" id="f_visita"><button class="b-mini">Agora</button></div></div>
+            </div>
+            <div class="mk" id="mk_visita"></div>
+          </div>
+        </div>
+        <div class="fase feita">
+          <div class="fase-trilho"><span class="fase-ponto"></span></div>
+          <div class="fase-corpo"><div class="fase-tit">2 · Orçamento enviado</div>
+            <div style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr)">
+              <div><label>Data de envio do orçamento</label><div class="lin"><input type="date" value="2026-11-26"><button class="b-mini">Hoje</button></div></div>
+            </div></div>
+        </div>
+        <div class="fase">
+          <div class="fase-trilho"><span class="fase-ponto"></span></div>
+          <div class="fase-corpo"><div class="fase-tit">3 · Entrada</div>
+            <div style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,1fr)">
+              <div><label>Data de entrada</label><div class="lin"><input type="date"><button class="b-mini">Hoje</button></div></div>
+              <div><label>Valor de entrada €</label><input type="number" placeholder="0.00"></div>
+              <div><label>Forma de pagamento</label><select><option>—</option></select></div>
+              <div><label>FA</label><input type="text" placeholder="FA 2026/001"></div>
+            </div></div>
+        </div>
+        <div class="fase">
+          <div class="fase-trilho"><span class="fase-ponto"></span></div>
+          <div class="fase-corpo"><div class="fase-tit">4 · Colocação</div>
+            <div style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)">
+              <div><label>Data e hora de colocação</label><input type="datetime-local" id="f_coloc"></div>
+            </div>
+            <div class="mk" id="mk_colocacao"></div>
+          </div>
+        </div>
+        <div class="fase">
+          <div class="fase-trilho"><span class="fase-ponto"></span></div>
+          <div class="fase-corpo"><div class="fase-tit">5 · Faturação e pagamentos</div>
+            <div style="color:#9aa5b1;font-size:12px">(igual ao que existe)</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="barra-acoes"><button class="b-mini">Histórico</button><span class="espaco"></span><button class="b-ok b-guardar"><svg class="ico"><use href="#i-check"/></svg>Guardar</button></div>
+  </div>
+
+  <!-- ===== Marcações (geral) ===== -->
+  <div class="painel" id="painel_marcacoes">
+    <div class="mc">
+      <div class="mc-lado">
+        <div class="cartao">
+          <div class="mc-grupo">Responderam <span class="n" id="n_resp">0</span>
+            <button class="b-ajuda" type="button" style="margin-left:auto" title="Escolhe um cliente: as horas que ele deu ficam a verde na agenda. Clica numa para marcar.">?</button></div>
+          <div id="l_resp"></div>
+          <div class="mc-grupo" style="margin-top:16px">À espera <span class="n" id="n_esp">0</span></div>
+          <div id="l_esp"></div>
+        </div>
+      </div>
+      <div class="cartao">
+        <div class="cal-cab">
+          <button class="b-mini" onclick="semana(-1)">‹</button>
+          <button class="b-mini" onclick="semana(0)">Hoje</button>
+          <button class="b-mini" onclick="semana(1)">›</button>
+          <h2 id="cal_tit" style="margin-left:6px!important"></h2>
+          <span class="esp"></span>
+          <div class="cal-leg"><span><i class="t-visita"></i>Visita</span><span><i class="t-colocacao"></i>Colocação</span><span><i style="background:#c6e8d2"></i>Disponível</span></div>
+        </div>
+        <div class="cal" id="cal"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<nav id="sidebar">
+  <button class="nav-btn"><span class="nav-ico"><svg class="ico"><use href="#i-user"/></svg></span>Dados</button>
+  <button class="nav-btn ativo" data-p="datas" onclick="aba('datas')"><span class="nav-ico"><svg class="ico"><use href="#i-calendar"/></svg></span>Datas</button>
+  <button class="nav-btn"><span class="nav-ico"><svg class="ico"><use href="#i-ruler"/></svg></span>Medidas</button>
+  <button class="nav-btn"><span class="nav-ico"><svg class="ico"><use href="#i-file"/></svg></span>Orçamento</button>
+  <button class="nav-btn"><span class="nav-ico"><svg class="ico"><use href="#i-package"/></svg></span>Encomenda</button>
+  <div class="nav-sep"></div>
+  <button class="nav-btn"><span class="nav-ico"><svg class="ico"><use href="#i-euro"/></svg></span>Financeira</button>
+  <button class="nav-btn"><span class="nav-ico"><svg class="ico"><use href="#i-receipt"/></svg></span>Faturação</button>
+  <div class="nav-geral">
+    <button class="nav-btn nav-btn-geral" data-p="marcacoes" onclick="aba('marcacoes')"><span class="nav-ico"><svg class="ico"><use href="#i-clock"/></svg></span>Marcações<span class="nav-badge" id="nav_badge"></span></button>
+    <button class="nav-btn nav-btn-geral"><span class="nav-ico"><svg class="ico"><use href="#i-folder"/></svg></span>Arquivo</button>
+  </div>
+</nav>
+</div>
+
+<div class="proto" id="proto">protótipo <button onclick="simularResposta()">simular resposta do cliente</button></div>
+
+<script>
+// ---------- dados inventados ----------
+const HOJE=new Date(2026,10,30);           // seg 30-11-2026
+const DS=['dom','seg','ter','qua','qui','sex','sáb'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const dpt=s=>{const d=new Date(s+'T00:00');return DS[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0');};
+const hpt=h=>Math.floor(h)+'h'+(h%1?'30':'');
+const hhmm=h=>String(Math.floor(h)).padStart(2,'0')+':'+(h%1?'30':'00');
+const DUR={visita:1.5,colocacao:3};
+
+const CLIENTES={
+  ana:{nome:'Ana Ribeiro',loc:'Sintra',
+    visita:{estado:'respondeu',enviado:'2026-11-27',disp:[['2026-11-30',14,18],['2026-12-02',9,12],['2026-12-03',15,19]]},
+    colocacao:{estado:'nada'}},
+  joao:{nome:'João Matos',loc:'Lisboa',
+    visita:{estado:'marcada',quando:['2026-11-20',10]},
+    colocacao:{estado:'respondeu',enviado:'2026-11-26',disp:[['2026-12-01',9,13],['2026-12-04',9,19]]}},
+  sofia:{nome:'Sofia Pires',loc:'Cascais',visita:{estado:'enviado',enviado:'2026-11-28'},colocacao:{estado:'nada'}},
+  carlos:{nome:'Carlos Nunes',loc:'Oeiras',visita:{estado:'marcada',quando:['2026-11-10',11]},colocacao:{estado:'enviado',enviado:'2026-11-25'}},
+};
+let EVENTOS=[
+  {d:'2026-12-01',h:14.5,tipo:'colocacao',nome:'Rui Fonseca',loc:'Lisboa',dur:3.5},
+  {d:'2026-12-02',h:15,tipo:'visita',nome:'Marta Lopes',loc:'Cascais',dur:1.5},
+  {d:'2026-12-04',h:10,tipo:'visita',nome:'Inês Duarte',loc:'Amadora',dur:1.5},
+  {d:'2026-12-05',h:9.5,tipo:'colocacao',nome:'Paulo Sá',loc:'Mafra',dur:4},
+];
+let CLI='ana', SEL=null, SEM=0;   // SEL = {cli, tipo}
+
+// ---------- abas ----------
+function aba(p){
+  document.querySelectorAll('.painel').forEach(x=>x.classList.toggle('ativo',x.id==='painel_'+p));
+  document.querySelectorAll('.nav-btn[data-p]').forEach(b=>b.classList.toggle('ativo',b.dataset.p===p));
+  document.getElementById('h_cliente_grp').style.opacity=p==='marcacoes'?'.45':'';
+  fecharPop(); desenhar();
+}
+function trocarCliente(c){CLI=c;desenhar();}
+
+// ---------- bloco de marcação nas Datas ----------
+const NOME={visita:'Visita',colocacao:'Colocação'};
+function blocoMarcacao(tipo){
+  const m=CLIENTES[CLI][tipo], el=document.getElementById('mk_'+tipo);
+  const link='https://marcar.atelier.pt/'+(tipo==='visita'?'k7Qm2xT9':'r4Lp8wZ3');
+  let h=`<div class="mk-l"><span class="mk-tit">Marcação</span>`;
+  if(m.estado==='nada')
+    h+=`<span class="chip nada">Sem link</span><span class="esp"></span>
+        <button class="b-mini" onclick="criarLink('${tipo}')"><svg class="ico" style="width:14px;height:14px"><use href="#i-link"/></svg> Criar link</button>`;
+  else if(m.estado==='enviado')
+    h+=`<span class="chip env">Link enviado ${dpt(m.enviado)}</span><span class="chip nada">sem resposta</span><span class="esp"></span>
+        <button class="b-mini" onclick="copiar()">Copiar link</button><button class="b-mini">WhatsApp</button><button class="b-mini">E-mail</button>
+        <button class="b-mini" onclick="anular('${tipo}')">Anular</button>`;
+  else if(m.estado==='respondeu')
+    h+=`<span class="chip resp">Respondeu · ${m.disp.length} ${m.disp.length>1?'intervalos':'intervalo'}</span><span class="esp"></span>
+        <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button>`;
+  else
+    h+=`<span class="chip ok">✓ Marcada ${dpt(m.quando[0])}, ${hhmm(m.quando[1])}</span><span class="esp"></span>
+        <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button><button class="b-mini" onclick="desmarcar('${tipo}')">Desmarcar</button>`;
+  h+=`</div>`;
+  if(m.estado==='enviado')
+    h+=`<div class="mk-link"><input readonly value="${link}"></div>`;
+  if(m.estado==='respondeu')
+    h+=`<div class="mk-disp">`+m.disp.map((x,i)=>`<button class="dsp" onclick="escolherIntervalo(event,'${CLI}','${tipo}',${i})"><b>${dpt(x[0])}</b> · ${hpt(x[1])}–${hpt(x[2])}</button>`).join('')+`</div>`;
+  el.innerHTML=h;
+  const f=document.getElementById(tipo==='visita'?'f_visita':'f_coloc');
+  f.value=m.estado==='marcada'?m.quando[0]+'T'+hhmm(m.quando[1]):'';
+}
+function criarLink(t){CLIENTES[CLI][t]={estado:'enviado',enviado:iso(HOJE)};desenhar();}
+function anular(t){CLIENTES[CLI][t]={estado:'nada'};desenhar();}
+function desmarcar(t){const c=CLIENTES[CLI];EVENTOS=EVENTOS.filter(e=>!(e.cli===CLI&&e.tipo===t));c[t]={estado:'nada'};desenhar();}
+function copiar(){}
+function simularResposta(){
+  const c=CLIENTES[CLI]; const t=['visita','colocacao'].find(t=>c[t].estado==='enviado');
+  if(!t)return;
+  c[t]={estado:'respondeu',enviado:c[t].enviado,disp:[['2026-12-01',10,12],['2026-12-03',9,13]]};
+  desenhar();
+}
+
+// ---------- lista lateral ----------
+function listas(){
+  const resp=[],esp=[];
+  for(const k in CLIENTES)for(const t of ['visita','colocacao']){
+    const m=CLIENTES[k][t];
+    if(m.estado==='respondeu')resp.push({k,t,m});
+    if(m.estado==='enviado')esp.push({k,t,m});
+  }
+  return {resp,esp};
+}
+function dias(a){return Math.round((HOJE-new Date(a+'T00:00'))/864e5);}
+function desenharLado(){
+  const {resp,esp}=listas();
+  document.getElementById('n_resp').textContent=resp.length;
+  document.getElementById('n_esp').textContent=esp.length;
+  document.getElementById('nav_badge').textContent=resp.length||'';
+  document.getElementById('nav_badge').style.display=resp.length?'':'none';
+  document.getElementById('l_resp').innerHTML=resp.length?resp.map(({k,t,m})=>{
+    const c=CLIENTES[k], s=SEL&&SEL.cli===k&&SEL.tipo===t;
+    return `<div class="mc-item${s?' sel':''}" onclick="selecionar('${k}','${t}')"><span class="pt t-${t}"></span>
+      <div><b>${c.nome}</b><small>${NOME[t]} · ${c.loc}</small></div><span class="tag">${m.disp.length} int.</span></div>`;}).join('')
+    :'<div class="vazio">Ninguém</div>';
+  document.getElementById('l_esp').innerHTML=esp.length?esp.map(({k,t,m})=>{
+    const c=CLIENTES[k], n=dias(m.enviado);
+    return `<div class="mc-item espera"><span class="pt t-${t}"></span>
+      <div><b>${c.nome}</b><small>${NOME[t]} · ${c.loc}</small></div><span class="tag">${n===0?'hoje':'há '+n+(n>1?' dias':' dia')}</span></div>`;}).join('')
+    :'<div class="vazio">Ninguém</div>';
+}
+function selecionar(k,t){
+  SEL=(SEL&&SEL.cli===k&&SEL.tipo===t)?null:{cli:k,tipo:t};
+  if(SEL){ // vai para a semana do primeiro intervalo
+    const d=new Date(CLIENTES[k][t].disp[0][0]+'T00:00'); SEM=Math.floor((d-HOJE)/(7*864e5));
+  }
+  fecharPop(); desenhar();
+}
+function verNaAgenda(k,t){
+  const m=CLIENTES[k][t];
+  if(m.estado==='respondeu'){SEL={cli:k,tipo:t};SEM=Math.floor((new Date(m.disp[0][0]+'T00:00')-HOJE)/(7*864e5));}
+  else if(m.estado==='marcada'){SEL=null;SEM=Math.floor((new Date(m.quando[0]+'T00:00')-HOJE)/(7*864e5));}
+  aba('marcacoes');
+}
+function semana(n){SEM=n?SEM+n:0;fecharPop();desenhar();}
+
+// ---------- agenda ----------
+const H0=8,H1=20,PX=22;   // meia hora = 22px
+function desenharCal(){
+  const seg=addD(HOJE,SEM*7), sab=addD(seg,5);
+  const mes=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  document.getElementById('cal_tit').textContent=seg.getDate()+' '+mes[seg.getMonth()]+' – '+sab.getDate()+' '+mes[sab.getMonth()]+' '+sab.getFullYear();
+  const disp=SEL?CLIENTES[SEL.cli][SEL.tipo].disp:[];
+  let h='<div class="cal-dh" style="border-left:0"></div>';
+  for(let i=0;i<6;i++){const d=addD(seg,i);h+=`<div class="cal-dh${iso(d)===iso(HOJE)?' hoje':''}">${DS[d.getDay()]}<b>${d.getDate()}</b></div>`;}
+  h+='<div>';
+  for(let x=H0;x<H1;x+=.5)h+=`<div class="cal-h" style="height:${PX}px">${x%1?'':'<span>'+x+'h</span>'}</div>`;
+  h+='</div>';
+  for(let i=0;i<6;i++){
+    const ds=iso(addD(seg,i));
+    h+=`<div class="cal-col">`;
+    for(let x=H0;x<H1;x+=.5){
+      const ok=disp.some(r=>r[0]===ds&&x>=r[1]&&x<r[2]);
+      h+=`<div class="cal-slot${ok?' disp':''}"${ok?` onclick="clicarSlot(event,'${ds}',${x})"`:''}></div>`;
+    }
+    EVENTOS.filter(e=>e.d===ds).forEach(e=>{
+      h+=`<div class="ev ${e.tipo}${e.novo?' novo':''}" style="top:${(e.h-H0)*2*PX}px;height:${e.dur*2*PX-3}px" title="${NOME[e.tipo]}">
+        <b>${e.nome}</b>${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}</div>`;
+    });
+    h+='</div>';
+  }
+  document.getElementById('cal').innerHTML=h;
+}
+
+// ---------- marcar (popup) ----------
+function fecharPop(){const p=document.getElementById('pop');if(p)p.remove();}
+function abrirPop(ev,k,t,d,hIni,lim){
+  fecharPop();
+  const c=CLIENTES[k], p=document.createElement('div'); p.className='pop'; p.id='pop';
+  let horas='';for(let x=lim[0];x<lim[1];x+=.5)horas+=`<option value="${x}"${x===hIni?' selected':''}>${hhmm(x)}</option>`;
+  const durs=[1,1.5,2,3,4,5,6,8].map(x=>`<option value="${x}"${x===DUR[t]?' selected':''}>${hpt(x).replace('h30','h30')}</option>`).join('');
+  p.innerHTML=`<h4>${NOME[t]} · ${c.nome}</h4><p>${dpt(d)} · ${c.loc}</p>
+    <div class="lin2"><div><label>Hora</label><select id="p_h">${horas}</select></div><div><label>Duração</label><select id="p_d">${durs}</select></div></div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:#33424f;margin:0 0 12px"><input type="checkbox" checked style="width:auto"> Avisar o cliente</label>
+    <div class="bts"><button class="b-cinza" onclick="fecharPop()">Cancelar</button><button class="b-azul" onclick="marcar('${k}','${t}','${d}')">Marcar</button></div>`;
+  document.body.appendChild(p);
+  const r=(ev.currentTarget||ev.target).getBoundingClientRect();
+  let x=r.right+8,y=r.top-10; if(x+300>innerWidth)x=r.left-300; if(y+230>innerHeight)y=innerHeight-240;
+  p.style.left=Math.max(8,x)+'px'; p.style.top=Math.max(8,y)+'px';
+  ev.stopPropagation();
+}
+function clicarSlot(ev,d,x){
+  const r=CLIENTES[SEL.cli][SEL.tipo].disp.find(r=>r[0]===d&&x>=r[1]&&x<r[2]);
+  abrirPop(ev,SEL.cli,SEL.tipo,d,x,[r[1],r[2]]);
+}
+function escolherIntervalo(ev,k,t,i){const r=CLIENTES[k][t].disp[i];abrirPop(ev,k,t,r[0],r[1],[r[1],r[2]]);}
+function marcar(k,t,d){
+  const h=+document.getElementById('p_h').value, dur=+document.getElementById('p_d').value, c=CLIENTES[k];
+  EVENTOS.forEach(e=>e.novo=false);
+  EVENTOS.push({d,h,dur,tipo:t,nome:c.nome,loc:c.loc,cli:k,novo:true});
+  c[t]={estado:'marcada',quando:[d,h]};
+  if(SEL&&SEL.cli===k&&SEL.tipo===t)SEL=null;
+  fecharPop(); desenhar();
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.pop'))fecharPop();});
+
+// ---------- tudo ----------
+function desenhar(){
+  const c=CLIENTES[CLI];
+  document.getElementById('datas_sub').textContent=c.nome+' · '+c.loc;
+  blocoMarcacao('visita'); blocoMarcacao('colocacao');
+  desenharLado(); desenharCal();
+  document.getElementById('proto').style.display=document.getElementById('painel_datas').classList.contains('ativo')&&['visita','colocacao'].some(t=>c[t].estado==='enviado')?'':'none';
+}
+document.getElementById('sel_cli').innerHTML=Object.entries(CLIENTES).map(([k,c])=>`<option value="${k}">${c.nome}</option>`).join('');
+desenhar();
+</script>
+</body>
+</html>

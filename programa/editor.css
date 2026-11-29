@@ -1,0 +1,1014 @@
+  :root{--azul:#1F4E78;--azul2:#2E6CA4;--cinza:#808080;--linha:#d8dee6;--bg:#f4f6f9;--ok:#1f7a44;}
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:#222;font-size:14px}
+  /* position+z-index para o menu do utilizador ficar por cima do painel e da barra lateral */
+  header{background:var(--azul);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:relative;z-index:50}
+  header h1{font-size:18px;margin:0}
+  header .acoes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  main{max-width:1560px;margin:18px auto;padding:0 16px}
+  .cartao{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:16px;margin-bottom:16px}
+  .cartao h2{font-size:14px;color:var(--azul);margin:0 0 12px;text-transform:uppercase;letter-spacing:.04em}
+  .grelha{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  label{display:block;font-size:11px;color:var(--cinza);margin-bottom:3px}
+  input,select{width:100%;padding:7px 8px;border:1px solid var(--linha);border-radius:5px;font-size:14px;font-family:inherit}
+  .tabela-wrap{overflow-x:auto;border:1px solid var(--linha);border-radius:6px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:100%}
+  th,td{padding:6px 6px;border-bottom:1px solid var(--linha);text-align:right;white-space:nowrap}
+  th{background:var(--azul);color:#fff;font-weight:bold;text-align:center;font-size:11px;position:sticky;top:0}
+  td.txt,th.txt{text-align:left}
+  td input,td select{padding:5px 6px;font-size:13px;min-width:60px}
+  td input:disabled,td select:disabled{background:#f3f3f3;color:#bbb;border-color:#eee}
+  tr.r-calha{background:#f7faff}
+  .eur{font-variant-numeric:tabular-nums}
+  .ovr-on{background:#fff6e0!important;border-color:#f0d79a!important;font-weight:bold}
+  .falta{background:#fbe2e2!important;border-color:#e3a0a0!important}
+  button{cursor:pointer;border:0;border-radius:6px;padding:8px 14px;font-size:13px;font-weight:bold;font-family:inherit}
+  .b-primario{background:#fff;color:var(--azul)}
+  .b-claro{background:var(--azul2);color:#fff}
+  .b-ok{background:#fff;color:var(--ok)}
+  .b-add{background:var(--ok);color:#fff;margin-top:10px}
+  .b-add2{background:#fff;color:var(--ok);border:1px solid var(--ok);margin-top:10px}
+  .b-x{background:#f3d6d6;color:#a33;padding:5px 9px}
+  .b-mini{background:#eef3f8;color:var(--azul);padding:6px 9px;font-size:12px}
+  /* uma coluna sim/não (um acessório): tira-se e põe-se com um clique */
+  .b-sn{background:#eef3f8;color:#5b6b7b;padding:5px 12px;font-size:12px;min-width:56px;border:1px solid #dbe5ef}
+  .b-sn.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+  .add-bar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .add-bar select{width:auto;min-width:220px}
+  .add-bar .add-bar-dir{margin-left:auto;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .totais{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-top:12px}
+  .totais .linha{display:flex;gap:18px;min-width:280px;justify-content:space-between}
+  .totais .total{font-size:20px;font-weight:bold;color:var(--azul);border-top:2px solid var(--azul);padding-top:6px;margin-top:4px}
+  .nota{font-size:11px;color:var(--cinza);margin-top:8px}
+  .aviso{font-size:12px;color:#a36b00;background:#fff6e0;border:1px solid #f0d79a;border-radius:6px;padding:8px 10px;margin-top:8px;display:none}
+  .erro{background:#fbe2e2;border:1px solid #e3a0a0;color:#a33;border-radius:6px;padding:10px 12px;margin-bottom:12px;display:none}
+  .ok-msg{position:fixed;bottom:14px;left:14px;z-index:9999;background:#e3f3e8;border:1px solid #9fd4b3;color:#1f7a44;border-radius:6px;padding:8px 10px 8px 14px;font-size:12px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.15);width:max-content;max-width:520px;align-items:flex-start;gap:10px;line-height:1.45}
+  .ok-msg.on{display:flex}
+  .ok-msg .ok-x{flex:none;background:none;border:0;color:inherit;opacity:.55;cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;border-radius:4px}
+  .ok-msg .ok-x:hover{opacity:1;background:rgba(0,0,0,.07)}
+  .lin{display:flex;gap:8px;align-items:flex-end}
+  .oculto{display:none!important}
+  #seletor{background:#eef3f8;border:1px solid #cfe0ef}
+  #historico .h-lista{display:flex;flex-direction:column;gap:6px}
+  #historico .h-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--linha);border-radius:6px;background:#fafcff}
+  #historico .h-item b{color:var(--azul)}
+  #historico .h-estado{background:#eef3f8;border:1px solid #cfe0ef;color:var(--azul);border-radius:10px;padding:1px 8px;font-size:11px;font-weight:bold}
+  #historico .h-item.h-vista{border-color:var(--azul2);background:#eef3f8;box-shadow:inset 3px 0 0 var(--azul)}
+  .vazio{color:var(--cinza);font-size:12px;font-style:italic}
+  @media print{header .acoes,.b-add,.add-bar,.b-x,.b-mini,#seletor,#historico,.no-print{display:none!important}body{background:#fff}.cartao{border:0;padding:4px 0}.tabela-wrap{overflow:visible;border:0}}
+  /* dropdowns pesquisáveis — mesmo aspeto do <select> nativo */
+  .searchsel{position:relative;width:100%;padding:7px 22px 7px 8px;border:1px solid var(--linha);border-radius:5px;font-size:14px;font-family:inherit;background:#fff;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none}
+  .searchsel:focus{border-color:var(--azul2)}
+  .searchsel::after{content:"";position:absolute;right:9px;top:50%;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #666;transform:translateY(-50%);pointer-events:none}
+  td .searchsel{padding:5px 20px 5px 6px;font-size:13px;min-width:60px}
+  .add-bar .searchsel{width:auto;min-width:220px;display:inline-block;vertical-align:middle}
+  .searchsel-pop{position:fixed;z-index:100001;background:#fff;border:1px solid var(--azul2);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);overflow:hidden;display:flex;flex-direction:column;max-height:300px}
+  .searchsel-pop input{margin:6px;width:calc(100% - 12px);padding:6px 8px;border:1px solid var(--linha);border-radius:5px;font-size:13px;font-family:inherit}
+  .searchsel-pop .opts{overflow-y:auto}
+  .searchsel-pop .opt{padding:6px 10px;font-size:13px;cursor:pointer;white-space:nowrap;text-align:left}
+  .searchsel-pop .opt.hl{background:#eef3f8}
+  .searchsel-pop .opt.sel{font-weight:bold;color:var(--azul)}
+  .searchsel-pop .none{padding:8px 10px;color:#999;font-size:12px;font-style:italic}
+  .searchsel-pop .opt-grp{padding:6px 10px 2px;font-size:11px;font-weight:bold;color:var(--cinza);text-transform:uppercase;letter-spacing:.4px;cursor:default;background:#fafcff;border-top:1px solid var(--linha)}
+  .searchsel-pop .opt-grp:first-child{border-top:0}
+  .div-cel{position:relative}
+  .div-cel input{padding-right:18px}
+  /* o input tem datalist e o Chrome desenha a sua própria seta: fica só a nossa */
+  .div-cel input::-webkit-calendar-picker-indicator{display:none!important}
+  .div-cel input::-webkit-list-button{display:none!important}
+  .div-seta{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;padding:0 2px;font-size:10px;color:#666;line-height:1}
+  .div-seta:hover{color:var(--azul)}
+  .searchsel-pop .opt{display:flex;align-items:center;gap:6px}
+  .searchsel-pop .opt .opt-lbl{flex:1;overflow:hidden;text-overflow:ellipsis}
+  .searchsel-pop .opt-acao{opacity:.35;cursor:pointer;padding:0 2px;font-size:13px}
+  .searchsel-pop .opt-acao:hover{opacity:1}
+  .fav-star{cursor:pointer;font-size:14px;color:#ccc;user-select:none;width:20px;text-align:center;flex:none;line-height:1}
+  .fav-star.on{color:#e8a800}
+  .fav-star.sup{color:#e8a800;font-size:11px;letter-spacing:-2px}
+  .star-menu{position:fixed;z-index:100001;background:#fff;border:1px solid var(--azul2);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.2);overflow:hidden}
+  .star-menu .sm-item{padding:8px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+  .star-menu .sm-item:hover{background:#eef3f8}
+  .enc-forn{border:1px solid var(--linha);border-radius:10px;padding:14px 16px;margin-bottom:18px;background:#fff}
+  .enc-forn-hdr{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--azul);
+    padding-bottom:8px;margin-bottom:12px}
+  .enc-forn-nome{font-size:16px;font-weight:bold;color:var(--azul);letter-spacing:.5px;text-transform:uppercase}
+  /* mensagem ao utilizador debaixo da linha: informa, não avisa */
+  tr.nota-linha td{background:#fafafa;color:var(--cinza);font-size:11px;padding:2px 10px 6px 10px!important;
+    border-bottom:1px solid var(--linha);text-align:left;white-space:normal}
+  tr.nota-linha .b-mini{font-size:10px;padding:1px 6px;margin-left:6px}
+  .searchsel.tubo-aviso,select.tubo-aviso,input.tubo-aviso{border-color:#e8a800!important;background:#fff8e6}
+  /* aba em manutenção: vê-se, não se mexe */
+  #painel_retificacao > *:not(.tarja-manut),.manut{opacity:.3;pointer-events:none;user-select:none}
+  .tarja-manut{background:#fff6e0;border:1px solid #f0d79a;color:#a36b00;border-radius:8px;
+    padding:14px 16px;margin:0 0 14px;font-size:15px;font-weight:bold;text-align:center;letter-spacing:.5px}
+  /* à esquerda as opções, uma por linha; à direita os totais — lado a lado */
+  .totais-band{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .fatura-ops{display:flex;flex-direction:column;gap:8px;margin-bottom:0;padding:12px 0 0;flex:1 1 420px}
+  .fatura-ops .op-linha{display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:30px}
+  .fatura-ops .op-nome{width:84px;font-weight:bold;color:var(--azul);font-size:13px}
+  .fatura-ops .op-valor{min-width:150px;font-variant-numeric:tabular-nums;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+  .totais-band .totais{margin-top:0;flex:0 0 auto}
+  .fatura-ops .chk{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#222;margin:0;cursor:pointer}
+  .fatura-ops .chk input{width:auto;margin:0}
+  #iva_modo_box{display:inline-flex;gap:12px;align-items:center;padding-left:10px;border-left:1px solid var(--linha)}
+  .b-info{background:#eef3f8;color:var(--azul);padding:5px 8px;font-size:13px;line-height:1}
+  .b-info.tem{background:var(--azul2);color:#fff}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:100000}
+  .modal-bg.on{display:flex}
+  .modal{background:#fff;border-radius:10px;padding:20px 24px;width:min(680px,95vw);max-height:90vh;overflow-y:auto;overflow-x:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .modal h3{margin:0 0 4px;color:var(--azul);font-size:16px}
+  .modal .sub{color:var(--cinza);font-size:12px;margin:0 0 14px}
+  .modal label{display:block;font-size:11px;color:var(--cinza);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.03em}
+  .modal textarea{width:100%;padding:7px 8px;border:1px solid var(--linha);border-radius:5px;font-size:14px;font-family:inherit;resize:vertical;min-height:56px}
+  .modal input,.modal textarea{box-sizing:border-box!important;max-width:100%}
+  #info_cordao,.modal .row3 input{display:block;width:100%;padding:7px 8px;border:1px solid var(--linha);border-radius:5px;font-size:14px;font-family:inherit}
+  .modal textarea{display:block}
+  /* Modal da Faturação: secções espaçadas para se reler tudo antes de copiar
+     para o Sage. O `hidden` tem de ganhar ao display das classes, senão os
+     blocos de cada tipo de documento apareciam todos ao mesmo tempo. */
+  .modal [hidden]{display:none!important}
+  .fat-sec{margin:18px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--linha);
+    font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--azul);font-weight:600}
+  .fat-grelha{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+  .fat-escolha{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+  .fat-escolha label{display:flex;align-items:center;gap:6px;margin:0;padding:6px 11px;
+    border:1px solid var(--linha);border-radius:999px;font-size:13px;color:#222;
+    text-transform:none;letter-spacing:0;cursor:pointer;background:#fff}
+  .fat-escolha label:has(input:checked){border-color:var(--azul);background:var(--fundo-suave,#f6f7f9);font-weight:600}
+  .fat-escolha input{width:auto;margin:0}
+  /* cada morada na sua caixa, para se ver logo onde acaba uma e começa a outra */
+  .fat-morada{border:1px solid var(--linha);border-radius:7px;padding:10px 12px 12px;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+  .fat-morada label{margin-top:0}
+  .fat-morada .fat-grelha label{margin-top:10px}
+  .fat-x{color:#a33;border-color:#e6c3c3;padding:2px 7px;line-height:1.1}
+  .fat-x:hover{background:#fbeaea;border-color:#a33}
+  .fat-sub{margin:14px 0 6px;font-size:12px;font-weight:600;color:var(--azul);
+    background:var(--fundo-suave,#f6f7f9);border-left:3px solid var(--azul);
+    border-radius:0 4px 4px 0;padding:5px 9px}
+  .fat-ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 18px;
+    background:var(--fundo-suave,#f6f7f9);border:1px solid var(--linha);border-radius:6px;padding:10px 12px;margin-bottom:4px}
+  .fat-ficha div{font-size:13px;min-width:0}
+  .fat-ficha b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--cinza);font-weight:600;margin-bottom:1px}
+  .fat-ficha .falta{color:#a33}
+  /* válido, mas vale a pena dar por ele (ex.: Consumidor final) */
+  .fat-ficha .lembrete{color:#a33;border-bottom:1px dotted #a33;cursor:help}
+  .modal .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chips button{background:#eef3f8;color:#333;border:1px solid var(--linha);border-radius:18px;padding:6px 16px;font-size:13px;font-weight:normal}
+  .chips button.on{background:var(--azul2);color:#fff;border-color:var(--azul2);font-weight:bold}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .sanca-box{border:1px solid var(--linha);border-radius:8px;padding:4px 14px 14px;margin-top:8px;background:#fafcff}
+  .matriz-wrap{overflow-x:auto;margin-top:4px}
+  table.matriz{border-collapse:collapse;font-size:12px}
+  table.matriz th,table.matriz td{border:1px solid var(--linha);padding:3px 5px;text-align:center;min-width:64px}
+  table.matriz th{background:#eef3f8;color:var(--azul);font-weight:bold;white-space:nowrap}
+  table.matriz td.rotulo{background:#f3f5f8;color:var(--cinza);font-weight:bold;text-align:right;white-space:nowrap;min-width:74px}
+  table.matriz input{width:58px;padding:4px 3px;border:1px solid var(--linha);border-radius:4px;font-size:12px;text-align:center}
+  .chk-linha{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:#222;cursor:pointer}
+  .chk-linha input{width:auto}
+  /* colapso de secções */
+  .cartao h2{cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:space-between}
+  .cartao h2::after{content:"▾";font-size:13px;color:var(--cinza);transition:transform .18s;display:inline-block;margin-left:8px}
+  .cartao.min h2::after{transform:rotate(-90deg)}
+  .cartao.min>*:not(h2){display:none!important}
+  .cartao.min{padding-top:8px;padding-bottom:8px;margin-bottom:8px}
+  .cartao.min h2{margin:0}
+  /* layout com sidebar */
+  body{display:flex;flex-direction:column;min-height:100vh}
+  #layout{display:flex;flex:1;min-height:0}
+  #main{flex:1;padding:18px 16px;overflow-y:auto;min-width:0}
+  #sidebar{width:108px;background:#fff;border-left:2px solid var(--linha);display:flex;flex-direction:column;padding:10px 6px;gap:3px;position:sticky;top:0;height:calc(100vh - 54px);overflow-y:auto;flex-shrink:0}
+  /* painéis */
+  .painel{display:none}
+  .painel.ativo{display:block}
+  /* botões sidebar */
+  .nav-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border-radius:8px;background:transparent;border:0;cursor:pointer;font-size:11px;color:var(--cinza);width:100%;line-height:1.2;text-align:center;font-family:inherit}
+  .nav-btn:hover{background:#f0f4f8;color:#444}
+  .nav-btn.ativo{background:#eef3f8;color:var(--azul);font-weight:bold}
+  .nav-btn .nav-ico{font-size:22px;line-height:1;display:block}
+  /* sub-header azul do painel dados */
+  /* (o nome e a localidade são campos como os outros, dentro do cartão dos Dados) */
+  /* banner retificação */
+  .banner-ret{background:#fff8e1;border:1px solid #f0c040;border-radius:6px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;font-size:13px}
+  .banner-ret b{color:#7a5800}
+  /* retificação info card */
+  .ret-info-td{padding:0!important;border-bottom:2px solid var(--azul2)!important}
+  .ret-info-card{background:#f7faff;padding:14px 16px;display:none}
+  .ret-info-card.aberto{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ret-info-full{grid-column:1/-1}
+  /* header inputs (no-searchsel) */
+  .h-sel{background:rgba(255,255,255,.15)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;border-radius:5px;padding:5px 8px;font-size:13px;font-family:inherit;min-width:0}
+  .h-sel option{background:#1F4E78;color:#fff}
+  .h-inp{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:5px;padding:5px 8px;font-size:13px;font-family:inherit;width:160px}
+  .h-inp::placeholder{color:rgba(255,255,255,.5)}
+  .h-grp{display:flex;flex-direction:column;gap:3px;flex:0 1 240px;min-width:120px;max-width:280px}
+  /* os dois seletores não crescem com o ecrã: um nome de cliente cabe nisto, e
+     o cabeçalho fica limpo em vez de duas barras enormes */
+  #h_cliente_grp{flex:0 1 384px;min-width:220px;max-width:408px}
+  #lista_clientes{flex:1;min-width:0}
+  #h_projetos{flex:0 1 336px;min-width:200px;max-width:360px}
+  #sel_projeto{flex:1;min-width:0}
+  @media (max-width:1100px){
+    #h_cliente_grp{flex:0 1 240px;min-width:0}
+    #h_projetos{flex:0 1 220px;min-width:0}
+  }
+  .h-grp-bloqueado{opacity:0.35;pointer-events:none}
+  .h-grp label{font-size:10px;color:rgba(255,255,255,.65);margin:0;display:block}
+  .h-badge{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:12px;padding:4px 12px;font-size:12px;font-weight:bold;white-space:nowrap}
+  #cartao_orcamento{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px}
+  /* o estado é um dropdown curto, não a linha inteira; o número do orçamento fica ao lado, inteiro */
+  #cartao_orcamento select,#cartao_orcamento .searchsel{width:auto;min-width:200px;flex:none}
+  #orc_num_badge{white-space:nowrap;font-size:13px!important;margin-left:auto!important}   /* o número encostado à direita */
+  #c_estado{width:auto!important;flex:0 0 auto;padding:4px 8px;font-size:13px;border:1px solid var(--linha);border-radius:5px;font-family:inherit}
+  /* encomenda supplier cards */
+  .enc-grupo{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:16px;margin-bottom:14px}
+  .enc-tog{background:#eef3f8;color:var(--azul);border:1px solid #d5dfea;border-radius:12px;padding:2px 9px;font-size:11px;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .enc-tog.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+  .enc-tog:not(.on){color:#7a8794;background:#fff}
+  .enc-chk{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#33424f;white-space:nowrap;cursor:pointer;font-weight:normal;margin:0}
+  .enc-chk input{width:16px;height:16px;margin:0;accent-color:var(--azul)}
+  .enc-sub-rot{font-size:10px;color:#7a8794;text-transform:uppercase;letter-spacing:.4px}
+  .notas-sis{font-size:12px;color:var(--cinza);line-height:1.35}
+  .notas-sis .ns-tit{font-size:11px;color:#7a8794;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+  .notas-sis .ns-toggle{cursor:pointer;user-select:none}
+  .notas-sis .ns-toggle:hover{color:var(--azul)}
+  /* o botão do estado: o actual e, mais claro, o seguinte */
+  .b-estado{background:#e07b00;color:#fff;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .b-estado:hover{background:#c96e00}
+  .b-estado .be-seta{color:#ffd9a8}
+  .b-estado .be-prox{font-weight:normal;color:#ffe6c4}
+  .b-estado:disabled{cursor:default;opacity:.75}
+  .b-estado-volta{background:#fff;color:#e07b00;border:1px solid #e07b00;padding:7px 10px;margin-right:-4px}
+  .b-estado-volta:disabled{opacity:.35;cursor:default}
+  .notas-sis .ns-item{padding:2px 0 4px}
+  .notas-sis .ns-divs{display:block;font-size:11px;color:#9aa5b1}
+  .enc-card{display:grid;grid-template-columns:150px 1fr 2fr;gap:6px 28px;align-items:start;border:1px solid var(--linha);border-radius:8px;padding:12px 16px;margin-bottom:10px;background:#fbfcfe}
+  .enc-card-div{font-size:15px;font-weight:bold;color:#222}
+  .enc-card-qtd{margin-left:8px;font-size:12px;font-weight:bold;color:var(--azul);background:#eef3f8;border-radius:10px;padding:1px 7px}
+  .enc-card-sub{font-size:12px;color:var(--cinza);margin-top:2px}
+  .enc-card-col{display:flex;flex-direction:column;gap:8px}
+  .enc-card .row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .enc-card .f{display:flex;flex-direction:column;gap:3px}
+  .enc-card .f label{font-size:10px;color:#7a8794;text-transform:uppercase;letter-spacing:.4px;margin:0;font-weight:normal;white-space:nowrap}
+  .enc-card .f .v{display:flex;align-items:center;gap:4px;white-space:nowrap;min-height:24px;font-size:12px}
+  .enc-card .un{font-size:11px;color:var(--cinza)}
+  .enc-card-inc{grid-column:1/-1;font-size:11px;color:var(--cinza);border-top:1px dashed var(--linha);padding-top:6px;margin-top:2px}
+  @media(max-width:1100px){.enc-card{grid-template-columns:1fr 1fr}.enc-card-peca{grid-column:1/-1}}
+  .enc-grupo-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--linha)}
+  .enc-grupo-nome{font-size:15px;font-weight:bold;color:var(--azul)}
+  @media print{#sidebar,.no-print,.b-add,.add-bar,.b-x,.b-mini,#seletor,#historico{display:none!important}#layout{display:block}#main{padding:0}.cartao{border:0;padding:4px 0}.tabela-wrap{overflow:visible;border:0}}
+.fin-aba.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+  /* tabelas do orçamento: colunas por id, preço base só de leitura, rodapé das somas */
+  td[data-col]{position:relative}
+  td input[readonly]{background:#fafcff;color:#333;border-color:#e6ebf1;cursor:default}
+  tr.r-soma td{background:#eef3f8;font-weight:bold;color:var(--azul);border-top:2px solid var(--azul);border-bottom:0;padding:7px 8px}
+  .b-cols{background:transparent;color:#fff;padding:0 4px;font-size:15px;line-height:1;opacity:.85}
+  .b-cols:hover{opacity:1;background:rgba(255,255,255,.15)}
+  /* puxar para baixo: o quadradinho no canto da célula activa e as células alvo */
+  .fill-h{position:absolute;right:0;bottom:0;width:7px;height:7px;background:#E2A33C;border:1px solid #fff;border-radius:1px;box-shadow:0 0 0 1px #b57a1c;cursor:crosshair;z-index:3}
+  .fill-h:hover{transform:scale(1.4)}
+  td.fill-alvo{background:#e3edf7!important}
+  td.fill-alvo input,td.fill-alvo select,td.fill-alvo .searchsel{background:#e3edf7!important}
+  body.fill-drag,body.fill-drag *{cursor:crosshair!important;user-select:none}
+  /* o olho dos isolados e o que veio repartido */
+  th.col-olho{width:34px;padding:6px 2px;font-size:13px}
+  td.col-olho{padding:4px 2px;text-align:center}
+  .b-olho{background:transparent;color:var(--azul);padding:3px 5px;font-size:15px;line-height:1;border-radius:5px}
+  .b-olho:hover{background:#eef3f8}
+  .b-olho.off{color:#b0b0b0;text-decoration:line-through;text-decoration-color:#a33;text-decoration-thickness:2px}
+  /* escondida do cliente: a linha fica igual e continua a editar-se, só um pouco sombreada */
+  tr.r-oculta td{background:#eef0f3}
+  tr.r-oculta td input,tr.r-oculta td select,tr.r-oculta td .searchsel{background:#f7f8fa;color:#555}
+  /* os números das tabelas ao centro, e o rodapé alinhado com eles */
+  td input[type=number]{text-align:center}
+  td input.f-dist{color:#6b4c00}
+  tr.r-oculta td input.f-dist{color:#a33}
+  tr.r-soma td{text-align:center}
+  tr.r-soma td.txt{text-align:left}
+  /* a janela «Repartir» */
+  .rep-item{display:grid;grid-template-columns:1fr 84px 16px 90px;gap:6px;align-items:center;padding:5px 8px;border:1px solid var(--linha);border-radius:6px;margin-bottom:5px;background:#fafcff}
+  .rep-item label{margin:0;font-size:13px;color:#222;text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0}
+  .rep-item label input{width:auto;margin:0}
+  .rep-item .rep-nome{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rep-item .rep-preco{color:var(--cinza);font-size:12px;white-space:nowrap}
+  .rep-item input[type=number]{padding:4px 6px;font-size:13px;text-align:right}
+  .rep-item .rep-un{color:var(--cinza);font-size:12px}
+  .rep-item .rep-eur{text-align:right;font-size:12px;color:var(--azul);font-variant-numeric:tabular-nums}
+  .rep-item.off .rep-nome,.rep-item.off .rep-preco{color:#aaa}
+  .rep-botoes{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  .rep-soma{margin-top:8px;font-weight:bold;color:var(--ok);text-align:right}
+  .rep-soma.mal{color:#a33}
+  /* o cartão da colocação: a viagem em cima, a conta em baixo, parcela a parcela */
+  .cartao h2 .h2-acoes{display:inline-flex;gap:4px;margin-left:auto;margin-right:10px}
+  .cartao h2 .h2-acoes .b-mini{padding:3px 7px;font-size:12px;text-transform:none;letter-spacing:0}
+  /* onde: o código postal e a localidade com a largura que precisam (mais o Calcular);
+     os três dropdowns repartem o resto por igual */
+  .col-onde{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-top:10px;justify-content:space-between}
+  .col-onde-grupo{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+  .col-onde .col-onde-cp{flex:0 0 230px}
+  .col-onde .col-onde-loc{flex:0 0 320px}
+  .col-onde .lin{gap:6px}
+  .col-onde .lin input{min-width:0;flex:1}
+  .col-onde .lin .b-mini{flex:none}
+  /* o segundo grupo (dropdowns) separa-se do primeiro por um traço e reparte o resto por igual */
+  .col-onde .col-onde-drops{flex:0 1 auto;padding-left:28px;border-left:1px solid var(--linha)}
+  .col-onde .col-onde-drops>div{flex:0 0 210px}
+  @media(max-width:1100px){.col-onde .col-onde-drops{padding-left:0;border-left:0}}
+  .colc-const{display:flex;flex-direction:column;gap:6px}
+  .colc-linha{display:grid;grid-template-columns:1fr 170px;gap:10px;align-items:center}
+  .colc-linha label{margin:0;font-size:13px;color:#222;text-transform:none;letter-spacing:0}
+  .colc-linha>span{display:flex;align-items:center;gap:6px}
+  .colc-linha input{width:100px;text-align:right}
+  .col-viagem{margin-top:10px}
+  .col-conta{margin-top:12px;border:1px solid var(--linha);border-radius:8px;background:#fafcff;padding:4px 12px}
+  .col-parcela{display:grid;grid-template-columns:150px 1fr 130px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--linha)}
+  .col-parcela:last-child{border-bottom:0}
+  .col-parcela .col-rot{font-size:13px;color:#222}
+  .col-parcela .col-como{font-size:12px;color:var(--cinza)}
+  .col-parcela .eur{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+  .col-parcela.col-total{border-top:2px solid var(--azul);margin-top:2px;padding-top:8px}
+  .col-parcela.col-total .col-rot{font-weight:bold;color:var(--azul)}
+  .col-parcela.col-total>span:last-child{justify-content:flex-end}
+  @media(max-width:900px){.col-parcela{grid-template-columns:1fr;gap:2px}.col-parcela .eur{text-align:left}}
+  /* opções da fatura: colocação e desconto com a repartição ao lado */
+  .fatura-ops .op-rep{display:inline-flex;align-items:center;padding-left:10px;border-left:1px solid var(--linha)}
+  .fatura-ops .op-rep select,.fatura-ops .chk input[type=number]{width:auto;padding:4px 6px;font-size:12px}
+  .fatura-ops .op-rep .searchsel{width:auto;min-width:150px;padding:4px 20px 4px 6px;font-size:12px}
+  .nc-sec{font-size:12px;font-weight:bold;color:var(--azul);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--linha)}
+  /* a lista de colunas da engrenagem */
+  .col-item{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--linha);border-radius:6px;margin-bottom:5px;background:#fafcff}
+  .col-item label{flex:1;margin:0;font-size:13px;color:#222;text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .col-item label input{width:auto;margin:0}
+  .col-item.off label{color:var(--cinza)}
+  .col-item .b-mini{padding:3px 7px}
+  .col-item .b-mini:disabled{opacity:.35;cursor:default}
+/* o ⓘ: até onde se aplica o nome (só esta linha, ou um nível da escada) */
+.nc-niveis{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+#nc_modal label.nc-nivel{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;text-transform:none;letter-spacing:0;
+  font-weight:normal;color:#222;padding:6px 10px;border:1px solid var(--linha);border-radius:6px;cursor:pointer;font-size:13px;margin:0}
+#nc_modal label.nc-nivel input{width:auto;margin:0;flex:none}
+#nc_modal label.nc-nivel:has(input:checked){border-color:var(--azul);background:#eef3f8}
+#nc_modal label.nc-nivel .nota{display:inline;margin:0;text-transform:none}
+/* Faturação: a ficha do Sage ligada ao projeto, e a pesquisa de clientes do Sage */
+.fat-cli{margin-top:12px;padding-top:10px;border-top:1px solid var(--linha);display:flex;flex-direction:column;gap:6px}
+.fat-cli-estado{font-size:13px}
+.fat-cli-aviso{color:#a33;font-size:12px}
+.fat-cli-lista{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.fat-cli-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--linha);border-radius:6px}
+.fat-cli-item>div{min-width:0}
+.fat-cli-item button{flex:none}
+/* pesquisa detalhada: o 🔎 discreto do cabeçalho e a janela */
+.b-pesq{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.25);padding:5px 7px;font-size:12px;opacity:.75}
+.b-pesq:hover{opacity:1;background:rgba(255,255,255,.12)}
+.pesq-filtros{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-top:8px}
+.pesq-filtros label{display:flex;flex-direction:column;gap:2px;font-size:11px;margin:0}
+.pesq-filtros select,.pesq-filtros input{padding:4px 6px;font-size:13px;text-transform:none;letter-spacing:0}
+.pesq-lista{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.pesq-item{padding:8px 10px;border:1px solid var(--linha);border-radius:6px;cursor:pointer}
+.pesq-item:hover{border-color:var(--azul);background:#f5f8fc}
+.pesq-l1{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.pesq-dir{margin-left:auto;color:var(--cinza);font-size:12px}
+.pesq-onde{font-size:12px;color:#5a6b7d;margin-top:3px}
+/* ⓘ: o que a mudança de nome afeta, e o aviso quando falta escolher */
+.nc-afeta{margin-top:8px;font-size:13px;color:#33475b;background:#f3f6fa;border-radius:6px;padding:6px 10px}
+.nc-afeta:empty{display:none}
+.nc-aviso{margin-top:6px;color:#a33;font-weight:bold;font-size:13px}
+.nc-aviso:empty{display:none}
+/* mudar a ordem das linhas: a pega ⠿ e onde a linha vai cair */
+th.col-mover{width:22px;padding:6px 0;font-size:12px}
+td.col-mover{width:22px;padding:0;text-align:center}
+.pega{cursor:grab;color:#9aa8b6;font-size:16px;line-height:1;padding:4px 3px;user-select:none;display:inline-block}
+.pega:hover{color:var(--azul)}
+tr.a-mover td{opacity:.45}
+tr.mover-antes td{box-shadow:inset 0 3px 0 #E2A33C}
+tr.mover-depois td{box-shadow:inset 0 -3px 0 #E2A33C}
+body.mover-drag,body.mover-drag *{cursor:grabbing!important;user-select:none}
+/* ⓘ: o nome por partes */
+.nc-le{background:#f3f6fa;border-radius:6px;padding:8px 10px;margin:0 0 12px;font-size:14px}
+.nc-partes{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.nc-parte{display:flex;gap:8px;align-items:center}
+.nc-parte .nc-parte-rot{flex:0 0 150px}
+.nc-parte select{flex:1 1 0;min-width:0;padding:6px 8px}
+.nc-parte input{flex:1 1 0;min-width:0}
+.nc-parte-rot{font-size:12px;color:#5a6b7d}
+
+.nc-partes-off .nc-parte input{opacity:.5}
+.nc-pergunta{margin-top:12px;padding:10px 12px;border:2px solid #E2A33C;border-radius:8px;background:#fff8ec}
+/* o «?» das explicações (em vez de texto pelo ecrã) */
+.b-ajuda{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;padding:0;margin-left:4px;border-radius:50%;border:1px solid #9aa8b6;background:#fff;color:#5a6b7d;font-size:10px;font-weight:bold;line-height:1;cursor:help;vertical-align:middle;text-transform:none}
+.b-ajuda:hover{border-color:var(--azul);color:var(--azul)}
+.balao-ajuda{position:fixed;z-index:300000;max-width:290px;background:#1f2d3a;color:#fff;font-size:12px;line-height:1.4;padding:8px 10px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.nc-conf-lista{display:flex;flex-direction:column;gap:4px;font-size:13px}
+#nc_modal #nc_afeta{display:none}
+
+/* ===== Barra de cima e barra lateral, redesenho (Pedro, 2026-10-01) =====
+   Clara, numa linha, todos os botões à vista em dois grupos (Cliente, Projeto);
+   pensada para ecrã largo. Ícones em linha (sprite no index.html). */
+.ico{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-3px}
+header{background:#fff;color:#1d2733;padding:8px 18px;gap:10px;flex-wrap:nowrap;border-bottom:1px solid var(--linha);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+header h1#titulo{font-size:16px;margin:0 6px 0 0;white-space:nowrap;flex-shrink:0;color:var(--azul)}
+header .h-grp{flex-direction:row;align-items:center;gap:2px;padding:3px 4px 3px 3px;border:1px solid var(--linha);border-radius:10px;background:#f7f9fb;max-width:none;min-width:0}
+header .h-grp label{font-size:11px;color:#8a96a3;margin:0 4px 0 6px;display:inline;white-space:nowrap}
+#h_cliente_grp{flex:0 1 420px;min-width:260px;max-width:none}
+#h_projetos{flex:0 1 360px;min-width:220px;max-width:none}
+header .h-sel{background:#fff!important;border:1px solid #cfd8e2!important;color:#1d2733!important;border-radius:7px;padding:5px 8px;font-size:13px;height:30px;flex:1;min-width:0;width:auto}
+header .h-sel option{background:#fff;color:#1d2733}
+.h-ib{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:7px;color:#5b6b7b;flex-shrink:0;font-weight:normal}
+.h-ib:hover{background:#e8eef5;color:var(--azul)}
+.h-ib.h-perigo{color:#b42318}
+.h-ib.h-perigo:hover{background:#fdecea;color:#912018}
+header .b-pesq{opacity:1;border:0;padding:0}
+.h-badge{background:#eef3f8;border:0;color:var(--azul);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:bold;white-space:nowrap}
+.h-espaco{flex:1}
+.h-bt{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#33424f;border:1px solid #cfd8e2;border-radius:7px;padding:5px 11px;font-size:13px;font-weight:normal;white-space:nowrap}
+.h-bt:hover{background:#f0f4f8;border-color:#b8c4d0}
+#h_user_slot{display:contents}
+/* a versão do programa em uso: por baixo de «Atelier», muito pequena */
+#titulo_versao{position:absolute;left:0;width:84px;top:auto;bottom:9px;text-align:center;font-size:9px;line-height:1;color:rgba(255,255,255,.65);cursor:default}
+#historico .h-prog{font-size:11px;color:#9aa5b1;white-space:nowrap}
+/* o histórico de cada aba (Dados, Datas…): uma janela, as mesmas linhas do do Orçamento */
+#historico_aba_lista{display:flex;flex-direction:column;gap:6px}
+#historico_aba_lista .h-item{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--linha);border-radius:6px;background:#fafcff}
+#historico_aba_lista .h-item b{color:var(--azul);min-width:34px}
+#historico_aba_lista .h-quando{flex:1}
+#historico_aba_lista .h-prog{font-size:11px;color:#9aa5b1;white-space:nowrap}
+#historico_aba_lista .h-item.h-vista{border-color:var(--azul2);background:#eef3f8;box-shadow:inset 3px 0 0 var(--azul)}
+#versoes_lista h4{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--cinza)}
+#versoes_lista table{width:100%;border-collapse:collapse;font-size:13px}
+#versoes_lista td{padding:4px 6px;border-bottom:1px solid var(--linha);text-align:left}
+#versoes_lista td:last-child{text-align:right;color:var(--azul);font-weight:600;white-space:nowrap}
+#h_user_nome{display:inline-flex;align-items:center;gap:7px;background:transparent!important;color:#33424f!important;border:0!important;padding:3px 6px!important}
+#h_user_nome .h-av{width:24px;height:24px;border-radius:50%;background:#e3edf7;color:var(--azul);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold}
+@media (max-width:1100px){ header .h-grp label{display:none} #h_cliente_grp{min-width:200px} #h_projetos{min-width:170px} }
+
+#sidebar{width:150px;background:#fff;border-left:1px solid var(--linha);padding:12px 8px;gap:2px;height:calc(100vh - 47px)}
+.nav-btn{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:13px;color:#5b6b7b;text-align:left;font-weight:normal}
+.nav-btn:hover{background:#f0f4f8;color:#1d2733}
+.nav-btn.ativo{background:#e3edf7;color:var(--azul);font-weight:bold}
+.nav-btn .nav-ico{font-size:0;display:inline-flex}
+.nav-btn .nav-ico .ico{width:19px;height:19px}
+.nav-sep{height:1px;background:var(--linha);margin:6px 6px}
+
+/* Dados: duas colunas no ecrã largo */
+.dados-grelha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;border-top:1px solid var(--linha);padding-top:14px;margin-top:4px}
+.dados-sub{font-size:12px;font-weight:bold;color:#5b6b7b;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.dados-col{display:flex;flex-direction:column;gap:10px}
+.dados-fundo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}   /* as mesmas colunas da .dados-grelha-a, para os cartões ficarem alinhados */
+.dados-fundo .cartao{margin-bottom:16px}
+@media (max-width:900px){ .dados-grelha,.dados-fundo{grid-template-columns:1fr} }
+
+/* mais contraste (Pedro, 2026-10-01): barra de cima azul-escura, lateral
+   azul-clara com a aba aberta cheia — o conteúdo branco destaca-se das duas */
+header{background:#173a5c;color:#fff;border-bottom:0}
+header h1#titulo{color:#fff}
+header .h-grp{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+header .h-grp label{color:rgba(255,255,255,.65)}
+header .h-sel{border-color:transparent!important}
+header .h-ib{color:rgba(255,255,255,.85)}
+header .h-ib:hover{background:rgba(255,255,255,.16);color:#fff}
+header .h-ib.h-perigo{color:#ff9b91}
+header .h-ib.h-perigo:hover{background:rgba(255,120,110,.18);color:#ffc4be}
+header .h-bt{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
+header .h-bt:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4)}
+header #h_user_nome{color:#fff!important}
+header #h_user_nome .h-av{background:#fff;color:#173a5c}
+#sidebar{background:#e8eef5;border-left:1px solid #d3dde8}
+.nav-btn{color:#3d5266}
+.nav-btn:hover{background:#d9e3ee;color:#173a5c}
+.nav-btn.ativo{background:#1F4E78;color:#fff}
+.nav-sep{background:#cbd6e2}
+
+/* contraste DENTRO das barras (Pedro, 2026-10-01): cada coisa distingue-se —
+   rótulos brancos, botões com fundo próprio, apagar a vermelho cheio, os botões
+   da direita brancos; na lateral letra escura e maior */
+header .h-grp{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32)}
+header .h-grp label{color:#fff;font-size:12px;font-weight:bold}
+header .h-ib{background:rgba(255,255,255,.14);color:#fff;margin-left:3px}
+header .h-ib:hover{background:rgba(255,255,255,.3)}
+header .h-ib.h-perigo{background:#c0392b;color:#fff}
+header .h-ib.h-perigo:hover{background:#a93226;color:#fff}
+header .h-bt{background:#fff;color:#173a5c;border-color:#fff;font-weight:bold}
+header .h-bt:hover{background:#e3edf7;border-color:#e3edf7}
+header #h_user_nome{font-weight:bold}
+.nav-btn{color:#1d2733;font-size:14px}
+.nav-btn .nav-ico{color:#1F4E78}
+.nav-btn.ativo .nav-ico{color:#fff}
+
+/* Cliente / Projeto (Pedro, 2026-10-01): mais espaço entre os dois, e o nome
+   do grupo como texto simples à esquerda — sem caixa à volta nem negrito */
+header .h-grp{background:transparent;border:0;padding:0;gap:4px}
+header .h-grp label{color:#a9c4de;font-weight:normal;font-size:13px;margin:0 6px 0 0}
+#h_projetos{margin-left:26px;padding-left:26px!important;border-left:1px solid rgba(255,255,255,.22)!important;border-radius:0}
+header .h-badge{margin-left:14px}
+
+/* barra de cima mais grossa; abas do lado esquerdo (Pedro, 2026-10-01) */
+header{padding:14px 22px}
+header h1#titulo{font-size:19px}
+header .h-sel{height:36px;font-size:14px}
+header .h-ib{width:36px;height:36px}
+header .h-ib .ico{width:19px;height:19px}
+header .h-bt{padding:8px 14px;font-size:14px}
+header .h-badge{padding:7px 12px;font-size:13px}
+#sidebar{order:-1;border-left:0;border-right:1px solid #d3dde8;height:calc(100vh - 64px)}
+header [hidden]{display:none!important}
+
+/* «Atelier» centrado por cima das abas (mesma largura que a barra lateral) e
+   Cliente/Projeto a começar logo a seguir, alinhados com o conteúdo */
+header{padding-left:0}
+header h1#titulo{width:150px;text-align:center;margin:0;flex-shrink:0;box-sizing:border-box}
+#h_cliente_grp{margin-left:10px}
+#h_projetos{margin-left:18px;padding-left:18px!important}
+
+/* a faixa azul fica grossa pelo espaço à volta, não pelo tamanho do que está
+   lá dentro (Pedro, 2026-10-01): controlos do tamanho de antes, mais padding */
+header{padding-top:18px;padding-bottom:18px}
+header h1#titulo{font-size:17px}
+header .h-sel{height:30px;font-size:13px}
+header .h-ib{width:30px;height:30px}
+header .h-ib .ico{width:17px;height:17px}
+header .h-bt{padding:5px 11px;font-size:13px}
+header .h-badge{padding:5px 10px;font-size:12px}
+#sidebar{height:calc(100vh - 67px)}
+
+/* mais pequenos, texto centrado na caixa, e mais espaço entre Cliente e Projeto */
+header .h-sel{height:28px!important;padding:0 26px 0 9px!important;line-height:26px;font-size:13px;box-sizing:border-box}
+header .h-ib{width:28px;height:28px;border-radius:6px}
+header .h-ib .ico{width:16px;height:16px}
+header .h-bt{padding:4px 10px;font-size:13px}
+header .h-badge{padding:4px 10px;font-size:12px}
+#h_projetos{margin-left:40px;padding-left:40px!important}
+header .searchsel.h-sel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* os nomes têm de caber: o cliente fica com o espaço que sobra (até 600px) */
+#h_cliente_grp{flex:1 1 560px;max-width:640px;min-width:320px}
+#h_cliente_grp .h-sel{min-width:300px}
+#h_projetos{flex:0 1 380px;max-width:420px;min-width:240px}
+#h_cliente_grp .h-sel{min-width:320px}
+#h_projetos .h-sel{min-width:200px}
+#h_cliente_grp,#h_projetos{flex-shrink:0}
+#h_cliente_grp{flex:1 1 auto;min-width:0;max-width:600px}
+#h_projetos{flex:0 0 auto;min-width:0;max-width:none}
+#h_cliente_grp,#h_projetos{min-width:max-content}
+#h_cliente_grp .h-sel{min-width:290px}
+#h_projetos{margin-left:28px;padding-left:28px!important}
+header{gap:8px}
+/* ecrã menos largo: Arquivo e Fechar só com o ícone (o title diz o que são) */
+@media (max-width:1560px){ header .h-bt .h-txt{display:none} header .h-bt{padding:4px 7px} }
+
+/* Arquivo e quem está a trabalhar: em baixo na barra lateral, separados das
+   abas do cliente aberto — sem realce de aba, letra mais pequena, fundo próprio */
+#sidebar{display:flex;flex-direction:column}
+.nav-geral{margin-top:auto;padding-top:10px;border-top:1px solid #cbd6e2;display:flex;flex-direction:column;gap:2px}
+.nav-btn-geral{font-size:13px;color:#4a5d70}
+.nav-btn-geral .nav-ico{color:#6b7f93}
+#sidebar #h_user{display:block}
+#sidebar #h_user_nome{width:100%;justify-content:flex-start;gap:10px;padding:9px 10px!important;border-radius:8px;color:#1d2733!important;font-size:13px}
+#sidebar #h_user_nome:hover{background:#d9e3ee!important}
+#sidebar #h_user_nome .h-av{background:#1F4E78;color:#fff;width:22px;height:22px}
+#sidebar #h_user_menu{top:auto!important;bottom:100%;left:0;right:auto!important;margin:0 0 4px!important}
+/* o menu do nome cabe na largura da barra: sem barra de rolamento horizontal (Pedro, 2026-10-06) */
+#sidebar{overflow-x:hidden}
+#sidebar #h_user_menu{right:0!important;width:100%;min-width:0;box-sizing:border-box;padding:4px!important}
+#sidebar #h_user_menu .b-mini{width:100%;padding:6px 0;font-size:11px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1560px){ header .h-bt .h-txt{display:inline} header .h-bt{padding:4px 10px} }   /* com o Arquivo e o utilizador em baixo, o Fechar cabe com o nome */
+
+/* barra lateral mais fina (Pedro, 2026-10-01): mais espaço para o Orçamento */
+#sidebar{width:124px;padding:10px 6px}
+header h1#titulo{width:124px}
+.nav-btn{gap:8px;padding:8px 8px;font-size:13px}
+.nav-btn .nav-ico .ico{width:17px;height:17px}
+#sidebar #h_user_nome{padding:8px 8px!important;gap:8px}
+
+/* só o conteúdo faz scroll (Pedro, 2026-10-01): a barra de cima e a lateral
+   ficam paradas; a página em si nunca rola */
+@media screen{
+  html,body{height:100%}
+  body{height:100vh;height:100dvh;min-height:0;overflow:hidden}   /* dvh: no tablet a altura muda com as barras */
+  header{flex-shrink:0}
+  #layout{flex:1 1 auto;min-height:0;overflow:hidden}
+  #main{overflow-y:auto;height:100%;box-sizing:border-box}
+  #sidebar{position:static;height:auto;align-self:stretch;overflow-y:auto}
+}
+
+/* versão e n.º do orçamento na barra de cima, ao lado do estado (só no Orçamento) */
+.h-orc{display:inline-flex;align-items:center;gap:8px;margin-left:2px}
+#orc_versao_badge{background:#fff;color:#173a5c;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:bold;white-space:nowrap}
+#orc_num_badge{font-size:12px;color:#a9c4de;white-space:nowrap}
+header .h-orc .manut{opacity:.45}
+.nav-sub{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 8px 5px 33px;font-size:12px;font-weight:normal;color:#4a5d70;cursor:pointer}
+.nav-sub:hover{background:#d9e3ee;color:#173a5c}
+.nav-sub[hidden]{display:none}
+.nav-sub{white-space:nowrap;padding-left:26px}
+
+/* barra de ações fixa no fundo de cada aba (Pedro, 2026-10-01): o Guardar está
+   sempre no mesmo sítio — canto inferior direito, verde — e vê-se mesmo com
+   scroll; à esquerda dele os botões próprios da aba. Ctrl+S faz o mesmo. */
+.barra-acoes{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:#fff;border-top:1px solid var(--linha);box-shadow:0 -3px 10px rgba(16,40,64,.06);
+  margin:14px -16px -18px;padding:9px 16px}
+.barra-acoes .espaco{flex:1}
+.b-guardar{background:#1f7a44!important;color:#fff!important;border:0;padding:8px 18px;font-size:14px;order:99}
+.b-guardar:hover{background:#196238!important}
+
+.barra-acoes{bottom:-18px}      /* encostada ao fundo: o #main tem 18px de padding em baixo */
+.ok-msg,.erro{bottom:76px!important}   /* os avisos ficam por cima da barra, não a tapá-la */
+/* a barra fica sempre no fundo do ecrã, mesmo nas abas curtas */
+@media screen{ #main{display:flex;flex-direction:column} .painel.ativo{display:flex;flex-direction:column;flex:1 0 auto} .painel.ativo > .barra-acoes{margin-top:auto} }
+
+
+/* barra mais fina e Guardar mais elegante (Pedro, 2026-10-01) */
+.barra-acoes{padding:5px 16px;gap:6px;box-shadow:0 -1px 4px rgba(16,40,64,.05);
+  transform:translateZ(0);will-change:transform}   /* camada própria: no Android a barra «sticky» pintava-se com atraso (2026-11-12) */
+.barra-acoes button{padding:5px 11px;font-size:12.5px}
+.b-guardar{display:inline-flex;align-items:center;gap:6px;background:#1F4E78!important;color:#fff!important;
+  border-radius:999px;padding:6px 18px!important;font-size:13px!important;font-weight:600;letter-spacing:.01em;
+  box-shadow:0 1px 2px rgba(16,40,64,.18);transition:background .15s,box-shadow .15s}
+.b-guardar:hover{background:#173a5c!important;box-shadow:0 2px 6px rgba(16,40,64,.25)}
+.b-guardar .ico{width:15px;height:15px;stroke-width:2.4}
+
+/* barra lateral: ícone em cima, nome por baixo, mais fina (Pedro, 2026-10-01) */
+#sidebar{width:84px;padding:8px 5px}
+header h1#titulo{width:84px;font-size:15px}
+.nav-btn{flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:7px 2px;font-size:11px;text-align:center;line-height:1.15}
+.nav-btn .nav-ico .ico{width:20px;height:20px}
+.nav-sep{margin:5px 8px}
+#sidebar #h_user_nome{flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:7px 2px!important;font-size:11px;text-align:center;white-space:normal}
+#sidebar #h_user_nome .h-av{width:22px;height:22px}
+#sidebar #h_user_menu{left:50%!important;transform:translateX(-50%)}
+/* barra de cima um pouco mais fina */
+header{padding-top:13px;padding-bottom:13px}
+
+/* ===== Orçamento mais limpo, mesma estrutura (Pedro, 2026-10-01) =====
+   cabeçalhos claros em vez de azul-escuro, linhas finas, caixas das células
+   discretas (aparecem ao passar o rato / ao escrever), botões em pílula */
+.cartao{border-color:#e3e8ee;border-radius:10px;box-shadow:0 1px 2px rgba(16,40,64,.03)}
+.cartao h2{font-size:13px;letter-spacing:.05em}
+.tabela-wrap{border-color:#e3e8ee;border-radius:8px}
+th{background:#f4f7fa;color:#5b6b7b;font-weight:600;font-size:11px;border-bottom:1px solid #dfe5ec}
+th .b-cols{background:transparent;color:#8a96a3}
+td{border-bottom:1px solid #f0f3f6}
+tbody tr:hover td{background:#fafcfe}
+td input,td select,td .searchsel{border-color:transparent;background:transparent;border-radius:5px;transition:border-color .12s,background .12s}
+td input:hover,td select:hover,td .searchsel:hover{border-color:#d5dce4;background:#fff}
+td input:focus,td select:focus,td .searchsel:focus{border-color:var(--azul2);background:#fff;outline:none}
+td input:disabled,td select:disabled{background:transparent;border-color:transparent;color:#c3ccd5}
+td input[readonly]{background:transparent;border-color:transparent}
+tr.r-soma td{background:#f7f9fb;color:#33424f;border-top:1px solid #dfe5ec;font-weight:600}
+.b-add{background:#1F4E78;color:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px}
+.b-add2{background:#fff;color:#1f7a44;border:1px solid #cfe5d7;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:normal}
+.b-add2:hover{background:#f1f8f4;border-color:#9fd4b3}
+
+/* mais legível (Pedro, 2026-10-01): limpo mas com contraste — cabeçalho mais
+   escuro, caixas das células com contorno leve sempre visível, texto escuro */
+th{color:#33424f;font-size:11.5px;background:#eef2f6}
+td{border-bottom:1px solid #e6ebf0}
+td input,td select,td .searchsel{border-color:#e1e7ee;background:#fff;color:#1d2733}
+td input:disabled,td select:disabled{background:#f7f9fb;border-color:#eef1f4;color:#a9b4bf}
+tr.r-soma td{color:#1F4E78}
+
+/* Histórico: painel à direita por cima do orçamento, em vez de um cartão
+   escondido por baixo da barra (Pedro, 2026-10-01) */
+@media screen{
+  #historico{position:fixed;top:54px;right:0;bottom:0;width:380px;max-width:92vw;margin:0;border-radius:0;
+    border:0;border-left:1px solid #d3dde8;box-shadow:-8px 0 24px rgba(16,40,64,.12);z-index:250;overflow-y:auto;padding:16px}
+  #historico.oculto{display:none}
+  #historico .h-fechar{margin-left:auto;background:transparent;color:#5b6b7b;border:0;font-size:16px;padding:2px 6px;border-radius:6px}
+  #historico .h-fechar:hover{background:#eef2f6;color:#1d2733}
+  #historico .h-item{flex-wrap:wrap}
+}
+@media screen{#historico{bottom:40px;border-bottom:1px solid #d3dde8}}   /* não tapa a barra do Guardar */
+
+/* hierarquia: o cabeçalho da tabela manda mais que o Subtotal (Pedro, 2026-10-01) */
+th{background:#dde6ef;color:#173a5c;font-weight:700;border-bottom:2px solid #c3d1de}
+tr.r-soma td{background:transparent;color:#5b6b7b;font-weight:600;border-top:1px solid #e1e7ee}
+
+/* Colocação: campos à esquerda, conta e total à direita (Pedro, 2026-10-01) */
+.col-duas{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.col-esq .col-onde{gap:12px;justify-content:flex-start}
+.col-esq .col-onde .col-onde-cp{flex:0 0 190px}
+.col-esq .col-onde .col-onde-loc{flex:1 1 240px}
+.col-esq .col-onde .col-onde-drops{flex:1 1 100%;margin-left:0!important;padding-left:0;border-left:0}
+.col-esq .col-onde .col-onde-drops>div{flex:1 1 0}
+.col-esq .col-viagem{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.col-duas .col-conta{margin-top:0}
+.col-duas .col-parcela{grid-template-columns:110px 1fr 110px}
+@media (max-width:1200px){ .col-duas{grid-template-columns:1fr} .col-duas .col-conta{margin-top:12px} }
+/* metade para cada lado; a conta estica até à altura dos campos */
+.col-duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.col-duas .col-conta{display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box}
+.col-duas .col-conta .col-total{margin-top:auto}
+/* a caixa cortada ao meio: um traço vertical a toda a altura, sem caixa na conta */
+.col-duas{position:relative;gap:48px}
+.col-duas::before{content:"";position:absolute;top:-4px;bottom:-4px;left:50%;border-left:1px solid #d5dee8}
+.col-duas .col-conta{border:0;background:transparent;padding:0}
+@media (max-width:1200px){ .col-duas::before{display:none} .col-duas .col-conta{border-top:1px solid #d5dee8;padding-top:8px} }
+.col-parcela.col-sub{border-top:1px solid #d5dee8;border-bottom:0;font-weight:600}.col-parcela.col-sub .col-rot{font-weight:600}
+/* totais alinhados: todas as linhas com a mesma largura — rótulo à esquerda,
+   valor à direita (as linhas compridas desalinhavam as outras) */
+.totais,.totais-band .totais{align-items:stretch;width:400px;max-width:100%}
+.totais .linha{min-width:0}
+.totais .linha span:first-child{text-align:left}
+.totais .linha span:last-child{text-align:right}
+/* o TOTAL fica sempre no mesmo sítio: o bloco tem a altura das 5 linhas
+   possíveis e o total vai para o fundo, apareçam ou não as de cima */
+.totais,.totais-band .totais{min-height:150px;justify-content:flex-start}
+.totais .linha.total{margin-top:auto}
+/* opções e totais (Pedro, 2026-10-01): a caixa dos totais tem pelo menos a
+   altura das opções — 1.ª linha com a Colocação, TOTAL com o IVA; quando os
+   totais são mais altos (tudo preenchido), as opções ficam ao centro */
+.totais-band{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:center;gap:24px}
+.totais-band .fatura-ops{align-self:center}
+.totais,.totais-band .totais{align-self:stretch;min-height:0;width:auto}
+@media (max-width:900px){ .totais-band{grid-template-columns:1fr} }
+
+/* Estilo B (Pedro, 2026-10-01): caixas nítidas, sem traços entre linhas;
+   o Subtotal separa-se por um traço forte */
+td{border-bottom:0!important}
+tbody tr:hover td{background:transparent}
+td{padding-top:4px;padding-bottom:4px}
+td input,td select,td .searchsel{border:1px solid #c9d4df!important;background:#fff;border-radius:6px}
+td input:hover,td select:hover,td .searchsel:hover{border-color:#9fb1c4!important}
+td input:focus,td select:focus,td .searchsel:focus{border-color:var(--azul2)!important;box-shadow:0 0 0 2px rgba(46,108,164,.15)}
+td input:disabled,td select:disabled{border-color:#e6ebf0!important;background:#f7f9fb}
+td input[readonly]{border-color:#e6ebf0!important;background:#fafbfc}
+tr.r-soma td{border-top:2px solid #c3d1de!important;background:transparent}
+.tabela-wrap{border:0}
+
+/* Estilo C, à experiência (Pedro, 2026-10-01): cada linha numa faixa
+   cinzenta-clara com espaço entre elas; campos brancos lá dentro; sem traços */
+.tabela-wrap table{border-collapse:separate;border-spacing:0 5px}
+.tabela-wrap thead th:first-child{border-radius:6px 0 0 6px}
+.tabela-wrap thead th:last-child{border-radius:0 6px 6px 0}
+.tabela-wrap tbody tr td{background:#f1f4f8}
+.tabela-wrap tbody tr td:first-child{border-radius:7px 0 0 7px}
+.tabela-wrap tbody tr td:last-child{border-radius:0 7px 7px 0}
+.tabela-wrap tbody tr:hover td{background:#e9eef4}
+.tabela-wrap tbody tr.r-oculta td{background:#f7f8fa}
+td input,td select,td .searchsel{border:1px solid #e1e7ee!important}
+td input:disabled,td select:disabled{background:#f7f9fb;border-color:#eef1f4!important}
+.tabela-wrap tfoot tr.r-soma td{border-top:0!important;background:transparent}
+/* estado à direita, clicável, com o menu dos estados */
+.h-estado-cx{position:relative;display:inline-flex}
+header button.h-badge{border:0;cursor:pointer;font-family:inherit}
+header button.h-badge:hover{filter:brightness(.95);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.h-estado-menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #d3dde8;border-radius:8px;
+  box-shadow:0 8px 24px rgba(16,40,64,.18);padding:4px;display:flex;flex-direction:column;min-width:150px;z-index:300}
+.h-estado-menu[hidden]{display:none}
+.h-estado-menu button{background:transparent;border:0;text-align:left;padding:7px 10px;border-radius:6px;font-size:13px;font-weight:normal;color:#1d2733}
+.h-estado-menu button:hover{background:#eef3f8}
+.h-estado-menu button.on{background:#e3edf7;color:#173a5c;font-weight:bold}
+header .h-badge{margin-left:0}
+.h-orc{margin-right:4px}
+
+/* Estilo A+B, escolhido (Pedro, 2026-10-01): cabeçalho azul-escuro; riscas em
+   dois azuis bem distintos; caixas brancas com contorno nítido; sem traços */
+.tabela-wrap table{border-collapse:separate;border-spacing:0}
+th{background:#1F4E78!important;color:#fff!important;font-weight:600;border-bottom:0!important}
+th .b-cols{color:#dce8f3!important}
+.tabela-wrap thead th:first-child{border-radius:6px 0 0 0}
+.tabela-wrap thead th:last-child{border-radius:0 6px 0 0}
+.tabela-wrap tbody tr td{border-radius:0!important;background:#edf4fb}
+.tabela-wrap tbody tr:nth-child(even) td{background:#cddfef}
+.tabela-wrap tbody tr:hover td{filter:brightness(.98)}
+td input,td select,td .searchsel{border:1px solid #9fb6cc!important;background:#fff}
+td input:disabled,td select:disabled{background:#f3f7fb;border-color:#c9d6e3!important;color:#9aa8b6}
+td input[readonly]{background:#f7fafd;border-color:#c9d6e3!important}
+.tabela-wrap tfoot tr.r-soma td{background:#fff;color:#173a5c;border-top:2px solid #1F4E78!important}
+
+/* seta da Divisão igual às das outras listas; «+ Nova divisão» no fim da lista */
+.div-seta{width:18px;height:18px;right:5px;font-size:0;padding:0}
+.div-seta::after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #666;transform:translate(-50%,-50%)}
+.div-seta:hover::after{border-top-color:var(--azul)}
+.div-cel input{padding-right:22px}
+.div-nova{border-top:1px solid var(--linha);padding:5px}
+.div-nova input{width:100%;box-sizing:border-box;border:1px dashed #b8c7d6;border-radius:5px;padding:5px 7px;font-size:13px}
+.div-nova input:focus{border-style:solid;border-color:var(--azul2);outline:none}
+
+/* Estilo G, escolhido (Pedro, 2026-10-01): cabeçalho grafite; linhas brancas
+   com um traço leve; cada campo um bloco cinzento-claro sem contorno; o Total
+   num bloco azul */
+th{background:#33424f!important;color:#fff!important}
+th .b-cols{color:#cfd8e2!important}
+.tabela-wrap tbody tr td,.tabela-wrap tbody tr:nth-child(even) td{background:#fff;border-bottom:1px solid #e3e8ee!important}
+.tabela-wrap tbody tr:hover td{filter:none;background:#fafbfc}
+td input,td select,td .searchsel{border:1px solid transparent!important;background:#eef2f6;border-radius:5px}
+td input:hover,td select:hover,td .searchsel:hover{background:#e6ebf1}
+td input:focus,td select:focus,td .searchsel:focus{background:#fff;border-color:var(--azul2)!important;box-shadow:0 0 0 2px rgba(46,108,164,.15)}
+td input:disabled,td select:disabled{background:#f6f8fa;color:#a9b4bf;border-color:transparent!important}
+td input[readonly]{background:#f6f8fa;border-color:transparent!important}
+td input.f-sub{background:#dbe7f3;color:#173a5c;font-weight:600}
+td input.f-sub:hover{background:#d0e0ef}
+.tabela-wrap tfoot tr.r-soma td{background:#fff;color:#33424f;border-top:0!important}
+
+/* Divisão: «Editar lista» no fundo da lista e a janela de acrescentar/tirar */
+.div-pop .div-editar{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--linha);background:#f7f9fb;color:#1F4E78;padding:7px 10px;font-size:12.5px;font-weight:600;border-radius:0;cursor:pointer}
+.div-pop .div-editar:hover{background:#eef3f8}
+.div-edit-lista{display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow-y:auto}
+.div-edit-item{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border:1px solid var(--linha);border-radius:6px;font-size:14px}
+.div-edit-item .b-x{padding:2px 8px}
+
+/* Faturação, versão B: emitir à esquerda, histórico à direita */
+.fat-duas{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
+.fat-esq{display:flex;flex-direction:column}
+.fat-emitir{display:flex;flex-direction:column;gap:6px}
+.fat-doc{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:#fff;color:#1F4E78;border:1px solid #c9d6e3;border-radius:8px;padding:8px 11px;font-size:13px;font-weight:600}
+.fat-doc:hover{background:#eef3f8;border-color:#9fb6cc}
+.fat-doc-p{background:#1F4E78;color:#fff;border-color:#1F4E78}
+.fat-doc-p:hover{background:#173a5c;border-color:#173a5c}
+.fat-doc-s{color:#5b6b7b;font-weight:normal}
+.fat-hist{min-height:100%}
+@media (max-width:1000px){ .fat-duas{grid-template-columns:1fr} }
+/* a setinha ▾ só nos cartões que se fecham de facto (o título tem o clique) */
+.cartao h2:not([onclick*="toggle"])::after{content:none}
+.cartao h2:not([onclick*="toggle"]){cursor:default}
+/* avisos no canto inferior esquerdo do conteúdo, logo acima da barra do
+   Guardar — não por cima das abas */
+.ok-msg{left:100px!important;bottom:50px!important}
+
+/* Datas, versão A: linha do tempo */
+.fases{display:flex;flex-direction:column}
+.fase{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px}
+.fase-trilho{position:relative;display:flex;justify-content:center}
+.fase-trilho::before{content:"";position:absolute;top:18px;bottom:-4px;left:50%;border-left:2px solid #d5dee8;transform:translateX(-1px)}
+.fase:last-child .fase-trilho::before{display:none}
+.fase-ponto{position:relative;z-index:1;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #c3d1de;margin-top:3px}
+.fase.feita .fase-ponto{background:#1f7a44;border-color:#1f7a44}
+.fase-corpo{padding-bottom:18px}
+.fase-tit{font-size:13px;font-weight:bold;color:#173a5c;margin-bottom:8px;display:flex;align-items:center;gap:14px}
+.fase-chk{display:flex!important;align-items:center;gap:5px;font-size:12px!important;color:#33424f!important;font-weight:normal;margin:0!important;cursor:pointer}
+.fase-chk input{width:auto;margin:0}
+.fase-campos{display:grid;gap:12px}
+@media (max-width:1000px){ .fase-campos{grid-template-columns:1fr!important} }
+/* guias, faturas e pagamentos: uma linha por documento dentro da fase (Pedro, 2026-10-06).
+   A etiqueta diz o que é; o recibo do Sage é a única coisa a verde, como o ponto da fase feita. */
+.docs-bloco{margin-top:12px}
+.docs-cab{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--cinza);margin-bottom:6px}
+.docs-cab .b-mini{margin-left:auto;padding:3px 8px;font-size:11px}
+.docs{display:flex;flex-direction:column;gap:6px}
+.doc-l{display:grid;grid-template-columns:58px minmax(120px,1.1fr) minmax(130px,.9fr) minmax(0,1.6fr) auto;gap:8px;align-items:center}
+.doc-l.pag-l{grid-template-columns:58px minmax(130px,.9fr) minmax(90px,.7fr) minmax(110px,.9fr) minmax(120px,1fr) minmax(120px,1fr) auto}
+.doc-l input:not([type=hidden]),.doc-l select{min-width:0;width:100%}
+.doc-l input[type=text],.doc-l input[type=date]{padding:7px 8px;border:1px solid var(--linha);border-radius:5px;font-size:14px;font-family:inherit}
+.doc-tipo{display:inline-block;text-align:center;font-size:11px;font-weight:bold;padding:4px 0;border-radius:4px;background:#eef3f8;color:var(--azul);border:1px solid #d5dee8}
+.doc-tipo.fatura{background:var(--azul);color:#fff;border-color:var(--azul)}
+.doc-tipo.pago{background:#fff;color:#5b6b7b}
+.doc-recibo{display:inline-flex;justify-self:start;max-width:100%;align-items:center;gap:6px;font-size:12.5px;font-weight:bold;padding:6px 10px;border-radius:5px;
+  background:#e8f4ec;color:#1f7a44;border:1px solid #bfe0c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-recibo small{font-weight:normal;color:#3d7a52}
+.doc-sem{font-size:11px;color:#a36b00;white-space:nowrap}
+.doc-nota{font-size:11px;color:var(--cinza)}
+/* o seletor de faturas (guia, pagamento): um campo como os outros; abre a lista para marcar */
+.doc-sel{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:7px 8px;
+  border:1px solid var(--linha);border-radius:5px;font-size:14px;background:#fff;cursor:pointer;user-select:none}
+.doc-sel>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-sel>span i{font-style:normal;color:#9aa7b4}
+.doc-sel>b{font-weight:normal;font-size:13px;color:#5b6b7b;flex:none}
+.doc-sel:focus-visible{outline:2px solid var(--azul2);outline-offset:1px}
+.doc-pop{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:100%;background:#fff;border:1px solid var(--linha);border-radius:6px;
+  box-shadow:0 8px 24px rgba(16,40,64,.18);padding:6px;display:flex;flex-direction:column;gap:2px;cursor:default}
+.doc-pop label{display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;border-radius:4px;font-size:13.5px;color:#1d2733;text-transform:none;letter-spacing:0;cursor:pointer}
+.doc-pop label:hover{background:#eef3f8}
+.doc-pop input{width:auto!important;min-width:0;flex:none;margin:0}
+.doc-pop label{white-space:nowrap}
+.doc-l.guia-l{grid-template-columns:58px minmax(110px,1fr) minmax(125px,.8fr) minmax(110px,.9fr) minmax(125px,.8fr) minmax(0,.5fr) auto}
+.doc-cab-l{font-size:11px;color:var(--cinza);margin-bottom:-2px}
+.doc-cab-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1000px){ .doc-l,.doc-l.pag-l,.doc-l.guia-l{grid-template-columns:58px 1fr 1fr auto} .doc-l .doc-recibo,.doc-l .doc-nota,.doc-l .doc-sel,.doc-l .pag-recibo{grid-column:2/-1} .doc-cab-l{display:none} }
+
+/* Dados, versão A: cabeçalho do cliente + Contacto | Morada e faturação */
+.dados-cab{display:flex;align-items:center;gap:16px;padding:14px 18px}
+.dados-av{width:52px;height:52px;border-radius:50%;background:#1F4E78;color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;flex:none}
+.dados-cab-nome{flex:1;min-width:0}
+.dados-cab-nome input{font-size:18px;font-weight:bold;color:#173a5c}
+.dados-cab-resumo{display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:#5b6b7b;font-size:13px;min-width:120px}
+.dados-grelha-a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+.dados-grelha-a .cartao{margin-bottom:16px}
+.dados-campos{display:grid;gap:10px}
+@media (max-width:1000px){ .dados-grelha-a,.dados-fundo{grid-template-columns:1fr} }
+
+/* Fase 5: linhas do modelo anterior (só texto, do item guardado), a faixa por
+   cima das tabelas e a janela «Recriar no modelo novo» */
+.tabela-wrap tbody tr.r-antiga td{background:#f3f4f6}
+td input.cel-antiga,td input.cel-antiga:hover{background:transparent;color:#4b5866;border-color:transparent!important;cursor:default}
+td input.cel-antiga:focus{box-shadow:none;background:transparent}
+.tabela-wrap tbody tr.r-antiga.preco-falta td{background:#fbf3e2}
+.tabela-wrap tbody tr.r-recusada td{box-shadow:inset 0 2px 0 #d9822b,inset 0 -2px 0 #d9822b}
+.tabela-wrap tbody tr.r-erro td:first-child{box-shadow:inset 3px 0 0 #c0392b}
+.b-recriar{padding:4px 8px;font-size:12px}
+.faixa-antigas{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:6px 12px;border:1px solid #e3e8ee;border-radius:8px;background:#f7f8fa;color:#4b5866;font-size:13px}
+.faixa-antigas[hidden]{display:none}
+.rec-modal{width:min(1100px,96vw)}
+.rec-duas{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2.2fr);gap:18px;align-items:start}
+.rec-lado{min-width:0}
+.rec-carac{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #eef1f4;font-size:13px}
+.rec-carac span{color:var(--cinza)}
+.rec-carac.rec-preco{border-bottom:0;margin-top:6px;font-size:14px}
+.rec-tabela{overflow-x:auto}
+.rec-tabela td.rec-venda{font-weight:bold;white-space:nowrap;text-align:right;padding:0 8px}
+.rec-avisos{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.rec-aviso{font-size:12px;padding:4px 8px;border-radius:5px;background:#eef3f8;color:#33424f}
+.rec-aviso.n-erro{background:#fdecea;color:#8b0000}
+.rec-aviso.n-atencao,.rec-aviso.n-aviso{background:#fff6e0;color:#6b4c00}
+.rec-motivo{font-size:13px;padding:8px 10px;border-radius:6px;background:#fff6e0;color:#6b4c00;margin-bottom:10px}
+.rec-branco{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rec-branco select{min-width:200px}
+.rec-falhas{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:13px}
+@media (max-width:800px){ .rec-duas{grid-template-columns:1fr} }
+
+/* Faturação: «Esta fatura é…» — as três hipóteses como cartões, a sugerida marcada (Pedro, 2026-10-07) */
+.fat-destinos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fat-destinos button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;
+  background:#fff;border:1px solid #c9d6e3;border-radius:10px;color:#1d2733;font-weight:normal;cursor:pointer;min-height:84px;font-family:inherit}
+.fat-destinos button:hover{border-color:#2E6CA4;background:#f4f7fa}
+.fat-destinos button.sug{border-color:#1F4E78;box-shadow:0 0 0 2px #1F4E7833;background:#eef4fb}
+.fat-destinos button b{font-size:14px;color:#1F4E78}
+.fat-destinos button small{font-size:12px;color:#5b6b7b;line-height:1.35}
+.fat-destinos button:focus-visible{outline:2px solid #2E6CA4;outline-offset:2px}
+@media (max-width:640px){ .fat-destinos{grid-template-columns:1fr} }
+/* O total da fatura (faturavel.js): os dois totais lado a lado, a diferença em
+   âmbar; a sugestão linha a linha, de → para */
+.fv-modal{width:min(480px,95vw)}
+.fv-modal h3{display:flex;align-items:center;gap:2px}
+.fv-totais{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}
+.fv-total{border:1px solid var(--linha);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.fv-total span{font-size:11px;color:var(--cinza)}
+.fv-total b{font-size:20px;color:var(--azul);font-variant-numeric:tabular-nums}
+.fv-total.fv-fatura{background:#fff6e0;border-color:#f0d79a}
+.fv-total.fv-fatura b{color:#6b4c00}
+.fv-total em{font-style:normal;font-size:12px;font-weight:bold;color:#a35f00}
+.fv-sug{display:flex;flex-direction:column;border-top:1px solid #eef1f4}
+.fv-linha{display:grid;grid-template-columns:1fr auto 14px auto;align-items:baseline;gap:8px;padding:7px 2px;border-bottom:1px solid #eef1f4;font-size:13px}
+.fv-linha .fv-onde{color:#33424f;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fv-linha s{color:var(--cinza);font-variant-numeric:tabular-nums}
+.fv-linha b{color:var(--ok);font-variant-numeric:tabular-nums;text-align:right;min-width:84px}
+.fv-seta{color:var(--cinza);text-align:center}
+.fv-linha.fv-novo{font-weight:bold;border-bottom:0}
+.fv-linha.fv-novo .fv-onde{color:var(--azul)}
+.fv-sug .vazio{padding:10px 2px;color:var(--cinza);font-size:13px}
+.fv-modal .b-ok{background:var(--ok);color:#fff}
+.fv-modal .b-ok:disabled{background:#cfd8d2;color:#fff;cursor:default}
+@media (max-width:420px){ .fv-totais{grid-template-columns:1fr} }
+/* o ⓘ: a ordem das partes no nome (▲▼ ao lado de cada característica) */
+.nc-setas{flex:0 0 22px;display:flex;flex-direction:column;gap:2px}
+.nc-setas .b-mini{padding:0 5px;font-size:9px;line-height:1.35}
+.nc-setas .b-mini:disabled{opacity:.25;cursor:default}
+.nc-repor{margin-left:8px;font-size:11px;text-transform:none;letter-spacing:0}
+
+/* ---------- tablet (ramo app-tablet, Pedro 2026-11-13): tudo um pouco maior ao toque ---------- */
+@media (pointer: coarse){
+  .enc-card{padding:14px 16px;gap:10px 22px}
+  .enc-card-div{font-size:17px}
+  .enc-card .f label{font-size:11.5px}
+  .enc-card .f .v{font-size:14px;min-height:38px;gap:6px}
+  #painel_encomenda input[type=number]{min-height:38px;font-size:15px!important;padding:6px 8px!important;min-width:64px}
+  #painel_encomenda input[type=text], #painel_encomenda textarea{min-height:38px;font-size:15px!important}
+  #painel_encomenda .searchsel{min-height:38px;font-size:15px;padding:8px 28px 8px 10px;min-width:120px}
+  .enc-chk{font-size:14px;gap:8px;padding:6px 0}
+  .enc-chk input{width:22px;height:22px}
+  #painel_encomenda .b-mini, #painel_encomenda .b-claro{font-size:14px!important;padding:8px 12px!important}
+  .searchsel-pop .opt{padding:12px 14px;font-size:15px}
+  .barra-acoes button{padding:9px 14px;font-size:14px}
+}
+.roleta-fundo{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:300001;display:flex;align-items:center;justify-content:center}
+.roleta{background:#fff;width:92%;max-width:420px;border-radius:14px;padding:14px 16px 18px;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+.roleta-tit{font-size:13px;color:#7a8794;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;text-align:center}
+.roleta-janela{position:relative;height:220px;overflow:hidden}
+.roleta-cols{display:flex;justify-content:center;align-items:stretch;gap:6px;height:220px}
+.roleta-col{width:52px;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  background:#f6f8fb;border-radius:8px}
+.roleta-col::-webkit-scrollbar{display:none}
+.roleta-virg{align-self:center;font-size:30px;font-weight:bold;color:var(--azul);padding:0 2px}
+.roleta-un{align-self:center;font-size:16px;color:#7a8794;padding-left:6px}
+.roleta-v{height:44px;line-height:44px;text-align:center;font-size:22px;color:#9aa6b2;scroll-snap-align:center}   /* centro: o algarismo escolhido fica na marca */
+.roleta-v.sel{color:var(--azul);font-weight:bold;font-size:30px}
+.roleta-marca{position:absolute;left:0;right:0;top:88px;height:44px;border-top:2px solid var(--azul);border-bottom:2px solid var(--azul);pointer-events:none;background:rgba(31,78,120,.05)}
+.roleta-bts{display:flex;gap:10px;align-items:center;margin-top:12px}
+.roleta-bts button{padding:10px 16px!important;font-size:15px!important}
+
+/* caneta nas observações (ramo app-tablet): os botões no canto da caixa */
+.caneta-b{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.caneta-b.lig{background:var(--azul,#1f4e78);color:#fff;border-color:var(--azul,#1f4e78)}
+@media print{.caneta-folha,.caneta-bts{display:none!important}}
+/* a pega para aumentar a caixa: uma faixa larga em baixo, fácil de agarrar com o dedo */
+.caneta-pega{position:absolute;height:30px;z-index:3;display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:5px;box-sizing:border-box;touch-action:none;cursor:ns-resize}
+.caneta-pega span{width:64px;height:7px;border-radius:4px;background:#b9c6d6;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.caneta-pega:active span{background:var(--azul,#1f4e78)}
+@media print{.caneta-pega{display:none!important}}
+
+/* Encomenda: o ✕ que tira um produto da encomenda, e a lista dos que saíram */
+.enc-card{position:relative}
+.enc-x{position:absolute;top:6px;right:6px;width:28px;height:28px;border:1px solid var(--linha);border-radius:50%;
+  background:#fff;color:#8a96a3;font-size:14px;line-height:1;cursor:pointer;padding:0;z-index:1}
+.enc-x:hover{color:#c0392b;border-color:#c0392b}
+.enc-x-td{width:34px;text-align:center}
+.enc-x-td .enc-x{position:static}
+.enc-fora{margin:0 0 14px;padding:10px 12px;border:1px dashed #e8a800;border-radius:8px;background:#fff8e6}
+.enc-fora-tit{font-size:12px;font-weight:bold;color:#5b6b7a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.enc-fora-l{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;font-size:13px;color:#6b7785}
+@media (pointer: coarse){ .enc-x{width:36px;height:36px;font-size:17px} }
+
+/* data limite por fornecedor, no cabeçalho de cada fornecedor da Encomenda */
+.enc-forn-data{margin:0 0 0 auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#5b6b7a;white-space:nowrap;font-weight:normal}
