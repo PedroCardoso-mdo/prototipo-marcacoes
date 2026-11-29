@@ -44,8 +44,39 @@
 .cal-slot:nth-child(2n+1){border-top-color:#e2e7ed}
 .cal-slot.disp{background:#e3f3e8;cursor:pointer;border-top-color:#cfe9d8}
 .cal-slot.disp:hover{background:#c6e8d2}
-.ev{position:absolute;left:3px;right:3px;border-radius:6px;padding:4px 7px;font-size:11.5px;color:#fff;overflow:hidden;line-height:1.3;cursor:pointer}
-.ev b{display:block;font-size:12px}
+/* agenda horizontal: um dia por linha, as horas ao longo */
+.tl{border:1px solid var(--linha);border-radius:8px;background:#fff;overflow:hidden;user-select:none}
+.tl-l{display:grid;grid-template-columns:150px minmax(0,1fr);border-top:1px solid var(--linha)}
+.tl-l:first-child{border-top:0}
+.tl-d{padding:0 10px;border-right:1px solid var(--linha);background:#f7f9fb;font-size:12px;color:#5b6b7b;cursor:default}
+.tl-dd{height:40px;display:flex;align-items:center;gap:2px}
+.tl-d b{font-size:14px;color:#1d2733;margin-right:4px}
+.tl-d.hoje b{color:var(--azul)}
+.tl.blq .tl-d{cursor:pointer}
+.tl.blq .tl-d:hover{background:#eceff3}
+.tl-dn{display:block;font-size:11px;font-weight:bold;height:15px;line-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-t{position:relative}
+.tl-g{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));height:40px}
+.tl-g>i{border-left:1px solid #eef1f5}
+.tl-g>i:nth-child(2n+1){border-left-color:#e2e7ed}
+.tl-g>i:first-child{border-left:0}
+.tl-g>i.disp{background:#d4eedd;cursor:pointer}
+.tl-g>i.disp:hover{background:#b5e2c4}
+.tl-g>i.fx{background:repeating-linear-gradient(135deg,#eceff3 0 5px,#f7f8fa 5px 10px)}
+.tl-g>i.bq{background:repeating-linear-gradient(135deg,#d6dbe1 0 5px,#e9ecf0 5px 10px)}
+.tl.blq .tl-g>i{cursor:crosshair}
+.tl-hs{display:grid;grid-template-columns:150px minmax(0,1fr);background:#f7f9fb;border-bottom:1px solid var(--linha)}
+.tl-hs>div:last-child{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.tl-hs span{font-size:11px;color:#8a96a3;padding:5px 0 5px 4px;border-left:1px solid #e2e7ed}
+.tl-ln{height:12px;position:relative;margin:0 0 3px}
+.tl-ln u{position:absolute;top:0;bottom:0;border-radius:4px;opacity:.85;cursor:pointer;text-decoration:none}
+.tl-ln u:hover{opacity:1}
+.tl-lns{padding-bottom:2px}
+.ev{position:absolute;top:4px;height:32px;border-radius:6px;padding:3px 7px;font-size:11px;color:#fff;overflow:hidden;line-height:1.25;cursor:pointer;white-space:nowrap;text-overflow:ellipsis}
+.ev b{font-size:12px;margin-right:6px}
+.sob{position:absolute;top:-1px;height:3px;background:#c0392b;border-radius:2px}
+.b-blq.on{background:#33424f;color:#fff}
+.mc-item .pt{width:10px;height:10px}
 .ev.visita{background:#2E6CA4}.ev.colocacao{background:#b8742a}
 .ev.novo{outline:2px solid #1f7a44;outline-offset:1px}
 
@@ -81,8 +112,8 @@
 .lugares .nb{position:absolute;top:-6px;right:-6px;background:#c0392b;color:#fff;border-radius:9px;font-size:10.5px;font-weight:bold;padding:0 5px;line-height:16px}
 header .h-sec{font-size:15px;font-weight:bold;color:#fff}
 .so-orc,.so-mc{}
-body.mc .so-orc{display:none!important}
-body:not(.mc) .so-mc{display:none!important}
+body.em-mc .so-orc{display:none!important}
+body:not(.em-mc) .so-mc{display:none!important}
 /* pedidos */
 .pd{width:100%;border-collapse:collapse;font-size:13px}
 .pd th{background:#f7f9fb;color:#5b6b7b;font-size:11px;text-align:left;padding:8px;position:static;border-bottom:1px solid var(--linha);text-transform:uppercase;letter-spacing:.03em}
@@ -224,7 +255,8 @@ body:not(.mc) .so-mc{display:none!important}
           <button class="b-mini" onclick="semana(1)">›</button>
           <h2 id="cal_tit" style="margin-left:6px!important"></h2>
           <span class="esp"></span>
-          <div class="cal-leg"><span><i class="t-visita"></i>Visita</span><span><i class="t-colocacao"></i>Colocação</span><span><i style="background:#c6e8d2"></i>Disponível</span></div>
+          <div class="cal-leg"><span><i class="t-visita"></i>Visita</span><span><i class="t-colocacao"></i>Colocação</span><span><i style="background:repeating-linear-gradient(135deg,#c9cfd6 0 3px,#eef0f3 3px 6px)"></i>Bloqueado</span></div>
+          <button class="b-mini b-blq" id="b_blq" onclick="modoBloquear()" title="Arrastar sobre as horas bloqueia só esse dia; clicar no dia bloqueia o dia todo">Bloquear</button>
         </div>
         <div class="cal" id="cal"></div>
       </div>
@@ -247,8 +279,8 @@ body:not(.mc) .so-mc{display:none!important}
   <!-- ===== Horário ===== -->
   <div class="painel" id="painel_horario">
     <div class="cartao">
-      <h2>Horas que o cliente pode escolher <button class="b-ajuda" type="button" title="O que aqui está fechado aparece bloqueado na página do cliente.">?</button></h2>
-      <div class="hr" id="hr"></div>
+      <h2>Bloqueado todas as semanas <button class="b-ajuda" type="button" title="Arrasta sobre as horas para bloquear ou desbloquear. Clicar no dia bloqueia o dia todo. O que está bloqueado não aparece ao cliente.">?</button></h2>
+      <div class="tl blq" id="hr"></div>
     </div>
     <div class="cartao">
       <h2>Duração</h2>
@@ -308,6 +340,7 @@ const CLIENTES={
   joao:{nome:'João Matos',loc:'Lisboa',
     visita:{estado:'marcada',quando:['2026-11-20',10]},
     colocacao:{estado:'respondeu',enviado:'2026-11-26',disp:[['2026-12-01',9,13],['2026-12-04',9,19]]}},
+  teresa:{nome:'Teresa Gomes',loc:'Loures',visita:{estado:'respondeu',enviado:'2026-11-28',disp:[['2026-11-30',15,19],['2026-12-02',10,13],['2026-12-05',9,12]]},colocacao:{estado:'nada'}},
   sofia:{nome:'Sofia Pires',loc:'Cascais',visita:{estado:'enviado',enviado:'2026-11-28'},colocacao:{estado:'nada'}},
   carlos:{nome:'Carlos Nunes',loc:'Oeiras',visita:{estado:'marcada',quando:['2026-11-10',11]},colocacao:{estado:'enviado',enviado:'2026-11-25'}},
 };
@@ -324,7 +357,7 @@ const SEC={marcacoes:'Agenda',pedidos:'Links',horario:'Horário'};
 let ABA_MC='marcacoes';
 function aba(p){
   if(p!=='datas')ABA_MC=p;
-  document.body.classList.toggle('mc',p!=='datas');
+  document.body.classList.toggle('em-mc',p!=='datas');
   document.getElementById('lg_orc').classList.toggle('on',p==='datas');
   document.getElementById('lg_mc').classList.toggle('on',p!=='datas');
   document.getElementById('h_sec').textContent=SEC[p]||'';
@@ -349,10 +382,14 @@ function desenharPedidos(){
 }
 function abrirCliente(k){CLI=k;document.getElementById('sel_cli').value=k;aba('datas');}
 function desenharHorario(){
-  const H=[['Segunda','9:00','19:00'],['Terça','9:00','19:00'],['Quarta','9:00','19:00'],['Quinta','9:00','19:00'],['Sexta','9:00','19:00'],['Sábado','9:00','13:00'],['Domingo','','']];
-  document.getElementById('hr').innerHTML='<label>Dia</label><label>Das</label><label>Às</label><span></span>'+H.map(([d,a,b])=>
-    `<span class="d">${d}</span>`+(a?`<input type="time" value="${a.padStart(5,'0')}"><input type="time" value="${b.padStart(5,'0')}"><label style="display:flex;gap:6px;align-items:center;margin:0;font-size:12px;color:#33424f"><input type="checkbox" checked style="width:auto"> aberto</label>`
-      :`<span class="fec">fechado</span><span></span><label style="display:flex;gap:6px;align-items:center;margin:0;font-size:12px;color:#33424f"><input type="checkbox" style="width:auto"> aberto</label>`)).join('');
+  const N=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
+  let h=linhaHoras();
+  [1,2,3,4,5,6,0].forEach((wd,i)=>{
+    h+=`<div class="tl-l"><div class="tl-d" data-wd="${wd}"><div class="tl-dd"><b style="font-size:13px">${N[i]}</b></div></div><div class="tl-t"><div class="tl-g" data-wd="${wd}">`;
+    for(let x=H0;x<H1;x+=.5)h+=`<i data-x="${x}" class="${FIXOS.has(wd+'|'+x)?'fx':''}"></i>`;
+    h+='</div></div></div>';
+  });
+  document.getElementById('hr').innerHTML=h;
 }
 function trocarCliente(c){CLI=c;desenhar();}
 
@@ -414,7 +451,7 @@ function desenharLado(){
   document.getElementById('nav_badge').style.display=resp.length?'':'none';
   document.getElementById('l_resp').innerHTML=resp.length?resp.map(({k,t,m})=>{
     const c=CLIENTES[k], s=SEL&&SEL.cli===k&&SEL.tipo===t;
-    return `<div class="mc-item${s?' sel':''}" onclick="selecionar('${k}','${t}')"><span class="pt t-${t}"></span>
+    return `<div class="mc-item${s?' sel':''}" onclick="selecionar('${k}','${t}')"><span class="pt" style="background:${corDe(k,t)}"></span>
       <div><b>${c.nome}</b><small>${NOME[t]} · ${c.loc}</small></div><span class="tag">${m.disp.length} int.</span></div>`;}).join('')
     :'<div class="vazio">Ninguém</div>';
   document.getElementById('l_esp').innerHTML=esp.length?esp.map(({k,t,m})=>{
@@ -438,33 +475,67 @@ function verNaAgenda(k,t){
 }
 function semana(n){SEM=n?SEM+n:0;fecharPop();desenhar();}
 
-// ---------- agenda ----------
-const H0=8,H1=20,PX=22;   // meia hora = 22px
+// ---------- agenda (horizontal) ----------
+const H0=8,H1=20;
+const CORES=['#2a9d8f','#8e44ad','#d35400','#2c7be5','#b5179e','#16a085'];
+// bloqueios: FIXOS = todas as semanas (dia da semana|hora), BLOQ = só naquele dia (data|hora)
+const FIXOS=new Set(), BLOQ=new Set();
+for(let x=H0;x<H1;x+=.5){FIXOS.add('0|'+x); if(x>=13)FIXOS.add('6|'+x); if(x<9||x>=19)for(let w=1;w<=5;w++)FIXOS.add(w+'|'+x);}
+['2026-12-08'].forEach(d=>{for(let x=H0;x<H1;x+=.5)BLOQ.add(d+'|'+x);});
+let MODO_BLQ=false;
+function corDe(k,t){const {resp}=listas();const i=resp.findIndex(r=>r.k===k&&r.t===t);return CORES[(i<0?0:i)%CORES.length];}
+const pc=x=>((x-H0)/(H1-H0)*100)+'%';
+function linhaHoras(){let h='<div class="tl-hs"><div></div><div>';for(let x=H0;x<H1;x++)h+=`<span>${x}h</span>`;return h+'</div></div>';}
+function modoBloquear(){MODO_BLQ=!MODO_BLQ;document.getElementById('b_blq').classList.toggle('on',MODO_BLQ);fecharPop();desenharCal();}
 function desenharCal(){
-  const seg=addD(HOJE,SEM*7), sab=addD(seg,5);
+  const seg=addD(HOJE,SEM*7), dom=addD(seg,6);
   const mes=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-  document.getElementById('cal_tit').textContent=seg.getDate()+' '+mes[seg.getMonth()]+' – '+sab.getDate()+' '+mes[sab.getMonth()]+' '+sab.getFullYear();
-  const disp=SEL?CLIENTES[SEL.cli][SEL.tipo].disp:[];
-  let h='<div class="cal-dh" style="border-left:0"></div>';
-  for(let i=0;i<6;i++){const d=addD(seg,i);h+=`<div class="cal-dh${iso(d)===iso(HOJE)?' hoje':''}">${DS[d.getDay()]}<b>${d.getDate()}</b></div>`;}
-  h+='<div>';
-  for(let x=H0;x<H1;x+=.5)h+=`<div class="cal-h" style="height:${PX}px">${x%1?'':'<span>'+x+'h</span>'}</div>`;
-  h+='</div>';
-  for(let i=0;i<6;i++){
-    const ds=iso(addD(seg,i));
-    h+=`<div class="cal-col">`;
+  document.getElementById('cal_tit').textContent=seg.getDate()+' '+mes[seg.getMonth()]+' – '+dom.getDate()+' '+mes[dom.getMonth()]+' '+dom.getFullYear();
+  const {resp}=listas();
+  let h=linhaHoras();
+  for(let i=0;i<7;i++){
+    const d=addD(seg,i), ds=iso(d), wd=d.getDay();
+    // sem ninguém escolhido: uma faixa por cliente que deu horas neste dia
+    const lanes=SEL?[]:resp.map(r=>({...r,iv:r.m.disp.filter(x=>x[0]===ds)})).filter(r=>r.iv.length);
+    const dispSel=SEL?CLIENTES[SEL.cli][SEL.tipo].disp.filter(x=>x[0]===ds):[];
+    h+=`<div class="tl-l"><div class="tl-d${ds===iso(HOJE)?' hoje':''}" data-dia="${ds}"><div class="tl-dd"><b>${d.getDate()}</b>${DS[wd]}</div>`+
+      lanes.map(l=>`<span class="tl-dn" style="color:${corDe(l.k,l.t)}">${CLIENTES[l.k].nome}</span>`).join('')+`</div><div class="tl-t"><div class="tl-g" data-dia="${ds}">`;
     for(let x=H0;x<H1;x+=.5){
-      const ok=disp.some(r=>r[0]===ds&&x>=r[1]&&x<r[2]);
-      h+=`<div class="cal-slot${ok?' disp':''}"${ok?` onclick="clicarSlot(event,'${ds}',${x})"`:''}></div>`;
+      const fx=FIXOS.has(wd+'|'+x), bq=BLOQ.has(ds+'|'+x);
+      const ok=!fx&&!bq&&dispSel.some(r=>x>=r[1]&&x<r[2]);
+      h+=`<i data-x="${x}" class="${fx?'fx':bq?'bq':ok?'disp':''}"${ok?` onclick="clicarSlot(event,'${ds}',${x})"`:''}></i>`;
     }
-    EVENTOS.filter(e=>e.d===ds).forEach(e=>{
-      h+=`<div class="ev ${e.tipo}${e.novo?' novo':''}" style="top:${(e.h-H0)*2*PX}px;height:${e.dur*2*PX-3}px" title="${NOME[e.tipo]}">
-        <b>${e.nome}</b>${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}</div>`;
-    });
     h+='</div>';
+    EVENTOS.filter(e=>e.d===ds).forEach(e=>{
+      h+=`<div class="ev ${e.tipo}${e.novo?' novo':''}" style="left:calc(${pc(e.h)} + 2px);width:calc(${e.dur/(H1-H0)*100}% - 4px)" title="${NOME[e.tipo]} · ${e.nome} · ${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}"><b>${e.nome}</b>${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}</div>`;
+    });
+    if(lanes.length){
+      h+='<div class="tl-lns">';
+      lanes.forEach(l=>{h+='<div class="tl-ln">'+l.iv.map(r=>{const j=l.m.disp.indexOf(r);
+        return `<u style="left:${pc(r[1])};width:${(r[2]-r[1])/(H1-H0)*100}%;background:${corDe(l.k,l.t)}" title="${CLIENTES[l.k].nome} · ${NOME[l.t]} · ${hpt(r[1])}–${hpt(r[2])}" onclick="escolherIntervalo(event,'${l.k}','${l.t}',${j})"></u>`;}).join('')+'</div>';});
+      h+='</div>';
+    }
+    h+='</div></div>';
   }
-  document.getElementById('cal').innerHTML=h;
+  const el=document.getElementById('cal'); el.className='tl'+(MODO_BLQ?' blq':''); el.innerHTML=h;
 }
+// pintar bloqueios a arrastar (na agenda: só aquele dia; no horário: todas as semanas)
+let PINTA=null;
+function chaveDe(g,x){return g.dataset.dia?g.dataset.dia+'|'+x:g.dataset.wd+'|'+x;}
+document.addEventListener('mousedown',e=>{
+  const c=e.target.closest('.tl.blq .tl-g>i');
+  if(c){const g=c.parentNode, S=g.dataset.dia?BLOQ:FIXOS, k=chaveDe(g,c.dataset.x);
+    PINTA={S,on:!S.has(k),g}; aplicar(c); e.preventDefault(); return;}
+  const d=e.target.closest('.tl.blq .tl-d');
+  if(d){const ds=d.dataset.dia, wd=d.dataset.wd, S=ds?BLOQ:FIXOS, pre=(ds||wd)+'|';
+    const tudo=[];for(let x=H0;x<H1;x+=.5)tudo.push(pre+x);
+    const on=!tudo.every(k=>S.has(k)); tudo.forEach(k=>on?S.add(k):S.delete(k)); redesenharBlq();}
+});
+document.addEventListener('mouseover',e=>{if(!PINTA)return;const c=e.target.closest('.tl-g>i');if(c&&c.parentNode===PINTA.g)aplicar(c);});
+document.addEventListener('mouseup',()=>{if(PINTA){PINTA=null;redesenharBlq();}});
+function aplicar(c){const k=chaveDe(c.parentNode,c.dataset.x);PINTA.on?PINTA.S.add(k):PINTA.S.delete(k);
+  const fx=PINTA.S===FIXOS; c.className=PINTA.on?(fx?'fx':'bq'):'';}
+function redesenharBlq(){desenharCal();desenharHorario();}
 
 // ---------- marcar (popup) ----------
 function fecharPop(){const p=document.getElementById('pop');if(p)p.remove();}
