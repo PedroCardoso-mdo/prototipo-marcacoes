@@ -76,6 +76,34 @@
 .ev b{font-size:12px;margin-right:6px}
 .sob{position:absolute;top:-1px;height:3px;background:#c0392b;border-radius:2px}
 .b-blq.on{background:#33424f;color:#fff}
+.sg{display:flex;gap:22px}
+.sm{flex:1;min-width:0}
+.sm-t{text-align:center;font-size:13px;color:#33424f;margin-bottom:4px}
+.cg{display:flex;gap:4px;user-select:none}
+.cg-h{width:30px;flex:none;font-size:10.5px;color:#8a96a3;text-align:right;padding-right:3px}
+.cg-h div{height:var(--kh);margin-top:var(--kg);display:flex;align-items:center;justify-content:flex-end}
+.cg-d{flex:1;min-width:0;position:relative}
+.cg-dh{height:34px;text-align:center;font-size:11px;color:#8a96a3;line-height:1.2}
+.cg-dh b{display:block;font-size:14px;color:#1d2733}
+.cg-dh.hoje b{color:var(--azul);text-decoration:underline;text-underline-offset:3px}
+.modo-blq .cg-dh{cursor:pointer}
+.modo-blq .cg-dh:hover b{color:#c0392b}
+.k{height:var(--kh);margin-top:var(--kg);border-radius:3px;background:#fff;box-shadow:inset 0 0 0 1px #c3ced9;cursor:pointer}
+.k.h0{margin-top:calc(var(--kg) + 3px)}
+.k.fx{background:#e3e7ec;box-shadow:none;cursor:default}
+.k.bq{background:repeating-linear-gradient(135deg,#c3cad3 0 3px,#e3e7ec 3px 6px);box-shadow:none}
+.k.s{background:var(--azul);box-shadow:none}
+.k.pre{box-shadow:inset 0 0 0 2px #1d2733}
+.k.cl{box-shadow:none}
+.modo-blq .k,.modo-blq .k.fx{cursor:crosshair}
+.ev2{position:absolute;left:1px;right:1px;border-radius:4px;color:#fff;font-size:10.5px;line-height:1.2;padding:2px 4px;overflow:hidden;pointer-events:auto;cursor:pointer;z-index:2}
+.ev2 b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev2.visita{background:#2E6CA4}.ev2.colocacao{background:#b8742a}
+.ev2.novo{outline:2px solid #1f7a44;outline-offset:1px}
+.modos{display:inline-flex;background:#eef3f8;border-radius:8px;padding:2px}
+.modos button{background:transparent;color:#33424f;font-weight:normal;padding:5px 12px;font-size:12px}
+.modos button.on{background:#fff;color:var(--azul);font-weight:bold;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.mk-grelha{margin-top:10px;background:#fff;border:1px solid var(--linha);border-radius:8px;padding:10px 12px}
 .mc-item .pt{width:10px;height:10px}
 .ev.visita{background:#2E6CA4}.ev.colocacao{background:#b8742a}
 .ev.novo{outline:2px solid #1f7a44;outline-offset:1px}
@@ -255,10 +283,11 @@ body:not(.em-mc) .so-mc{display:none!important}
           <button class="b-mini" onclick="semana(1)">›</button>
           <h2 id="cal_tit" style="margin-left:6px!important"></h2>
           <span class="esp"></span>
-          <div class="cal-leg"><span><i class="t-visita"></i>Visita</span><span><i class="t-colocacao"></i>Colocação</span><span><i style="background:repeating-linear-gradient(135deg,#c9cfd6 0 3px,#eef0f3 3px 6px)"></i>Bloqueado</span></div>
-          <button class="b-mini b-blq" id="b_blq" onclick="modoBloquear()" title="Arrastar sobre as horas bloqueia só esse dia; clicar no dia bloqueia o dia todo">Bloquear</button>
+          <div class="cal-leg"><span><i class="t-visita"></i>Visita</span><span><i class="t-colocacao"></i>Colocação</span><span><i style="background:repeating-linear-gradient(135deg,#c3cad3 0 3px,#e3e7ec 3px 6px)"></i>Bloqueado</span><span><i style="background:#e3e7ec"></i>Fechado</span></div>
+          <div class="modos"><button id="m_marcar" class="on" onclick="modo('marcar')">Marcar</button><button id="m_blq" onclick="modo('bloquear')">Bloquear</button></div>
+          <button class="b-ajuda" type="button" title="Marcar: arrasta sobre as horas (ou clica numa) e escolhe o cliente. Bloquear: arrasta sobre as horas desse dia; clicar no dia bloqueia-o todo. O que é para todas as semanas bloqueia-se em Horário.">?</button>
         </div>
-        <div class="cal" id="cal"></div>
+        <div id="cal"></div>
       </div>
     </div>
   </div>
@@ -279,8 +308,8 @@ body:not(.em-mc) .so-mc{display:none!important}
   <!-- ===== Horário ===== -->
   <div class="painel" id="painel_horario">
     <div class="cartao">
-      <h2>Bloqueado todas as semanas <button class="b-ajuda" type="button" title="Arrasta sobre as horas para bloquear ou desbloquear. Clicar no dia bloqueia o dia todo. O que está bloqueado não aparece ao cliente.">?</button></h2>
-      <div class="tl blq" id="hr"></div>
+      <h2>Fechado todas as semanas <button class="b-ajuda" type="button" title="Arrasta sobre as horas para bloquear ou desbloquear. Clicar no dia bloqueia o dia todo. O que está bloqueado não aparece ao cliente.">?</button></h2>
+      <div class="modo-blq" id="hr" style="max-width:560px"></div>
     </div>
     <div class="cartao">
       <h2>Duração</h2>
@@ -407,7 +436,7 @@ function blocoMarcacao(tipo){
         <button class="b-mini" onclick="copiar()">Copiar link</button><button class="b-mini">WhatsApp</button><button class="b-mini">E-mail</button>
         <button class="b-mini" onclick="anular('${tipo}')">Anular</button>`;
   else if(m.estado==='respondeu')
-    h+=`<span class="chip resp">Respondeu · ${m.disp.length} ${m.disp.length>1?'intervalos':'intervalo'}</span><span class="esp"></span>
+    h+=`<span class="chip resp">Respondeu</span><span class="esp"></span>
         <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button>`;
   else
     h+=`<span class="chip ok">✓ Marcada ${dpt(m.quando[0])}, ${hhmm(m.quando[1])}</span><span class="esp"></span>
@@ -416,8 +445,12 @@ function blocoMarcacao(tipo){
   if(m.estado==='enviado')
     h+=`<div class="mk-link"><input readonly value="${link}"></div>`;
   if(m.estado==='respondeu')
-    h+=`<div class="mk-disp">`+m.disp.map((x,i)=>`<button class="dsp" onclick="escolherIntervalo(event,'${CLI}','${tipo}',${i})"><b>${dpt(x[0])}</b> · ${hpt(x[1])}–${hpt(x[2])}</button>`).join('')+`</div>`;
+    h+=`<div class="mk-grelha"><div class="sg" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
   el.innerHTML=h;
+  if(m.estado==='respondeu'){
+    const cel=(d,ds,x)=>fechado(d,x)?['fx']:bloqueado(ds,x)?['bq']:m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2])?['s']:[''];
+    document.getElementById('mg_'+tipo).innerHTML=grelhaSemana(HOJE,cel)+grelhaSemana(addD(HOJE,7),cel);
+  }
   const f=document.getElementById(tipo==='visita'?'f_visita':'f_coloc');
   f.value=m.estado==='marcada'?m.quando[0]+'T'+hhmm(m.quando[1]):'';
 }
@@ -475,99 +508,136 @@ function verNaAgenda(k,t){
 }
 function semana(n){SEM=n?SEM+n:0;fecharPop();desenhar();}
 
-// ---------- agenda (horizontal) ----------
-const H0=8,H1=20;
+// ---------- agenda: a grelha da página do cliente ----------
+const H0=8,H1=20, PASSO=.5;
+const HS=[];for(let x=H0;x<H1;x+=PASSO)HS.push(x);
 const CORES=['#2a9d8f','#8e44ad','#d35400','#2c7be5','#b5179e','#16a085'];
-// bloqueios: FIXOS = todas as semanas (dia da semana|hora), BLOQ = só naquele dia (data|hora)
+// FIXOS = fechado todas as semanas (dia da semana|hora); BLOQ = bloqueado só naquele dia (data|hora)
 const FIXOS=new Set(), BLOQ=new Set();
-for(let x=H0;x<H1;x+=.5){FIXOS.add('0|'+x); if(x>=13)FIXOS.add('6|'+x); if(x<9||x>=19)for(let w=1;w<=6;w++)FIXOS.add(w+'|'+x);}
-['2026-12-08'].forEach(d=>{for(let x=H0;x<H1;x+=.5)BLOQ.add(d+'|'+x);});
-let MODO_BLQ=false;
+HS.forEach(x=>{FIXOS.add('0|'+x); if(x>=13)FIXOS.add('6|'+x); if(x<9||x>=19)for(let w=1;w<=6;w++)FIXOS.add(w+'|'+x);});
+HS.forEach(x=>BLOQ.add('2026-12-08|'+x));
+let MODO='marcar';
 function corDe(k,t){const {resp}=listas();const i=resp.findIndex(r=>r.k===k&&r.t===t);return CORES[(i<0?0:i)%CORES.length];}
-const pc=x=>((x-H0)/(H1-H0)*100)+'%';
-function linhaHoras(){let h='<div class="tl-hs"><div></div><div>';for(let x=H0;x<H1;x++)h+=`<span>${x}h</span>`;return h+'</div></div>';}
-function modoBloquear(){MODO_BLQ=!MODO_BLQ;document.getElementById('b_blq').classList.toggle('on',MODO_BLQ);fecharPop();desenharCal();}
-function desenharCal(){
-  const seg=addD(HOJE,SEM*7), dom=addD(seg,6);
-  const mes=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-  document.getElementById('cal_tit').textContent=seg.getDate()+' '+mes[seg.getMonth()]+' – '+dom.getDate()+' '+mes[dom.getMonth()]+' '+dom.getFullYear();
-  const {resp}=listas();
-  let h=linhaHoras();
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function modo(m){MODO=m;document.getElementById('m_marcar').classList.toggle('on',m==='marcar');document.getElementById('m_blq').classList.toggle('on',m==='bloquear');fecharPop();desenharCal();}
+const fechado=(d,x)=>FIXOS.has(d.getDay()+'|'+x);
+const bloqueado=(ds,x)=>BLOQ.has(ds+'|'+x);
+// uma semana em grelha: cel(d,ds,x) devolve [classe, estilo, extra]
+function grelhaSemana(seg,cel,evs,dh){
+  const dom=addD(seg,6);
+  let h=`<div class="sm"><div class="sm-t">${seg.getDate()} ${MES[seg.getMonth()]} – ${dom.getDate()} ${MES[dom.getMonth()]}</div><div class="cg"><div class="cg-h"><div style="height:34px;margin:0"></div>`+
+    HS.map(x=>`<div class="${x===H0?'':''}">${x%1?'':x+'h'}</div>`).join('')+'</div>';
   for(let i=0;i<7;i++){
-    const d=addD(seg,i), ds=iso(d), wd=d.getDay();
-    // sem ninguém escolhido: uma faixa por cliente que deu horas neste dia
-    const lanes=SEL?[]:resp.map(r=>({...r,iv:r.m.disp.filter(x=>x[0]===ds)})).filter(r=>r.iv.length);
-    const dispSel=SEL?CLIENTES[SEL.cli][SEL.tipo].disp.filter(x=>x[0]===ds):[];
-    h+=`<div class="tl-l"><div class="tl-d${ds===iso(HOJE)?' hoje':''}" data-dia="${ds}"><div class="tl-dd"><b>${d.getDate()}</b>${DS[wd]}</div>`+
-      lanes.map(l=>`<span class="tl-dn" style="color:${corDe(l.k,l.t)}">${CLIENTES[l.k].nome}</span>`).join('')+`</div><div class="tl-t"><div class="tl-g" data-dia="${ds}">`;
-    for(let x=H0;x<H1;x+=.5){
-      const fx=FIXOS.has(wd+'|'+x), bq=BLOQ.has(ds+'|'+x);
-      const ok=!fx&&!bq&&dispSel.some(r=>x>=r[1]&&x<r[2]);
-      h+=`<i data-x="${x}" class="${fx?'fx':bq?'bq':ok?'disp':''}"${ok?` onclick="clicarSlot(event,'${ds}',${x})"`:''}></i>`;
-    }
+    const d=addD(seg,i), ds=iso(d);
+    h+=`<div class="cg-d" data-dia="${ds}"><div class="cg-dh${ds===iso(HOJE)?' hoje':''}" data-dia="${ds}">${dh?dh(d):DS[d.getDay()]+'<b>'+d.getDate()+'</b>'}</div>`;
+    HS.forEach(x=>{const [c,st]=cel(d,ds,x);h+=`<div class="k ${c}" data-x="${x}"${st?` style="${st}"`:''}></div>`;});
+    (evs?evs(ds):[]).forEach(e=>{const i0=(e.h-H0)/PASSO, n=e.dur/PASSO;
+      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}" style="top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))" title="${NOME[e.tipo]} · ${e.nome} · ${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}"><b>${e.nome}</b>${hhmm(e.h)} · ${e.loc}</div>`;});
     h+='</div>';
-    EVENTOS.filter(e=>e.d===ds).forEach(e=>{
-      h+=`<div class="ev ${e.tipo}${e.novo?' novo':''}" style="left:calc(${pc(e.h)} + 2px);width:calc(${e.dur/(H1-H0)*100}% - 4px)" title="${NOME[e.tipo]} · ${e.nome} · ${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}"><b>${e.nome}</b>${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}</div>`;
-    });
-    if(lanes.length){
-      h+='<div class="tl-lns">';
-      lanes.forEach(l=>{h+='<div class="tl-ln">'+l.iv.map(r=>{const j=l.m.disp.indexOf(r);
-        return `<u style="left:${pc(r[1])};width:${(r[2]-r[1])/(H1-H0)*100}%;background:${corDe(l.k,l.t)}" title="${CLIENTES[l.k].nome} · ${NOME[l.t]} · ${hpt(r[1])}–${hpt(r[2])}" onclick="escolherIntervalo(event,'${l.k}','${l.t}',${j})"></u>`;}).join('')+'</div>';});
-      h+='</div>';
-    }
-    h+='</div></div>';
   }
-  const el=document.getElementById('cal'); el.className='tl'+(MODO_BLQ?' blq':''); el.innerHTML=h;
+  return h+'</div></div>';
 }
-// pintar bloqueios a arrastar (na agenda: só aquele dia; no horário: todas as semanas)
-let PINTA=null;
-function chaveDe(g,x){return g.dataset.dia?g.dataset.dia+'|'+x:g.dataset.wd+'|'+x;}
+function desenharCal(){
+  const seg=addD(HOJE,SEM*7), fim=addD(seg,13);
+  document.getElementById('cal_tit').textContent=seg.getDate()+' '+MES[seg.getMonth()]+' – '+fim.getDate()+' '+MES[fim.getMonth()]+' '+fim.getFullYear();
+  const {resp}=listas();
+  const quem=SEL?resp.filter(r=>r.k===SEL.cli&&r.t===SEL.tipo):resp;
+  const cel=(d,ds,x)=>{
+    if(fechado(d,x))return['fx'];
+    if(bloqueado(ds,x))return['bq'];
+    const cs=quem.filter(r=>r.m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2])).map(r=>corDe(r.k,r.t));
+    if(!cs.length)return[''];
+    // um cliente: a cor toda; vários: às riscas, uma cor por cliente (vê-se a sobreposição)
+    const g=cs.length===1?cs[0]:'linear-gradient(90deg,'+cs.map((c,i)=>`${c} ${i/cs.length*100}% ${(i+1)/cs.length*100}%`).join(',')+')';
+    return['cl','background:'+g];
+  };
+  const evs=ds=>EVENTOS.filter(e=>e.d===ds);
+  const el=document.getElementById('cal');
+  el.className='sg'+(MODO==='bloquear'?' modo-blq':'');
+  el.style.setProperty('--kh','13px'); el.style.setProperty('--kg','3px');
+  el.innerHTML=grelhaSemana(seg,cel,evs)+grelhaSemana(addD(seg,7),cel,evs);
+}
+// Horário: a semana-tipo, o que está fechado todas as semanas
+function desenharHorario(){
+  const el=document.getElementById('hr'); el.className='sg modo-blq';
+  el.style.setProperty('--kh','14px'); el.style.setProperty('--kg','3px');
+  const N=['dom','seg','ter','qua','qui','sex','sáb'];
+  el.innerHTML=grelhaSemana(addD(HOJE,0),(d,ds,x)=>[fechado(d,x)?'fx':''],null,d=>`<b style="font-size:13px;margin-top:8px">${N[d.getDay()]}</b>`).replace(/<div class="sm-t">.*?<\/div>/,'');
+  el.querySelectorAll('.cg-d').forEach(c=>c.dataset.wd=new Date(c.dataset.dia+'T00:00').getDay());
+}
+// ---------- arrastar: marcar ou bloquear ----------
+let ARR=null;
+function celulas(col){return [...col.querySelectorAll('.k')];}
 document.addEventListener('mousedown',e=>{
-  const c=e.target.closest('.tl.blq .tl-g>i');
-  if(c){const g=c.parentNode, S=g.dataset.dia?BLOQ:FIXOS, k=chaveDe(g,c.dataset.x);
-    PINTA={S,on:!S.has(k),g}; aplicar(c); e.preventDefault(); return;}
-  const d=e.target.closest('.tl.blq .tl-d');
-  if(d){const ds=d.dataset.dia, wd=d.dataset.wd, S=ds?BLOQ:FIXOS, pre=(ds||wd)+'|';
-    const tudo=[];for(let x=H0;x<H1;x+=.5)tudo.push(pre+x);
-    const on=!tudo.every(k=>S.has(k)); tudo.forEach(k=>on?S.add(k):S.delete(k)); redesenharBlq();}
+  const k=e.target.closest('.k'), dh=e.target.closest('.cg-dh');
+  const mg=e.target.closest('.mk-grelha .sg');            // nas Datas: clicar numa hora que o cliente deu
+  if(mg){ if(k&&k.classList.contains('s')){e.preventDefault();abrirPop(e,mg.dataset.cli,mg.dataset.tipo,k.parentNode.dataset.dia,+k.dataset.x,null,k);} return; }
+  const caixa=e.target.closest('#cal,#hr'); if(!caixa)return;
+  const horario=caixa.id==='hr';
+  if(dh&&(horario||MODO==='bloquear')){                       // o dia todo
+    const col=dh.parentNode, S=horario?FIXOS:BLOQ, pre=(horario?col.dataset.wd:col.dataset.dia)+'|';
+    const on=!HS.every(x=>S.has(pre+x)); HS.forEach(x=>on?S.add(pre+x):S.delete(pre+x)); desenharCal(); desenharHorario(); return;}
+  if(!k)return;
+  e.preventDefault(); fecharPop();
+  const col=k.parentNode, x=+k.dataset.x;
+  if(horario||MODO==='bloquear'){
+    const S=horario?FIXOS:BLOQ, chave=xx=>(horario?col.dataset.wd:col.dataset.dia)+'|'+xx;
+    if(!horario&&k.classList.contains('fx'))return;
+    ARR={tipo:'blq',S,chave,on:!S.has(chave(x)),col,horario}; pintarBlq(k); return;}
+  if(k.classList.contains('fx')||k.classList.contains('bq'))return;
+  ARR={tipo:'marcar',col,x0:x,x1:x}; marcaPre();
 });
-document.addEventListener('mouseover',e=>{if(!PINTA)return;const c=e.target.closest('.tl-g>i');if(c&&c.parentNode===PINTA.g)aplicar(c);});
-document.addEventListener('mouseup',()=>{if(PINTA){PINTA=null;redesenharBlq();}});
-function aplicar(c){const k=chaveDe(c.parentNode,c.dataset.x);PINTA.on?PINTA.S.add(k):PINTA.S.delete(k);
-  const fx=PINTA.S===FIXOS; c.className=PINTA.on?(fx?'fx':'bq'):'';}
-function redesenharBlq(){desenharCal();desenharHorario();}
+document.addEventListener('mouseover',e=>{
+  if(!ARR)return; const k=e.target.closest('.k'); if(!k||k.parentNode!==ARR.col)return;
+  if(ARR.tipo==='blq')pintarBlq(k); else{ARR.x1=+k.dataset.x; marcaPre();}
+});
+document.addEventListener('mouseup',e=>{
+  if(!ARR)return; const a=ARR; ARR=null;
+  if(a.tipo==='blq'){desenharCal();desenharHorario();return;}
+  const ini=Math.min(a.x0,a.x1), fim=Math.max(a.x0,a.x1)+PASSO, ds=a.col.dataset.dia;
+  // quem pode a essa hora (o escolhido primeiro)
+  const {resp}=listas();
+  let r=SEL?resp.find(r=>r.k===SEL.cli&&r.t===SEL.tipo):resp.find(r=>r.m.disp.some(v=>v[0]===ds&&ini>=v[1]&&ini<v[2]));
+  abrirPop(e,r?r.k:null,r?r.t:'visita',ds,ini,fim-ini>PASSO?fim-ini:null,a.col.querySelectorAll('.k')[(ini-H0)/PASSO]);
+});
+function marcaPre(){const a=Math.min(ARR.x0,ARR.x1),b=Math.max(ARR.x0,ARR.x1);
+  celulas(ARR.col).forEach(c=>c.classList.toggle('pre',+c.dataset.x>=a&&+c.dataset.x<=b));}
+function pintarBlq(k){const c=ARR.chave(k.dataset.x); ARR.on?ARR.S.add(c):ARR.S.delete(c);
+  k.className='k '+(ARR.on?(ARR.horario?'fx':'bq'):''); k.removeAttribute('style');}
 
 // ---------- marcar (popup) ----------
 function fecharPop(){const p=document.getElementById('pop');if(p)p.remove();}
-function abrirPop(ev,k,t,d,hIni,lim){
+function abrirPop(ev,k,t,d,hIni,dur,ancora){
   fecharPop();
-  const c=CLIENTES[k], p=document.createElement('div'); p.className='pop'; p.id='pop';
-  let horas='';for(let x=lim[0];x<lim[1];x+=.5)horas+=`<option value="${x}"${x===hIni?' selected':''}>${hhmm(x)}</option>`;
-  const durs=[1,1.5,2,3,4,5,6,8].map(x=>`<option value="${x}"${x===DUR[t]?' selected':''}>${hpt(x).replace('h30','h30')}</option>`).join('');
-  p.innerHTML=`<h4>${NOME[t]} · ${c.nome}</h4><p>${dpt(d)} · ${c.loc}</p>
+  const p=document.createElement('div'); p.className='pop'; p.id='pop';
+  let horas='';HS.forEach(x=>horas+=`<option value="${x}"${x===hIni?' selected':''}>${hhmm(x)}</option>`);
+  const dd=dur||DUR[t];
+  const durs=[.5,1,1.5,2,3,4,5,6,8,12].map(x=>`<option value="${x}"${x===dd?' selected':''}>${hpt(x)}</option>`).join('');
+  const clis=Object.entries(CLIENTES).map(([kk,c])=>`<option value="${kk}"${kk===k?' selected':''}>${c.nome}</option>`).join('');
+  p.innerHTML=`<p style="margin:0 0 10px;font-weight:bold;color:#1d2733;font-size:14px">${dpt(d)}</p>
+    <div class="lin2"><div><label>Cliente</label><select id="p_c">${k?'':'<option value="" selected>—</option>'}${clis}<option value="_">Sem cliente</option></select></div>
+      <div><label>Tipo</label><select id="p_t"><option value="visita"${t==='visita'?' selected':''}>Visita</option><option value="colocacao"${t==='colocacao'?' selected':''}>Colocação</option></select></div></div>
     <div class="lin2"><div><label>Hora</label><select id="p_h">${horas}</select></div><div><label>Duração</label><select id="p_d">${durs}</select></div></div>
     <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:#33424f;margin:0 0 12px"><input type="checkbox" checked style="width:auto"> Avisar o cliente</label>
-    <div class="bts"><button class="b-cinza" onclick="fecharPop()">Cancelar</button><button class="b-azul" onclick="marcar('${k}','${t}','${d}')">Marcar</button></div>`;
+    <div class="bts"><button class="b-cinza" onclick="fecharPop();desenharCal()">Cancelar</button><button class="b-azul" onclick="marcar('${d}')">Marcar</button></div>`;
   document.body.appendChild(p);
-  const r=(ev.currentTarget||ev.target).getBoundingClientRect();
-  let x=r.right+8,y=r.top-10; if(x+300>innerWidth)x=r.left-300; if(y+230>innerHeight)y=innerHeight-240;
+  const r=(ancora||ev.currentTarget||ev.target).getBoundingClientRect();
+  let x=r.right+10,y=r.top-10; if(x+300>innerWidth)x=r.left-300; if(y+290>innerHeight)y=innerHeight-300;
   p.style.left=Math.max(8,x)+'px'; p.style.top=Math.max(8,y)+'px';
-  ev.stopPropagation();
+  ev.stopPropagation&&ev.stopPropagation();
 }
-function clicarSlot(ev,d,x){
-  const r=CLIENTES[SEL.cli][SEL.tipo].disp.find(r=>r[0]===d&&x>=r[1]&&x<r[2]);
-  abrirPop(ev,SEL.cli,SEL.tipo,d,x,[r[1],r[2]]);
-}
-function escolherIntervalo(ev,k,t,i){const r=CLIENTES[k][t].disp[i];abrirPop(ev,k,t,r[0],r[1],[r[1],r[2]]);}
-function marcar(k,t,d){
-  const h=+document.getElementById('p_h').value, dur=+document.getElementById('p_d').value, c=CLIENTES[k];
+function marcar(d){
+  const k=document.getElementById('p_c').value, t=document.getElementById('p_t').value;
+  const h=+document.getElementById('p_h').value, dur=+document.getElementById('p_d').value;
+  if(!k)return;
+  const c=k==='_'?{nome:'Reservado',loc:''}:CLIENTES[k];
   EVENTOS.forEach(e=>e.novo=false);
   EVENTOS.push({d,h,dur,tipo:t,nome:c.nome,loc:c.loc,cli:k,novo:true});
-  c[t]={estado:'marcada',quando:[d,h]};
+  if(k!=='_')c[t]={estado:'marcada',quando:[d,h]};
   if(SEL&&SEL.cli===k&&SEL.tipo===t)SEL=null;
   fecharPop(); desenhar();
 }
-document.addEventListener('click',e=>{if(!e.target.closest('.pop'))fecharPop();});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.k'))fecharPop();});
 
 // ---------- tudo ----------
 function desenhar(){
