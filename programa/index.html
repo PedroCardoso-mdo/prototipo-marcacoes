@@ -480,7 +480,7 @@ const H0=8,H1=20;
 const CORES=['#2a9d8f','#8e44ad','#d35400','#2c7be5','#b5179e','#16a085'];
 // bloqueios: FIXOS = todas as semanas (dia da semana|hora), BLOQ = só naquele dia (data|hora)
 const FIXOS=new Set(), BLOQ=new Set();
-for(let x=H0;x<H1;x+=.5){FIXOS.add('0|'+x); if(x>=13)FIXOS.add('6|'+x); if(x<9||x>=19)for(let w=1;w<=5;w++)FIXOS.add(w+'|'+x);}
+for(let x=H0;x<H1;x+=.5){FIXOS.add('0|'+x); if(x>=13)FIXOS.add('6|'+x); if(x<9||x>=19)for(let w=1;w<=6;w++)FIXOS.add(w+'|'+x);}
 ['2026-12-08'].forEach(d=>{for(let x=H0;x<H1;x+=.5)BLOQ.add(d+'|'+x);});
 let MODO_BLQ=false;
 function corDe(k,t){const {resp}=listas();const i=resp.findIndex(r=>r.k===k&&r.t===t);return CORES[(i<0?0:i)%CORES.length];}
