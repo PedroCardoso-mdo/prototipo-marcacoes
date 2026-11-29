@@ -134,6 +134,8 @@
 .md .pts i{width:7px;height:7px;border-radius:50%;display:block}
 .md .me{display:block;font-size:10.5px;color:#fff;border-radius:3px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md .me.visita{background:#2E6CA4}.md .me.colocacao{background:#b8742a}
+.lnk{cursor:pointer}.lnk:hover{color:var(--azul);text-decoration:underline}
+.md .me{cursor:pointer}
 .mk-sub{font-size:12px;color:#5b6b7b;margin:10px 0 0;display:flex;align-items:center;gap:6px}
 .b-azul{background:var(--azul);color:#fff}
 .b-cinza{background:#eef3f8;color:#33424f}
@@ -460,12 +462,16 @@ const CLIENTES={
   teresa:{nome:'Teresa Gomes',loc:'Loures',visita:{estado:'respondeu',enviado:'2026-11-28',disp:[['2026-11-30',15,19],['2026-12-02',10,13],['2026-12-05',9,12]]},colocacao:{estado:'nada'}},
   sofia:{nome:'Sofia Pires',loc:'Cascais',visita:{estado:'enviado',enviado:'2026-11-28'},colocacao:{estado:'nada'}},
   carlos:{nome:'Carlos Nunes',loc:'Oeiras',projs:['Moradia','Loja da Rua Direita'],visita:{estado:'marcada',quando:['2026-12-03',11],disp:[['2026-12-01',9,12],['2026-12-03',10,13],['2026-12-07',14,18]]},colocacao:{estado:'enviado',enviado:'2026-11-25'}},
+  rui:{nome:'Rui Fonseca',loc:'Lisboa',visita:{estado:'nada'},colocacao:{estado:'marcada',quando:['2026-12-01',14.5]}},
+  marta:{nome:'Marta Lopes',loc:'Cascais',visita:{estado:'marcada',quando:['2026-12-02',15]},colocacao:{estado:'nada'}},
+  ines:{nome:'Inês Duarte',loc:'Amadora',visita:{estado:'marcada',quando:['2026-12-04',10]},colocacao:{estado:'nada'}},
+  paulo:{nome:'Paulo Sá',loc:'Mafra',visita:{estado:'nada'},colocacao:{estado:'marcada',quando:['2026-12-05',9.5]}},
 };
 let EVENTOS=[
-  {d:'2026-12-01',h:14.5,tipo:'colocacao',nome:'Rui Fonseca',loc:'Lisboa',dur:3.5},
-  {d:'2026-12-02',h:15,tipo:'visita',nome:'Marta Lopes',loc:'Cascais',dur:1.5},
-  {d:'2026-12-04',h:10,tipo:'visita',nome:'Inês Duarte',loc:'Amadora',dur:1.5},
-  {d:'2026-12-05',h:9.5,tipo:'colocacao',nome:'Paulo Sá',loc:'Mafra',dur:4},
+  {d:'2026-12-01',h:14.5,tipo:'colocacao',nome:'Rui Fonseca',loc:'Lisboa',dur:3.5,cli:'rui'},
+  {d:'2026-12-02',h:15,tipo:'visita',nome:'Marta Lopes',loc:'Cascais',dur:1.5,cli:'marta'},
+  {d:'2026-12-04',h:10,tipo:'visita',nome:'Inês Duarte',loc:'Amadora',dur:1.5,cli:'ines'},
+  {d:'2026-12-05',h:9.5,tipo:'colocacao',nome:'Paulo Sá',loc:'Mafra',dur:4,cli:'paulo'},
   {d:'2026-12-03',h:11,tipo:'visita',nome:'Carlos Nunes',loc:'Oeiras',dur:1.5,cli:'carlos'},
 ];
 let CLI='ana', SEL=null, SEM=0;   // SEL = {cli, tipo}
@@ -503,7 +509,7 @@ function desenharPedidos(){
       `<button class="b-mini" onclick="verNaAgenda('${k}','${t}')">Ver na agenda</button>`;
     return `<tr><td><b>${c.nome}</b></td><td><span class="pt t-${t}" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px"></span>${NOME[t]}</td><td>${c.loc}</td><td>${m.enviado?dpt(m.enviado):'—'}</td><td>${est}</td><td class="ac">${ac}<button class="b-mini" onclick="abrirCliente('${k}')">Abrir cliente</button></td></tr>`;}).join('')||'<tr><td colspan="6" class="vazio">Nada</td></tr>';
 }
-function abrirCliente(k){CLI=k;document.getElementById('sel_cli').value=k;aba('datas');}
+function abrirCliente(k){CLI=k;SEL=null;document.getElementById('sel_cli').value=k;aba('datas');scrollTo(0,0);}
 function desenharHorario(){
   const N=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
   let h=linhaHoras();
@@ -586,12 +592,12 @@ function desenharLado(){
   document.getElementById('l_resp').innerHTML=resp.length?resp.map(({k,t,m})=>{
     const c=CLIENTES[k], s=SEL&&SEL.cli===k&&SEL.tipo===t;
     return `<div class="mc-item${s?' sel':''}" onclick="selecionar('${k}','${t}')"><span class="pt" style="background:${corDe(k,t)}"></span>
-      <div><b>${c.nome}</b><small>${NOME[t]} · ${c.loc}</small></div><span class="tag">${m.disp.length} int.</span></div>`;}).join('')
+      <div><b class="lnk" title="Abrir o cliente" onclick="event.stopPropagation();abrirCliente('${k}')">${c.nome}</b><small>${NOME[t]} · ${c.loc}</small></div><span class="tag">${m.disp.length} int.</span></div>`;}).join('')
     :'<div class="vazio">Ninguém</div>';
   document.getElementById('l_esp').innerHTML=esp.length?esp.map(({k,t,m})=>{
     const c=CLIENTES[k], n=dias(m.enviado);
     return `<div class="mc-item espera"><span class="pt t-${t}"></span>
-      <div><b>${c.nome}</b><small>${NOME[t]} · ${c.loc}</small></div><span class="tag">${n===0?'hoje':'há '+n+(n>1?' dias':' dia')}</span></div>`;}).join('')
+      <div><b class="lnk" title="Abrir o cliente" onclick="event.stopPropagation();abrirCliente('${k}')">${c.nome}</b><small>${NOME[t]} · ${c.loc}</small></div><span class="tag">${n===0?'hoje':'há '+n+(n>1?' dias':' dia')}</span></div>`;}).join('')
     :'<div class="vazio">Ninguém</div>';
 }
 function selecionar(k,t){
@@ -633,7 +639,7 @@ function grelhaSemana(seg,cel,evs,dh){
     h+=`<div class="cg-d" data-dia="${ds}"><div class="cg-dh${ds===iso(HOJE)?' hoje':''}" data-dia="${ds}">${dh?dh(d):DS[d.getDay()]+'<b>'+d.getDate()+'</b>'}</div>`;
     HS.forEach(x=>{const [c,st]=cel(d,ds,x);h+=`<div class="k ${c}" data-x="${x}"${st?` style="${st}"`:''}></div>`;});
     (evs?evs(ds):[]).forEach(e=>{const i0=(e.h-H0)/PASSO, n=e.dur/PASSO;
-      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}" style="top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))" title="${NOME[e.tipo]} · ${e.nome} · ${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}"><b>${e.nome}</b>${hhmm(e.h)} · ${e.loc}</div>`;});
+      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}" style="top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))" ${e.cli&&CLIENTES[e.cli]?` onclick="abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome} · ${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc} · clica para abrir o cliente"><b>${e.nome}</b>${hhmm(e.h)} · ${e.loc}</div>`;});
     h+='</div>';
   }
   return h+'</div></div>';
@@ -809,7 +815,7 @@ function desenharMes(){
     const ds=iso(d), fe=HS.every(x=>fechado(d,x)||bloqueado(ds,x));
     const cls=['md',d.getMonth()!==m0.getMonth()?'fora':'',d>=seg&&d<=fimV?'vis':'',fe?'fe':'',ds===iso(HOJE)?'hoje':''].join(' ');
     const pts=quem.filter(r=>r.m.disp.some(v=>v[0]===ds)).map(r=>`<i style="background:${corDe(r.k,r.t)}" title="${CLIENTES[r.k].nome}"></i>`).join('');
-    const evs=EVENTOS.filter(e=>e.d===ds).sort((a,b)=>a.h-b.h).map(e=>`<span class="me ${e.tipo}" title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${e.loc}">${hhmm(e.h)} ${e.nome}</span>`).join('');
+    const evs=EVENTOS.filter(e=>e.d===ds).sort((a,b)=>a.h-b.h).map(e=>`<span class="me ${e.tipo}"${e.cli&&CLIENTES[e.cli]?` onclick="event.stopPropagation();abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${e.loc}">${hhmm(e.h)} ${e.nome}</span>`).join('');
     h+=`<div class="${cls}" onclick="irPara('${ds}')"><div class="n">${d.getDate()}<span class="pts">${pts}</span></div>${evs}</div>`;
   }
   document.getElementById('mes').innerHTML=h;
