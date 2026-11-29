@@ -73,6 +73,29 @@
 .dsp b{font-weight:bold}
 .mk-link{display:flex;gap:6px;margin-top:9px;align-items:center}
 .mk-link input{font-size:12px;padding:5px 8px;color:#5b6b7b;background:#fff}
+/* os três lugares do programa */
+.lugares{display:inline-flex;gap:2px;background:rgba(255,255,255,.1);border-radius:9px;padding:3px;margin-right:6px}
+.lugares button{background:transparent;color:#cfe0f0;border-radius:7px;padding:5px 12px;font-size:13px;font-weight:normal;position:relative}
+.lugares button:hover{background:rgba(255,255,255,.14);color:#fff}
+.lugares button.on{background:#fff;color:#173a5c;font-weight:bold}
+.lugares .nb{position:absolute;top:-6px;right:-6px;background:#c0392b;color:#fff;border-radius:9px;font-size:10.5px;font-weight:bold;padding:0 5px;line-height:16px}
+header .h-sec{font-size:15px;font-weight:bold;color:#fff}
+.so-orc,.so-mc{}
+body.mc .so-orc{display:none!important}
+body:not(.mc) .so-mc{display:none!important}
+/* pedidos */
+.pd{width:100%;border-collapse:collapse;font-size:13px}
+.pd th{background:#f7f9fb;color:#5b6b7b;font-size:11px;text-align:left;padding:8px;position:static;border-bottom:1px solid var(--linha);text-transform:uppercase;letter-spacing:.03em}
+.pd td{text-align:left;padding:9px 8px;border-bottom:1px solid #eef1f5}
+.pd td.ac{text-align:right;white-space:nowrap}
+.pd td.ac .b-mini{margin-left:4px}
+.filtros{display:flex;gap:6px;margin-bottom:12px}
+.filtros button{background:#eef3f8;color:#33424f;font-weight:normal;padding:5px 11px;font-size:12px}
+.filtros button.on{background:var(--azul);color:#fff}
+/* horário */
+.hr{display:grid;grid-template-columns:110px repeat(2,120px) 1fr;gap:8px 12px;align-items:center;max-width:620px}
+.hr .d{font-weight:bold;color:#33424f}
+.hr .fec{color:#9aa5b1;font-size:12px}
 .proto{position:fixed;right:170px;bottom:12px;z-index:300;font-size:11px;color:#8a96a3;background:#fff;border:1px dashed #cfd8e2;border-radius:8px;padding:6px 8px;display:flex;gap:6px;align-items:center}
 .proto button{padding:3px 7px;font-size:11px;font-weight:normal;background:#f3f5f8;color:#33424f}
 </style>
@@ -101,7 +124,13 @@
 
 <header>
   <h1 id="titulo">Atelier</h1>
-  <div class="h-grp" id="h_cliente_grp">
+  <div class="lugares">
+    <button id="lg_orc" class="on" onclick="lugar('orc')">Orçamentos</button>
+    <button id="lg_mc" onclick="lugar('mc')">Marcações<span class="nb" id="nav_badge"></span></button>
+    <button>Admin</button>
+  </div>
+  <span class="h-sec so-mc" id="h_sec">Agenda</span>
+  <div class="h-grp so-orc" id="h_cliente_grp">
     <label>Cliente</label>
     <select class="h-sel" id="sel_cli" onchange="trocarCliente(this.value)"></select>
     <button class="h-ib" title="Pesquisa"><svg class="ico"><use href="#i-search"/></svg></button>
@@ -109,7 +138,7 @@
     <button class="h-ib" title="Arquivar"><svg class="ico"><use href="#i-archive"/></svg></button>
     <button class="h-ib h-perigo" title="Apagar"><svg class="ico"><use href="#i-trash"/></svg></button>
   </div>
-  <div class="h-grp">
+  <div class="h-grp so-orc">
     <label>Projeto</label>
     <select class="h-sel"><option>Sala e quartos</option></select>
     <button class="h-ib"><svg class="ico"><use href="#i-pencil"/></svg></button>
@@ -117,8 +146,8 @@
     <button class="h-ib h-perigo"><svg class="ico"><use href="#i-trash"/></svg></button>
   </div>
   <span class="h-espaco"></span>
-  <button type="button" class="h-badge" id="h_estado">Enviado</button>
-  <button class="h-bt"><svg class="ico"><use href="#i-x"/></svg><span class="h-txt">Fechar</span></button>
+  <button type="button" class="h-badge so-orc" id="h_estado">Enviado</button>
+  <button class="h-bt so-orc"><svg class="ico"><use href="#i-x"/></svg><span class="h-txt">Fechar</span></button>
 </header>
 
 <div id="layout">
@@ -202,9 +231,49 @@
     </div>
   </div>
 
+  <!-- ===== Pedidos ===== -->
+  <div class="painel" id="painel_pedidos">
+    <div class="cartao">
+      <h2>Links de marcação</h2>
+      <div class="filtros" id="pd_filtros">
+        <button class="on" data-f="abertos" onclick="filtro('abertos')">Por marcar</button>
+        <button data-f="marcadas" onclick="filtro('marcadas')">Marcadas</button>
+        <button data-f="todos" onclick="filtro('todos')">Todos</button>
+      </div>
+      <table class="pd"><thead><tr><th>Cliente</th><th>Tipo</th><th>Localidade</th><th>Enviado</th><th>Estado</th><th></th></tr></thead><tbody id="pd_corpo"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ===== Horário ===== -->
+  <div class="painel" id="painel_horario">
+    <div class="cartao">
+      <h2>Horas que o cliente pode escolher <button class="b-ajuda" type="button" title="O que aqui está fechado aparece bloqueado na página do cliente.">?</button></h2>
+      <div class="hr" id="hr"></div>
+    </div>
+    <div class="cartao">
+      <h2>Duração</h2>
+      <div style="display:grid;grid-template-columns:repeat(2,160px);gap:12px">
+        <div><label>Visita</label><select><option>1h</option><option selected>1h30</option><option>2h</option></select></div>
+        <div><label>Colocação</label><select><option>2h</option><option selected>3h</option><option>4h</option><option>Dia inteiro</option></select></div>
+      </div>
+    </div>
+    <div class="cartao">
+      <h2>Dias fechados</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="chip nada">8-12 · feriado</span><span class="chip nada">24-12 a 2-01 · férias</span>
+        <button class="b-mini">+ Dias</button>
+      </div>
+    </div>
+  </div>
+
 </div>
 
-<nav id="sidebar">
+<nav id="sidebar" class="so-mc">
+  <button class="nav-btn ativo" data-p="marcacoes" onclick="aba('marcacoes')"><span class="nav-ico"><svg class="ico"><use href="#i-calendar"/></svg></span>Agenda</button>
+  <button class="nav-btn" data-p="pedidos" onclick="aba('pedidos')"><span class="nav-ico"><svg class="ico"><use href="#i-link"/></svg></span>Links</button>
+  <button class="nav-btn" data-p="horario" onclick="aba('horario')"><span class="nav-ico"><svg class="ico"><use href="#i-clock"/></svg></span>Horário</button>
+</nav>
+<nav id="sidebar" class="so-orc">
   <button class="nav-btn"><span class="nav-ico"><svg class="ico"><use href="#i-user"/></svg></span>Dados</button>
   <button class="nav-btn ativo" data-p="datas" onclick="aba('datas')"><span class="nav-ico"><svg class="ico"><use href="#i-calendar"/></svg></span>Datas</button>
   <button class="nav-btn"><span class="nav-ico"><svg class="ico"><use href="#i-ruler"/></svg></span>Medidas</button>
@@ -214,7 +283,6 @@
   <button class="nav-btn"><span class="nav-ico"><svg class="ico"><use href="#i-euro"/></svg></span>Financeira</button>
   <button class="nav-btn"><span class="nav-ico"><svg class="ico"><use href="#i-receipt"/></svg></span>Faturação</button>
   <div class="nav-geral">
-    <button class="nav-btn nav-btn-geral" data-p="marcacoes" onclick="aba('marcacoes')"><span class="nav-ico"><svg class="ico"><use href="#i-clock"/></svg></span>Marcações<span class="nav-badge" id="nav_badge"></span></button>
     <button class="nav-btn nav-btn-geral"><span class="nav-ico"><svg class="ico"><use href="#i-folder"/></svg></span>Arquivo</button>
   </div>
 </nav>
@@ -252,11 +320,39 @@ let EVENTOS=[
 let CLI='ana', SEL=null, SEM=0;   // SEL = {cli, tipo}
 
 // ---------- abas ----------
+const SEC={marcacoes:'Agenda',pedidos:'Links',horario:'Horário'};
+let ABA_MC='marcacoes';
 function aba(p){
+  if(p!=='datas')ABA_MC=p;
+  document.body.classList.toggle('mc',p!=='datas');
+  document.getElementById('lg_orc').classList.toggle('on',p==='datas');
+  document.getElementById('lg_mc').classList.toggle('on',p!=='datas');
+  document.getElementById('h_sec').textContent=SEC[p]||'';
   document.querySelectorAll('.painel').forEach(x=>x.classList.toggle('ativo',x.id==='painel_'+p));
   document.querySelectorAll('.nav-btn[data-p]').forEach(b=>b.classList.toggle('ativo',b.dataset.p===p));
-  document.getElementById('h_cliente_grp').style.opacity=p==='marcacoes'?'.45':'';
   fecharPop(); desenhar();
+}
+function lugar(l){aba(l==='orc'?'datas':ABA_MC);}
+let FILTRO='abertos';
+function filtro(f){FILTRO=f;document.querySelectorAll('#pd_filtros button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));desenharPedidos();}
+const EST_TXT={enviado:'<span class="chip env">sem resposta</span>',respondeu:'<span class="chip resp">respondeu</span>',marcada:'<span class="chip ok">marcada</span>'};
+function desenharPedidos(){
+  const ls=[];
+  for(const k in CLIENTES)for(const t of ['visita','colocacao']){const m=CLIENTES[k][t];if(m.estado!=='nada')ls.push({k,t,m});}
+  const f=ls.filter(({m})=>FILTRO==='todos'||(FILTRO==='marcadas'?m.estado==='marcada':m.estado!=='marcada'));
+  document.getElementById('pd_corpo').innerHTML=f.map(({k,t,m})=>{const c=CLIENTES[k];
+    const est=m.estado==='marcada'?`<span class="chip ok">✓ ${dpt(m.quando[0])}, ${hhmm(m.quando[1])}</span>`:EST_TXT[m.estado];
+    const ac=m.estado==='respondeu'?`<button class="b-mini" onclick="verNaAgenda('${k}','${t}')">Marcar</button>`:
+      m.estado==='enviado'?`<button class="b-mini">Copiar link</button><button class="b-mini">Lembrar</button>`:
+      `<button class="b-mini" onclick="verNaAgenda('${k}','${t}')">Ver na agenda</button>`;
+    return `<tr><td><b>${c.nome}</b></td><td><span class="pt t-${t}" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px"></span>${NOME[t]}</td><td>${c.loc}</td><td>${m.enviado?dpt(m.enviado):'—'}</td><td>${est}</td><td class="ac">${ac}<button class="b-mini" onclick="abrirCliente('${k}')">Abrir cliente</button></td></tr>`;}).join('')||'<tr><td colspan="6" class="vazio">Nada</td></tr>';
+}
+function abrirCliente(k){CLI=k;document.getElementById('sel_cli').value=k;aba('datas');}
+function desenharHorario(){
+  const H=[['Segunda','9:00','19:00'],['Terça','9:00','19:00'],['Quarta','9:00','19:00'],['Quinta','9:00','19:00'],['Sexta','9:00','19:00'],['Sábado','9:00','13:00'],['Domingo','','']];
+  document.getElementById('hr').innerHTML='<label>Dia</label><label>Das</label><label>Às</label><span></span>'+H.map(([d,a,b])=>
+    `<span class="d">${d}</span>`+(a?`<input type="time" value="${a.padStart(5,'0')}"><input type="time" value="${b.padStart(5,'0')}"><label style="display:flex;gap:6px;align-items:center;margin:0;font-size:12px;color:#33424f"><input type="checkbox" checked style="width:auto"> aberto</label>`
+      :`<span class="fec">fechado</span><span></span><label style="display:flex;gap:6px;align-items:center;margin:0;font-size:12px;color:#33424f"><input type="checkbox" style="width:auto"> aberto</label>`)).join('');
 }
 function trocarCliente(c){CLI=c;desenhar();}
 
@@ -407,7 +503,7 @@ function desenhar(){
   const c=CLIENTES[CLI];
   document.getElementById('datas_sub').textContent=c.nome+' · '+c.loc;
   blocoMarcacao('visita'); blocoMarcacao('colocacao');
-  desenharLado(); desenharCal();
+  desenharLado(); desenharCal(); desenharPedidos(); desenharHorario();
   document.getElementById('proto').style.display=document.getElementById('painel_datas').classList.contains('ativo')&&['visita','colocacao'].some(t=>c[t].estado==='enviado')?'':'none';
 }
 document.getElementById('sel_cli').innerHTML=Object.entries(CLIENTES).map(([k,c])=>`<option value="${k}">${c.nome}</option>`).join('');
