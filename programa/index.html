@@ -758,10 +758,10 @@ document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!e.targe
 
 // ---------- mês ----------
 let MESV=null;   // null = o mês da agenda
-function mes(n){const seg=addD(HOJE,SEM*7);const b=MESV||new Date(seg.getFullYear(),seg.getMonth(),1);MESV=new Date(b.getFullYear(),b.getMonth()+n,1);desenharMes();}
+function mes(n){const mm=addD(HOJE,SEM*7+6);const b=MESV||new Date(mm.getFullYear(),mm.getMonth(),1);MESV=new Date(b.getFullYear(),b.getMonth()+n,1);desenharMes();}
 function desenharMes(){
   const seg=addD(HOJE,SEM*7), fimV=addD(seg,13);
-  const m0=MESV||new Date(seg.getFullYear(),seg.getMonth(),1);
+  const mm=addD(seg,6), m0=MESV||new Date(mm.getFullYear(),mm.getMonth(),1);
   const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   document.getElementById('mes_tit').textContent=MN[m0.getMonth()]+' '+m0.getFullYear();
   const {resp}=listas(); const quem=SEL?resp.filter(r=>r.k===SEL.cli&&r.t===SEL.tipo):resp;
