@@ -117,6 +117,7 @@
 .b-cinza{background:#eef3f8;color:#33424f}
 
 /* ---- bloco de marcação dentro das Datas ---- */
+.fase-tit .b-link{margin-left:auto;font-weight:bold}
 .mk{border:1px solid var(--linha);border-radius:8px;padding:10px 12px;margin-top:10px;background:#fafcfe}
 .mk-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mk-tit{font-size:12px;font-weight:bold;color:#33424f;min-width:72px}
@@ -220,7 +221,7 @@ body:not(.em-mc) .so-mc{display:none!important}
       <div class="fases">
         <div class="fase feita">
           <div class="fase-trilho"><span class="fase-ponto"></span></div>
-          <div class="fase-corpo"><div class="fase-tit">1 · Contacto e visita</div>
+          <div class="fase-corpo"><div class="fase-tit">1 · Contacto e visita<button class="b-mini b-link" id="gl_visita" type="button" onclick="criarLink('visita')"><svg class="ico" style="width:14px;height:14px"><use href="#i-link"/></svg> Gerar link</button></div>
             <div class="fase-campos" style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)">
               <div><label>Data de contacto</label><div class="lin"><input type="date" value="2026-11-24"><button class="b-mini">Hoje</button></div></div>
               <div><label>Data e hora de visita</label><div class="lin"><input type="datetime-local" id="f_visita"><button class="b-mini">Agora</button></div></div>
@@ -247,9 +248,14 @@ body:not(.em-mc) .so-mc{display:none!important}
         </div>
         <div class="fase">
           <div class="fase-trilho"><span class="fase-ponto"></span></div>
-          <div class="fase-corpo"><div class="fase-tit">4 · Colocação</div>
-            <div style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)">
-              <div><label>Data e hora de colocação</label><input type="datetime-local" id="f_coloc"></div>
+          <div class="fase-corpo"><div class="fase-tit">4 · Colocação<button class="b-mini b-link" id="gl_colocacao" type="button" onclick="criarLink('colocacao')"><svg class="ico" style="width:14px;height:14px"><use href="#i-link"/></svg> Gerar link</button></div>
+            <div class="docs-bloco">
+              <div class="docs-cab">Guias<button class="b-ajuda" type="button">?</button><button class="b-mini" type="button">+ Guia</button></div>
+              <div class="docs">
+                <div class="doc-l guia-l doc-cab-l"><span></span><span>Nº de guia</span><span>Data da guia</span><span>Fatura</span><span>Colocação</span><span></span><span></span></div>
+                <div class="doc-l guia-l"><span class="doc-tipo">Guia</span><input type="text" placeholder="GR 2026/001"><input type="date">
+                  <div class="doc-sel"><span><i>fatura</i></span><b>▾</b></div><input type="date" id="f_coloc"><span class="doc-nota"></span><button class="b-x" type="button">×</button></div>
+              </div>
             </div>
             <div class="mk" id="mk_colocacao"></div>
           </div>
@@ -428,9 +434,10 @@ function blocoMarcacao(tipo){
   const m=CLIENTES[CLI][tipo], el=document.getElementById('mk_'+tipo);
   const link='https://marcar.atelier.pt/'+(tipo==='visita'?'k7Qm2xT9':'r4Lp8wZ3');
   let h=`<div class="mk-l"><span class="mk-tit">Marcação</span>`;
-  if(m.estado==='nada')
-    h+=`<span class="chip nada">Sem link</span><span class="esp"></span>
-        <button class="b-mini" onclick="criarLink('${tipo}')"><svg class="ico" style="width:14px;height:14px"><use href="#i-link"/></svg> Criar link</button>`;
+  // sem link: as Datas ficam como sempre; só o botão «Gerar link» no título da fase
+  document.getElementById('gl_'+tipo).style.display=m.estado==='nada'?'':'none';
+  el.style.display=m.estado==='nada'?'none':'';
+  if(m.estado==='nada'){el.innerHTML='';}
   else if(m.estado==='enviado')
     h+=`<span class="chip env">Link enviado ${dpt(m.enviado)}</span><span class="chip nada">sem resposta</span><span class="esp"></span>
         <button class="b-mini" onclick="copiar()">Copiar link</button><button class="b-mini">WhatsApp</button><button class="b-mini">E-mail</button>
@@ -441,18 +448,19 @@ function blocoMarcacao(tipo){
   else
     h+=`<span class="chip ok">✓ Marcada ${dpt(m.quando[0])}, ${hhmm(m.quando[1])}</span><span class="esp"></span>
         <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button><button class="b-mini" onclick="desmarcar('${tipo}')">Desmarcar</button>`;
-  h+=`</div>`;
+  if(m.estado==='nada'){}else h+=`</div>`;
   if(m.estado==='enviado')
     h+=`<div class="mk-link"><input readonly value="${link}"></div>`;
   if(m.estado==='respondeu')
     h+=`<div class="mk-grelha"><div class="sg" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
-  el.innerHTML=h;
+  if(m.estado!=='nada')el.innerHTML=h;
   if(m.estado==='respondeu'){
     const cel=(d,ds,x)=>fechado(d,x)?['fx']:bloqueado(ds,x)?['bq']:m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2])?['s']:[''];
     document.getElementById('mg_'+tipo).innerHTML=grelhaSemana(HOJE,cel)+grelhaSemana(addD(HOJE,7),cel);
   }
   const f=document.getElementById(tipo==='visita'?'f_visita':'f_coloc');
-  f.value=m.estado==='marcada'?m.quando[0]+'T'+hhmm(m.quando[1]):'';
+  if(m.estado==='marcada')f.value=tipo==='visita'?m.quando[0]+'T'+hhmm(m.quando[1]):m.quando[0];
+  else if(!m.manual)f.value='';
 }
 function criarLink(t){CLIENTES[CLI][t]={estado:'enviado',enviado:iso(HOJE)};desenhar();}
 function anular(t){CLIENTES[CLI][t]={estado:'nada'};desenhar();}
