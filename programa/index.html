@@ -107,6 +107,8 @@
 .k.oc{background:#9aa5b1;box-shadow:none}
 .lg.oc{background:linear-gradient(90deg,#2a9d8f 0 33%,#8e44ad 33% 66%,#e76f51 66%)}
 .ev2.visita{background:#2E6CA4}.ev2.colocacao{background:#b8742a}
+.mk-grelha .ev2{pointer-events:none}
+.ev2.meu{color:#1d2733;box-shadow:inset 0 0 0 2px #1d2733}
 .ev2.novo{outline:2px solid #1f7a44;outline-offset:1px}
 .modos{display:inline-flex;background:#eef3f8;border-radius:8px;padding:2px}
 .modos button{background:transparent;color:#33424f;font-weight:normal;padding:5px 12px;font-size:12px}
@@ -576,23 +578,25 @@ function blocoMarcacao(tipo){
   h+=`<div class="mk-sub">
       <button class="b-mini" onclick="semD('${tipo}',-1)">‹</button><button class="b-mini" onclick="semD('${tipo}',0)">Hoje</button><button class="b-mini" onclick="semD('${tipo}',1)">›</button>
       <b style="color:#33424f;margin:0 8px">${seg.getDate()} ${MES[seg.getMonth()]} – ${fim.getDate()} ${MES[fim.getMonth()]}</b><span class="esp" style="flex:1"></span>
-      ${temDisp?'<span class="lg s"></span>Horas que deu':''}${m.estado==='marcada'?'<span class="lg mc"></span>Marcado':''}<span class="lg oc"></span>Outras marcações
+      ${temDisp?'<span class="lg s"></span>Horas que deu':''}
       ${AJ('Arrasta sobre as horas (ou clica numa) para marcar '+CLIENTES[CLI].nome+'. Aqui só se marca este cliente; os outros marcam-se nas Marcações.')}</div>
     <div class="mk-grelha"><div class="sg modo-sel" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
   h+='</div>';
   el.innerHTML=h;
   const meu=e=>e.cli===CLI&&e.tipo===tipo;
   const cel=(d,ds,x)=>{
-    const ev=EVENTOS.find(e=>e.d===ds&&x>=e.h&&x<e.h+e.dur);
-    const deu=temDisp&&m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2]);
-    if(ev&&meu(ev))return[(deu?'s ':'')+'mc','box-shadow:inset 0 0 0 3px #1d2733',`${NOME[tipo]} marcada ${hhmm(ev.h)}–${hhmm(ev.h+ev.dur)}${deu?' · nas horas que deu':''}`];
-    if(ev)return['oc','background:'+corDe(ev.cli),`${NOME[ev.tipo]} · ${ev.nome} · ${hhmm(ev.h)}–${hhmm(ev.h+ev.dur)}`];
     if(fechado(d,x))return['fx'];
-    if(bloqueado(ds,x))return['bq'];
     if(temDisp&&m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2]))return['s','','Horas que o cliente deu'];
     return[''];
   };
-  document.getElementById('mg_'+tipo).innerHTML=grelhaSemana(seg,cel)+grelhaSemana(addD(seg,7),cel);
+  const evs=ds=>{
+    const l=EVENTOS.filter(e=>e.d===ds).map(e=>meu(e)?{...e,rot:'Marcado',nome:'',cls:'meu',bg:'transparent'}:e);
+    let i0=null; const d=new Date(ds+'T00:00');   // os bloqueios do dia, seguidos, num bloco só
+    HS.concat(H1).forEach(x=>{const b=x<H1&&bloqueado(ds,x)&&!fechado(d,x);
+      if(b&&i0===null)i0=x; if(!b&&i0!==null){l.push({d:ds,h:i0,dur:x-i0,tipo:'bloq',rot:'Bloqueado',cls:'bq2',bg:'#7b8794'});i0=null;}});
+    return l;
+  };
+  document.getElementById('mg_'+tipo).innerHTML=grelhaSemana(seg,cel,evs)+grelhaSemana(addD(seg,7),cel,evs);
   limpaCampo(tipo,m);
 }
 function limpaCampo(tipo,m){
@@ -720,7 +724,7 @@ function grelhaSemana(seg,cel,evs,dh){
     h+=`<div class="cg-d" data-dia="${ds}"><div class="cg-dh${ds===iso(HOJE)?' hoje':''}" data-dia="${ds}">${dh?dh(d):DS[d.getDay()]+'<b>'+d.getDate()+'</b>'}</div>`;
     HS.forEach(x=>{const [c,st,ti]=cel(d,ds,x);h+=`<div class="k ${c}" data-x="${x}"${st?` style="${st}"`:''}${ti?` title="${ti}"`:''}></div>`;});
     (evs?evs(ds):[]).forEach(e=>{const i0=(e.h-H0)/PASSO, n=e.dur/PASSO;
-      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}" style="background:${corDe(e.cli)};top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` onclick="abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}"><i>${NOME[e.tipo]}</i><b>${e.nome}</b>${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
+      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}${e.cls?' '+e.cls:''}" style="background:${e.bg||corDe(e.cli)};top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` onclick="abrirCliente('${e.cli}')"`:''} title="${e.rot||NOME[e.tipo]}${e.nome?' · '+e.nome:''}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)}${e.loc?' · '+e.loc:''}"><i>${e.rot||NOME[e.tipo]}</i>${e.nome?`<b>${e.nome}</b>`:''}${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
     h+='</div>';
   }
   return h+'</div></div>';
