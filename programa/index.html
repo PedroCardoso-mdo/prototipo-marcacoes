@@ -115,6 +115,9 @@
 .mk-grelha .k.s{background:#dce9f6;box-shadow:inset 4px 0 0 var(--azul)}
 .mk-sub .lg.s{background:#dce9f6;box-shadow:inset 3px 0 0 var(--azul)}
 .ev2.meu{outline:2px solid #1d2733;outline-offset:1px;z-index:3}
+.na{display:inline-block;width:13px;height:13px;border-radius:50%;background:#fff;color:#c0392b;font:bold 10px/13px sans-serif;text-align:center;margin-right:3px;vertical-align:1px}
+.ev2 .na{position:absolute;top:2px;right:2px;margin:0}
+.chip.nav{background:#fdecea;color:#a3271b}
 .ev2.novo{outline:2px solid #1f7a44;outline-offset:1px}
 .modos{display:inline-flex;background:#eef3f8;border-radius:8px;padding:2px}
 .modos button{background:transparent;color:#33424f;font-weight:normal;padding:5px 12px;font-size:12px}
@@ -372,6 +375,7 @@ body:not(.em-mc) .so-mc{display:none!important}
           <div id="l_resp"></div>
           <div class="mc-grupo" style="margin-top:16px">À espera <span class="n" id="n_esp">0</span></div>
           <div id="l_esp"></div>
+          <div id="l_nav"></div>
         </div>
       </div>
       <div class="cartao">
@@ -488,7 +492,7 @@ const CLIENTES={
   sofia:{nome:'Sofia Pires',loc:'Cascais',visita:{estado:'enviado',enviado:'2026-11-28',de:'2026-11-30',ate:'2026-12-12'},colocacao:{estado:'nada'}},
   carlos:{nome:'Carlos Nunes',loc:'Oeiras',projs:['Moradia','Loja da Rua Direita'],visita:{estado:'marcada',quando:['2026-12-03',11],enviado:'2026-11-27',de:'2026-11-30',ate:'2026-12-11',disp:[['2026-12-01',9,12],['2026-12-03',10,13],['2026-12-07',14,18]]},colocacao:{estado:'enviado',enviado:'2026-11-25',de:'2026-12-07',ate:'2026-12-31'}},
   rui:{nome:'Rui Fonseca',loc:'Lisboa',visita:{estado:'nada'},colocacao:{estado:'marcada',quando:['2026-12-01',14.5]}},
-  marta:{nome:'Marta Lopes',loc:'Cascais',visita:{estado:'marcada',quando:['2026-12-02',15]},colocacao:{estado:'nada'}},
+  marta:{nome:'Marta Lopes',loc:'Cascais',visita:{estado:'marcada',quando:['2026-12-02',15],avisado:false},colocacao:{estado:'nada'}},
   ines:{nome:'Inês Duarte',loc:'Amadora',visita:{estado:'marcada',quando:['2026-12-04',10]},colocacao:{estado:'nada'}},
   paulo:{nome:'Paulo Sá',loc:'Mafra',visita:{estado:'nada'},colocacao:{estado:'marcada',quando:['2026-12-05',9.5]}},
 };
@@ -574,7 +578,7 @@ function blocoMarcacao(tipo){
     h+=`<span class="chip resp">Respondeu</span><span class="esp"></span>
         <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button>${APAGAR}`;
   else{const ds=m.dias||[m.quando[0]];
-    h+=`<span class="chip ok">✓ Marcada ${ds.length>1?dpt(ds[0])+' a '+dpt(ds[ds.length-1]):dpt(ds[0])}, ${hhmm(m.quando[1])}</span><span class="esp"></span>
+    h+=`<span class="chip ok">✓ Marcada ${ds.length>1?dpt(ds[0])+' a '+dpt(ds[ds.length-1]):dpt(ds[0])}, ${hhmm(m.quando[1])}</span>${m.avisado===false?`<span class="chip nav">Não avisado</span><button class="b-mini" onclick="avisar('${CLI}','${tipo}')">Avisar cliente</button>`:m.avisado?`<span class="chip nada">Avisado ${dpt(m.avisado)}</span>`:''}<span class="esp"></span>
         <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button><button class="b-mini" onclick="desmarcar('${tipo}')">Desmarcar</button>${m.disp?APAGAR:''}`;}
   h+=`</div><div class="mk-resto"${fx?' hidden':''}>`;
   if(m.estado!=='nada'&&m.enviado)
@@ -597,9 +601,7 @@ function blocoMarcacao(tipo){
   };
   const evs=ds=>{
     const l=EVENTOS.filter(e=>e.d===ds).map(e=>meu(e)?{...e,cls:'meu'}:e);
-    let i0=null; const d=new Date(ds+'T00:00');   // os bloqueios do dia, seguidos, num bloco só
-    HS.concat(H1).forEach(x=>{const b=x<H1&&bloqueado(ds,x)&&!fechado(d,x);
-      if(b&&i0===null)i0=x; if(!b&&i0!==null){l.push({d:ds,h:i0,dur:x-i0,tipo:'bloq',rot:'Bloqueado',cls:'bq2',bg:'#7b8794'});i0=null;}});
+    l.push(...blocosBloq(ds,true));
     return l;
   };
   document.getElementById('mg_'+tipo).innerHTML=grelhaSemana(seg,cel,evs)+grelhaSemana(addD(seg,7),cel,evs);
@@ -636,6 +638,8 @@ function gerarLink(t){
 }
 function anular(t){CLIENTES[CLI][t]={estado:'nada'};desenhar();}
 function desmarcar(t){desmarcarDe(CLI,t);}
+const naoAvisado=(k,t)=>!!(CLIENTES[k]&&CLIENTES[k][t]&&CLIENTES[k][t].estado==='marcada'&&CLIENTES[k][t].avisado===false);
+function avisar(k,t){CLIENTES[k][t].avisado=iso(HOJE);fecharPop();desenhar();}
 // volta ao que era antes de marcar: se o cliente deu horas, voltam a aparecer para marcar
 function desmarcarDe(k,t){const c=CLIENTES[k],m=c[t];fecharPop();EVENTOS=EVENTOS.filter(e=>!(e.cli===k&&e.tipo===t));c[t]=m.disp?{estado:'respondeu',enviado:m.enviado,de:m.de,ate:m.ate,disp:m.disp}:m.enviado?{estado:'enviado',enviado:m.enviado,de:m.de,ate:m.ate}:{estado:'nada'};desenhar();}
 function copiar(t,b){const i=document.getElementById('lk_'+t);i.select();
@@ -686,6 +690,10 @@ function desenharLado(){
     return `<div class="mc-item${s?' sel':''}" onclick="selecionar('${k}','${t}')"><span class="pt" style="background:${corDe(k,t)}"></span>
       <div>${nome(k)}<small>${NOME[t]} · ${CLIENTES[k].loc}</small></div><span class="tag">${m.disp.length} int.</span></div>`;}).join('')
     :'<div class="vazio">Ninguém</div>';
+  // marcados sem o cliente saber
+  const nav=[];for(const k in CLIENTES)for(const t of ['visita','colocacao'])if(naoAvisado(k,t)&&bate(k))nav.push({k,t,m:CLIENTES[k][t]});
+  document.getElementById('l_nav').innerHTML=nav.length?`<div class="mc-grupo" style="margin-top:16px">Por avisar <span class="n">${nav.length}</span></div>`+nav.map(({k,t,m})=>
+    `<div class="mc-item espera"><span class="na" style="background:#fdecea;margin:0">!</span><div>${nome(k)}<small>${NOME[t]} · ${dpt(m.quando[0])} ${hhmm(m.quando[1])}</small></div><button class="b-mini" onclick="avisar('${k}','${t}')">Avisar</button></div>`).join(''):'';
   document.getElementById('l_esp').innerHTML=esp.length?esp.map(({k,t,m})=>{
     const n=dias(m.enviado);
     return `<div class="mc-item espera${ALVO===k?' sel':''}" onclick="alvo('${k}')"><span class="pt t-${t}"></span>
@@ -717,6 +725,18 @@ const FIXOS=new Set(), BLOQ=new Set();
 const LIVRE=new Set();  // horas fechadas todas as semanas que se abriram só num dia (data|hora)
 HS.forEach(x=>{FIXOS.add('0|'+x); FIXOS.add('6|'+x); if(x<9||x>=19)for(let w=1;w<=5;w++)FIXOS.add(w+'|'+x);});
 HS.forEach(x=>BLOQ.add('2026-12-08|'+x));
+// o porquê de cada bloqueio (data|hora ou dia-da-semana|hora)
+const NOTA={}; HS.forEach(x=>NOTA['2026-12-08|'+x]='Feira de tecidos');
+const notaDe=(d,ds,x)=>NOTA[ds+'|'+x]||(fechado(d,x)?NOTA[d.getDay()+'|'+x]:'')||'';
+// os bloqueios seguidos de um dia, com a mesma nota, num bloco só (tudos: também os sem nota e os fechados com nota)
+function blocosBloq(ds,tudos){
+  const d=new Date(ds+'T00:00'), l=[]; let i0=null,n0='';
+  HS.concat(H1).forEach(x=>{
+    const nt=x<H1?notaDe(d,ds,x):'', b=x<H1&&((bloqueado(ds,x)&&!fechado(d,x))||!!nt)&&(tudos||!!nt);
+    if(i0!==null&&(!b||nt!==n0)){l.push({d:ds,h:i0,dur:x-i0,tipo:'bloq',rot:'Bloqueado',nome:n0,cls:'bq2',bg:'#7b8794'});i0=null;}
+    if(b&&i0===null){i0=x;n0=nt;}});
+  return l;
+}
 let MODO='marcar';
 function corDe(k,t){const i=Object.keys(CLIENTES).indexOf(k);return i<0?'#7b8794':CORES[i%CORES.length];}   // uma cor por cliente, sempre a mesma
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -741,7 +761,7 @@ function grelhaSemana(seg,cel,evs,dh){
     fecha();
     L.forEach(e=>{const i0=(e.h-H0)/PASSO, n=e.dur/PASSO;
       const lw=`left:calc(var(--evl) + ${e._c} * (100% - var(--evl) - 1px) / ${e._n});width:calc((100% - var(--evl) - 1px) / ${e._n} - ${e._n>1?2:0}px);`;
-      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}${e.cls?' '+e.cls:''}" style="${lw}background:${e.bg||corDe(e.cli)};top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` data-cli="${e.cli}" data-tipo="${e.tipo}" data-d="${e.d}"`:''} title="${e.rot||NOME[e.tipo]}${e.nome?' · '+e.nome:''}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)}${e.loc?' · '+e.loc:''}"><i>${e.rot||NOME[e.tipo]}</i>${e.nome?`<b>${e.nome}</b>`:''}${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
+      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}${e.cls?' '+e.cls:''}" style="${lw}background:${e.bg||corDe(e.cli)};top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` data-cli="${e.cli}" data-tipo="${e.tipo}" data-d="${e.d}"`:''}${e.tipo==='bloq'?` data-bq="${e.d}|${e.h}|${e.dur}"`:''} title="${e.rot||NOME[e.tipo]}${e.nome?' · '+e.nome:''}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)}${e.loc?' · '+e.loc:''}">${e.cli&&naoAvisado(e.cli,e.tipo)?'<span class="na" title="Cliente não avisado">!</span>':''}<i>${e.rot||NOME[e.tipo]}</i>${e.nome?`<b>${e.nome}</b>`:''}${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
     h+='</div>';
   }
   return h+'</div></div>';
@@ -760,7 +780,7 @@ function desenharCal(){
     const g=cs.length===1?cs[0]:'linear-gradient(90deg,'+cs.map((c,i)=>`${c} ${i/cs.length*100}% ${(i+1)/cs.length*100}%`).join(',')+')';
     return['cl','background:'+g];
   };
-  const evs=ds=>EVENTOS.filter(e=>e.d===ds);
+  const evs=ds=>EVENTOS.filter(e=>e.d===ds).concat(blocosBloq(ds,false));
   const el=document.getElementById('cal');
   el.className='sg modo-sel';
   el.style.setProperty('--kh','13px'); el.style.setProperty('--kg','3px');
@@ -780,7 +800,9 @@ function celulas(col){return [...col.querySelectorAll('.k')];}
 document.addEventListener('mousedown',e=>{
   if(e.button)return;
   const evEl=e.target.closest('.ev2[data-cli]');
-  if(evEl){e.preventDefault();abrirEv(evEl);return;}             // clicar numa marcação: ir para a pessoa ou desmarcar
+  if(evEl){e.preventDefault();abrirEv(evEl);return;}
+  const bqEl=e.target.closest('.ev2[data-bq]');
+  if(bqEl){e.preventDefault();const [ds,h,du]=bqEl.dataset.bq.split('|');abrirPop(e,null,'visita',[ds],+h,+du,bqEl,'bloquear');POP.dur=+du;POP.nota=bqEl.querySelector('b')?bqEl.querySelector('b').textContent:'';desenharPop();return;}             // clicar numa marcação: ir para a pessoa ou desmarcar
   const k=e.target.closest('.k'), dh=e.target.closest('.cg-dh');
   const caixa=e.target.closest('#cal,#hr,.mk-grelha .sg'); if(!caixa)return;
   const horario=caixa.id==='hr', datas=!!caixa.dataset.cli;
@@ -839,7 +861,8 @@ function abrirEv(el){
   p.addEventListener('mousedown',e=>e.stopPropagation());
   p.innerHTML=`<h4><span class="pt" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${corDe(k)};margin-right:6px"></span>${NOME[t]} · ${c.nome}</h4>
     <p>${ev.proj?ev.proj+' · ':''}${ds.length>1?dpt(ds[0])+' a '+dpt(ds[ds.length-1]):dpt(ds[0])}, ${hhmm(ev.h)}–${hhmm(ev.h+ev.dur)}${c.loc?' · '+c.loc:''}</p>
-    <div class="bts"><button class="b-cinza" onclick="desmarcarDe('${k}','${t}')">Desmarcar</button><button class="b-azul" onclick="fecharPop();abrirCliente('${k}')">Abrir cliente</button></div>`;
+    ${m.avisado===false?`<p><span class="chip nav">Não avisado</span></p>`:''}
+    <div class="bts">${m.avisado===false?`<button class="b-cinza" style="margin-right:auto" onclick="avisar('${k}','${t}')">Avisar cliente</button>`:''}<button class="b-cinza" onclick="desmarcarDe('${k}','${t}')">Desmarcar</button><button class="b-azul" onclick="fecharPop();abrirCliente('${k}')">Abrir cliente</button></div>`;
   document.body.appendChild(p);
   const r=el.getBoundingClientRect(), w=290;
   p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right+8>innerWidth-w?r.left-w-8:r.right+8))+'px';
@@ -876,7 +899,8 @@ function desenharPop(){
                  :[['dia',um?'Só neste dia':'Só nestes dias'],['sempre','Todas '+ws]];
     h+=`<div class="esc">`+ops.map(([v,l])=>`<button class="${P.quanto===v?'on':''}" onclick="POP.quanto='${v}';desenharPop()">${l}</button>`+
         (v==='ate'&&P.quanto==='ate'?`<input type="date" id="p_ate" value="${iso(addD(dia,28))}">`:'')).join('')+`</div>
-      <div class="bts"><button class="b-cinza" onclick="passo('escolha')">Voltar</button><button class="b-azul" onclick="${blq?'bloquear':'desbloquear'}()">${blq?'Bloquear':'Desbloquear'}</button></div>`;
+      ${blq?`<div style="margin-bottom:10px"><label>Nota</label><input id="p_nota" placeholder="Porquê (opcional)" value="${P.nota||''}" oninput="POP.nota=this.value"></div>`:''}
+      <div class="bts">${blq&&tudoFechado()?`<button class="b-cinza" style="margin-right:auto" onclick="passo('desbloquear')">Desbloquear</button>`:''}<button class="b-cinza" onclick="passo('escolha')">Voltar</button><button class="b-azul" onclick="${blq?'bloquear':'desbloquear'}()">${blq?'Bloquear':'Desbloquear'}</button></div>`;
   }else{
     const k=P.k&&CLIENTES[P.k]?P.k:'';
     const pj=k&&CLIENTES[k].projs||[];
@@ -888,7 +912,7 @@ function desenharPop(){
       `${pj.length>1?`<div style="margin-bottom:10px"><label>Projeto</label><select id="p_p">${pj.map(x=>`<option>${x}</option>`).join('')}</select></div>`:''}
       <div class="lin2">${P.fixo?'':`<div><label>Tipo</label><select id="p_t" onchange="POP.t=this.value">${['visita','colocacao'].map(x=>`<option value="${x}"${x===P.t?' selected':''}>${NOME[x]}</option>`).join('')}</select></div>`}
         <div><label>Hora</label><select id="p_h">${horas}</select></div><div><label>Duração${um?'':' por dia'}</label><select id="p_d">${durs}</select></div></div>
-      <label style="font-size:12px;color:#33424f;margin:0 0 12px"><input type="checkbox" checked style="width:auto"> Avisar o cliente ${AJ('Manda ao cliente a confirmação com o dia e a hora.')}</label>
+      <label style="font-size:12px;color:#33424f;margin:0 0 12px"><input type="checkbox" id="p_av" checked style="width:auto"> Avisar o cliente ${AJ('Manda ao cliente a confirmação com o dia e a hora.')}</label>
       <div class="bts">${P.fixo?`<button class="b-cinza" onclick="fecharPop();desenhar()">Cancelar</button>`:`<button class="b-cinza" onclick="passo('escolha')">Voltar</button>`}<button class="b-azul" onclick="marcar()">Marcar</button></div>`;
   }
   p.innerHTML=h;
@@ -898,17 +922,18 @@ function desenharPop(){
 }
 function passo(q){POP.passo=q;POP.quanto='dia';if(q==='marcar'&&POP.dur<=PASSO)POP.dur=DUR[POP.t];desenharPop();}
 function bloquear(){
-  const P=POP, hs=horasDoPop();
+  const P=POP, hs=horasDoPop(), nt=(document.getElementById('p_nota').value||'').trim();
+  const poe=k=>{if(nt)NOTA[k]=nt;else delete NOTA[k];};
   P.dias.forEach(ds=>{const dia=new Date(ds+'T00:00');
-    if(P.quanto==='sempre')hs.forEach(x=>FIXOS.add(dia.getDay()+'|'+x));
+    if(P.quanto==='sempre')hs.forEach(x=>{FIXOS.add(dia.getDay()+'|'+x);poe(dia.getDay()+'|'+x);});
     else{const fim=P.quanto==='ate'?new Date(document.getElementById('p_ate').value+'T00:00'):dia;
-      for(let d=dia;d<=fim;d=addD(d,7))hs.forEach(x=>{BLOQ.add(iso(d)+'|'+x);LIVRE.delete(iso(d)+'|'+x);});}});
+      for(let d=dia;d<=fim;d=addD(d,7))hs.forEach(x=>{BLOQ.add(iso(d)+'|'+x);LIVRE.delete(iso(d)+'|'+x);poe(iso(d)+'|'+x);});}});
   fecharPop(); desenhar();
 }
 function desbloquear(){
   const P=POP, hs=horasDoPop();
   P.dias.forEach(ds=>{const dia=new Date(ds+'T00:00');
-    hs.forEach(x=>{BLOQ.delete(ds+'|'+x);
+    hs.forEach(x=>{BLOQ.delete(ds+'|'+x);delete NOTA[ds+'|'+x];if(P.quanto==='sempre')delete NOTA[dia.getDay()+'|'+x];
       if(P.quanto==='sempre')FIXOS.delete(dia.getDay()+'|'+x);
       else if(FIXOS.has(dia.getDay()+'|'+x))LIVRE.add(ds+'|'+x);});});
   fecharPop(); desenhar();
@@ -922,12 +947,12 @@ function marcar(){
   EVENTOS=EVENTOS.filter(e=>!(e.cli===k&&e.tipo===t));   // remarcar: sai a anterior
   EVENTOS.forEach(e=>e.novo=false);
   P.dias.forEach(d=>EVENTOS.push({d,h,dur,tipo:t,nome:c.nome,loc:c.loc,cli:k,proj:pj?pj.value:'',novo:true}));
-  c[t]={estado:'marcada',quando:[P.d,h],dias:P.dias,disp:ant.disp,enviado:ant.enviado,de:ant.de,ate:ant.ate};
+  c[t]={estado:'marcada',quando:[P.d,h],dias:P.dias,disp:ant.disp,enviado:ant.enviado,de:ant.de,ate:ant.ate,avisado:document.getElementById('p_av').checked?iso(HOJE):false};
   if(SEL&&SEL.cli===k&&SEL.tipo===t)SEL=null;
   if(ALVO===k)ALVO=null;
   fecharPop(); desenhar();
 }
-document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.k')&&!e.target.closest('.ev2[data-cli]')&&!e.target.closest('.cg-dh')&&!e.target.closest('.b-link')&&!e.target.closest('.b-link2')&&document.getElementById('pop')){fecharPop();desenharCal();}});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.k')&&!e.target.closest('.ev2[data-cli]')&&!e.target.closest('.ev2[data-bq]')&&!e.target.closest('.cg-dh')&&!e.target.closest('.b-link')&&!e.target.closest('.b-link2')&&document.getElementById('pop')){fecharPop();desenharCal();}});
 
 // ---------- mês ----------
 let MESV=null;   // null = o mês da agenda
@@ -945,7 +970,7 @@ function desenharMes(){
     const ds=iso(d), fe=HS.every(x=>fechado(d,x)||bloqueado(ds,x));
     const cls=['md',d.getMonth()!==m0.getMonth()?'fora':'',d>=seg&&d<=fimV?'vis':'',fe?'fe':'',ds===iso(HOJE)?'hoje':''].join(' ');
     const pts=quem.filter(r=>r.m.disp.some(v=>v[0]===ds)).map(r=>`<i style="background:${corDe(r.k,r.t)}" title="${CLIENTES[r.k].nome}"></i>`).join('');
-    const evs=EVENTOS.filter(e=>e.d===ds).sort((a,b)=>a.h-b.h).map(e=>`<span class="me ${e.tipo}" style="background:${corDe(e.cli)}"${e.cli&&CLIENTES[e.cli]?` onclick="event.stopPropagation();abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${e.loc}"><b>${e.tipo==='visita'?'Visita':'Colocação'}</b> ${hhmm(e.h)}–${hhmm(e.h+e.dur)} ${e.nome}</span>`).join('');
+    const evs=EVENTOS.filter(e=>e.d===ds).sort((a,b)=>a.h-b.h).map(e=>`<span class="me ${e.tipo}" style="background:${corDe(e.cli)}"${e.cli&&CLIENTES[e.cli]?` onclick="event.stopPropagation();abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${e.loc}">${naoAvisado(e.cli,e.tipo)?'<span class="na" title="Cliente não avisado">!</span>':''}<b>${e.tipo==='visita'?'Visita':'Colocação'}</b> ${hhmm(e.h)}–${hhmm(e.h+e.dur)} ${e.nome}</span>`).join('');
     h+=`<div class="${cls}" onclick="irPara('${ds}')"><div class="n">${d.getDate()}<span class="pts">${pts}</span></div>${evs}</div>`;
   }
   document.getElementById('mes').innerHTML=h;
