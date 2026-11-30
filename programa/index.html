@@ -108,7 +108,9 @@
 .lg.oc{background:linear-gradient(90deg,#2a9d8f 0 33%,#8e44ad 33% 66%,#e76f51 66%)}
 .ev2.visita{background:#2E6CA4}.ev2.colocacao{background:#b8742a}
 .cg-d{--evl:1px}.mk-grelha .cg-d{--evl:7px}
-.mk-grelha .ev2{pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.arrastar .ev2{pointer-events:none}
+.ev2.aberto{outline:2px solid #1d2733;outline-offset:1px;z-index:4}
+.mk-grelha .ev2{box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .mk-grelha .k.s{background:#dce9f6;box-shadow:inset 4px 0 0 var(--azul)}
 .mk-sub .lg.s{background:#dce9f6;box-shadow:inset 3px 0 0 var(--azul)}
 .ev2.meu{outline:2px solid #1d2733;outline-offset:1px;z-index:3}
@@ -632,7 +634,9 @@ function gerarLink(t){
   CLIENTES[CLI][t]={estado:'enviado',enviado:iso(HOJE),de,ate}; fecharPop(); desenhar();
 }
 function anular(t){CLIENTES[CLI][t]={estado:'nada'};desenhar();}
-function desmarcar(t){const c=CLIENTES[CLI],m=c[t];EVENTOS=EVENTOS.filter(e=>!(e.cli===CLI&&e.tipo===t));c[t]=m.disp?{estado:'respondeu',enviado:m.enviado,de:m.de,ate:m.ate,disp:m.disp}:m.enviado?{estado:'enviado',enviado:m.enviado,de:m.de,ate:m.ate}:{estado:'nada'};desenhar();}
+function desmarcar(t){desmarcarDe(CLI,t);}
+// volta ao que era antes de marcar: se o cliente deu horas, voltam a aparecer para marcar
+function desmarcarDe(k,t){const c=CLIENTES[k],m=c[t];fecharPop();EVENTOS=EVENTOS.filter(e=>!(e.cli===k&&e.tipo===t));c[t]=m.disp?{estado:'respondeu',enviado:m.enviado,de:m.de,ate:m.ate,disp:m.disp}:m.enviado?{estado:'enviado',enviado:m.enviado,de:m.de,ate:m.ate}:{estado:'nada'};desenhar();}
 function copiar(t,b){const i=document.getElementById('lk_'+t);i.select();
   (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(()=>document.execCommand('copy'));
   b.textContent='✓ Copiado';setTimeout(()=>b.textContent='Copiar link',1500);}
@@ -736,7 +740,7 @@ function grelhaSemana(seg,cel,evs,dh){
     fecha();
     L.forEach(e=>{const i0=(e.h-H0)/PASSO, n=e.dur/PASSO;
       const lw=`left:calc(var(--evl) + ${e._c} * (100% - var(--evl) - 1px) / ${e._n});width:calc((100% - var(--evl) - 1px) / ${e._n} - ${e._n>1?2:0}px);`;
-      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}${e.cls?' '+e.cls:''}" style="${lw}background:${e.bg||corDe(e.cli)};top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` onclick="abrirCliente('${e.cli}')"`:''} title="${e.rot||NOME[e.tipo]}${e.nome?' · '+e.nome:''}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)}${e.loc?' · '+e.loc:''}"><i>${e.rot||NOME[e.tipo]}</i>${e.nome?`<b>${e.nome}</b>`:''}${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
+      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}${e.cls?' '+e.cls:''}" style="${lw}background:${e.bg||corDe(e.cli)};top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` data-cli="${e.cli}" data-tipo="${e.tipo}" data-d="${e.d}"`:''} title="${e.rot||NOME[e.tipo]}${e.nome?' · '+e.nome:''}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)}${e.loc?' · '+e.loc:''}"><i>${e.rot||NOME[e.tipo]}</i>${e.nome?`<b>${e.nome}</b>`:''}${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
     h+='</div>';
   }
   return h+'</div></div>';
@@ -774,6 +778,8 @@ let ARR=null;
 function celulas(col){return [...col.querySelectorAll('.k')];}
 document.addEventListener('mousedown',e=>{
   if(e.button)return;
+  const evEl=e.target.closest('.ev2[data-cli]');
+  if(evEl){e.preventDefault();abrirEv(evEl);return;}             // clicar numa marcação: ir para a pessoa ou desmarcar
   const k=e.target.closest('.k'), dh=e.target.closest('.cg-dh');
   const caixa=e.target.closest('#cal,#hr,.mk-grelha .sg'); if(!caixa)return;
   const horario=caixa.id==='hr', datas=!!caixa.dataset.cli;
@@ -791,7 +797,7 @@ document.addEventListener('mousedown',e=>{
     const S=FIXOS, chave=xx=>col.dataset.wd+'|'+xx;
     ARR={tipo:'blq',S,chave,on:!S.has(chave(x)),col,horario}; pintarBlq(k); return;}
   const cols=[...caixa.querySelectorAll('.cg-d')], i=cols.indexOf(col);
-  ARR={tipo:'marcar',caixa,cols,datas,c0:i,c1:i,x0:x,x1:x}; marcaPre();
+  ARR={tipo:'marcar',caixa,cols,datas,c0:i,c1:i,x0:x,x1:x}; document.body.classList.add('arrastar'); marcaPre();
 });
 document.addEventListener('mouseover',e=>{
   if(!ARR)return; const k=e.target.closest('.k'); if(!k)return;
@@ -800,7 +806,7 @@ document.addEventListener('mouseover',e=>{
   ARR.c1=i; ARR.x1=+k.dataset.x; marcaPre();
 });
 document.addEventListener('mouseup',e=>{
-  if(!ARR)return; const a=ARR; ARR=null;
+  if(!ARR)return; const a=ARR; ARR=null; document.body.classList.remove('arrastar');
   if(a.tipo==='blq'){desenharCal();desenharHorario();desenharMes();return;}
   const ini=Math.min(a.x0,a.x1), fim=Math.max(a.x0,a.x1)+PASSO;
   const dias=a.cols.slice(Math.min(a.c0,a.c1),Math.max(a.c0,a.c1)+1).map(c=>c.dataset.dia);
@@ -817,7 +823,23 @@ function pintarBlq(k){const c=ARR.chave(k.dataset.x); ARR.on?ARR.S.add(c):ARR.S.
   k.className='k '+(ARR.on?(ARR.horario?'fx':'bq'):''); k.removeAttribute('style');}
 
 // ---------- marcar (popup) ----------
-function fecharPop(){const p=document.getElementById('pop');if(p)p.remove();}
+function fecharPop(){const p=document.getElementById('pop');if(p)p.remove();document.querySelectorAll('.ev2.aberto').forEach(x=>x.classList.remove('aberto'));}
+function abrirEv(el){
+  fecharPop();
+  const k=el.dataset.cli,t=el.dataset.tipo,c=CLIENTES[k],m=c[t];
+  const ev=EVENTOS.find(e=>e.cli===k&&e.tipo===t&&e.d===el.dataset.d)||{};
+  const ds=m.dias||[ev.d];
+  el.classList.add('aberto');
+  const p=document.createElement('div'); p.className='pop'; p.id='pop';
+  p.addEventListener('mousedown',e=>e.stopPropagation());
+  p.innerHTML=`<h4><span class="pt" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${corDe(k)};margin-right:6px"></span>${NOME[t]} · ${c.nome}</h4>
+    <p>${ev.proj?ev.proj+' · ':''}${ds.length>1?dpt(ds[0])+' a '+dpt(ds[ds.length-1]):dpt(ds[0])}, ${hhmm(ev.h)}–${hhmm(ev.h+ev.dur)}${c.loc?' · '+c.loc:''}</p>
+    <div class="bts"><button class="b-cinza" onclick="desmarcarDe('${k}','${t}')">Desmarcar</button><button class="b-azul" onclick="fecharPop();abrirCliente('${k}')">Abrir cliente</button></div>`;
+  document.body.appendChild(p);
+  const r=el.getBoundingClientRect(), w=290;
+  p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right+8>innerWidth-w?r.left-w-8:r.right+8))+'px';
+  p.style.top=Math.max(8,Math.min(innerHeight-p.offsetHeight-8,r.top))+'px';
+}
 const AJ=t=>`<button class="b-ajuda" type="button" title="${t}" onclick="event.stopPropagation()">?</button>`;
 let POP=null;
 function abrirPop(ev,k,t,dias,hIni,dur,ancora,passo,fixo){
@@ -900,7 +922,7 @@ function marcar(){
   if(ALVO===k)ALVO=null;
   fecharPop(); desenhar();
 }
-document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.k')&&!e.target.closest('.cg-dh')&&!e.target.closest('.b-link')&&!e.target.closest('.b-link2')&&document.getElementById('pop')){fecharPop();desenharCal();}});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.k')&&!e.target.closest('.ev2[data-cli]')&&!e.target.closest('.cg-dh')&&!e.target.closest('.b-link')&&!e.target.closest('.b-link2')&&document.getElementById('pop')){fecharPop();desenharCal();}});
 
 // ---------- mês ----------
 let MESV=null;   // null = o mês da agenda
