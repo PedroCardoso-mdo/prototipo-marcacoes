@@ -836,7 +836,7 @@ function desenharPop(){
     const k=P.k&&CLIENTES[P.k]?P.k:'';
     const pj=k&&CLIENTES[k].projs||[];
     let horas='';HS.forEach(x=>horas+=`<option value="${x}"${x===P.ini?' selected':''}>${hhmm(x)}</option>`);
-    const durs=[.5,1,1.5,2,3,4,5,6,8,12].map(x=>`<option value="${x}"${x===P.dur?' selected':''}>${hpt(x)}</option>`).join('');
+    const durs=[...new Set([.5,1,1.5,2,2.5,3,4,5,6,8,12,P.dur])].sort((a,b)=>a-b).map(x=>`<option value="${x}"${x===P.dur?' selected':''}>${hpt(x)}</option>`).join('');
     h+=(P.fixo?`<p style="color:#1d2733;margin:-4px 0 10px"><b>${CLIENTES[k].nome}</b> · ${NOME[P.t]}</p>`:
         `<div style="margin-bottom:10px"><label>Cliente</label><input id="p_c" list="dl_cli" placeholder="Procurar cliente…" value="${k?CLIENTES[k].nome:''}" onchange="POP.k=cliDoNome(this.value);desenharPop()" autocomplete="off">
          <datalist id="dl_cli">${Object.values(CLIENTES).sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<option value="${c.nome}">${c.loc}</option>`).join('')}</datalist></div>`)+
