@@ -93,6 +93,10 @@
 .k.fx{background:#e3e7ec;box-shadow:none;cursor:default}
 .k.bq{background:repeating-linear-gradient(135deg,#c3cad3 0 3px,#e3e7ec 3px 6px);box-shadow:none}
 .k.s{background:var(--azul);box-shadow:none}
+.k.mc{background:#1f9d55;box-shadow:none}
+.mk-sub .lg{width:11px;height:11px;border-radius:3px;display:inline-block;margin-left:6px}
+.mk-sub .lg:first-child{margin-left:0}
+.lg.s{background:var(--azul)}.lg.mc{background:#1f9d55}
 .k.pre{box-shadow:inset 0 0 0 2px #1d2733}
 .k.cl{box-shadow:none}
 .modo-blq .k,.modo-blq .k.fx,.modo-sel .k,.modo-sel .k.fx{cursor:crosshair}
@@ -554,14 +558,15 @@ function blocoMarcacao(tipo){
   if(m.estado!=='nada'&&m.enviado)
     h+=`<div class="mk-link"><input readonly id="lk_${tipo}" value="${link}" onclick="this.select()"><button class="b-mini" onclick="copiar('${tipo}',this)">Copiar link</button></div>`;
   if(temDisp)
-    h+=(m.estado==='marcada'?`<div class="mk-sub">Horas que deu ${AJ('A disponibilidade que o cliente deu no link. Para remarcar, clica numa hora a azul.')}</div>`:'')+`<div class="mk-grelha"><div class="sg" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
+    h+=`<div class="mk-sub"><span class="lg s"></span>Horas que deu${m.estado==='marcada'?'<span class="lg mc"></span>Marcado':''} ${AJ('Clica numa hora para marcar'+(m.estado==='marcada'?' de novo':'')+'. Pode ser fora das horas que o cliente deu.')}</div><div class="mk-grelha"><div class="sg" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
   h+='</div>';
   if(m.estado!=='nada')el.innerHTML=h;
   if(temDisp){
-    const cel=(d,ds,x)=>fechado(d,x)?['fx']:bloqueado(ds,x)?['bq']:m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2])?['s']:[''];
+    const q=m.estado==='marcada'?m.quando:null, dq=q?(EVENTOS.find(e=>e.cli===CLI&&e.tipo===tipo)||{}).dur||DUR[tipo]:0;
+    const cel=(d,ds,x)=>q&&ds===q[0]&&x>=q[1]&&x<q[1]+dq?['mc']:fechado(d,x)?['fx']:bloqueado(ds,x)?['bq']:m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2])?['s']:[''];
     const d0=new Date(m.disp.map(v=>v[0]).sort()[0]+'T00:00'), s0=addD(d0,-((d0.getDay()+6)%7));
-    const evs=ds=>EVENTOS.filter(e=>e.d===ds&&e.cli===CLI&&e.tipo===tipo);
-    document.getElementById('mg_'+tipo).innerHTML=grelhaSemana(s0,cel,evs)+grelhaSemana(addD(s0,7),cel,evs);
+    const w0=q?new Date(q[0]+'T00:00'):d0, sq=addD(w0,-((w0.getDay()+6)%7)), ini=sq<s0?sq:s0;
+    document.getElementById('mg_'+tipo).innerHTML=grelhaSemana(ini,cel)+grelhaSemana(addD(ini,7),cel);
   }
   const f=document.getElementById(tipo==='visita'?'d_data_visita':'guia_c_0');
   if(m.estado==='marcada')f.value=tipo==='visita'?m.quando[0]+'T'+hhmm(m.quando[1]):m.quando[0];
@@ -715,7 +720,7 @@ function celulas(col){return [...col.querySelectorAll('.k')];}
 document.addEventListener('mousedown',e=>{
   const k=e.target.closest('.k'), dh=e.target.closest('.cg-dh');
   const mg=e.target.closest('.mk-grelha .sg');            // nas Datas: clicar numa hora que o cliente deu
-  if(mg){ if(k&&k.classList.contains('s')){e.preventDefault();abrirPop(e,mg.dataset.cli,mg.dataset.tipo,k.parentNode.dataset.dia,+k.dataset.x,null,k,'marcar');} return; }
+  if(mg){ if(k){e.preventDefault();abrirPop(e,mg.dataset.cli,mg.dataset.tipo,k.parentNode.dataset.dia,+k.dataset.x,null,k,'marcar');} return; }
   const caixa=e.target.closest('#cal,#hr'); if(!caixa)return;
   const horario=caixa.id==='hr';
   if(dh&&horario){                                             // o dia todo, todas as semanas
