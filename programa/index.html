@@ -351,7 +351,7 @@ body:not(.em-mc) .so-mc{display:none!important}
       <div class="mc-lado">
         <div class="cartao">
           <div class="mc-grupo">Responderam <span class="n" id="n_resp">0</span>
-            <button class="b-ajuda" type="button" style="margin-left:auto" title="Escolhe um cliente: as horas que ele deu ficam a verde na agenda. Clica numa para marcar.">?</button></div>
+            <button class="b-ajuda" type="button" style="margin-left:auto" title="Sem ninguém escolhido, a agenda mostra as horas de todos. Escolhe um cliente para ver só as dele.">?</button></div>
           <div id="l_resp"></div>
           <div class="mc-grupo" style="margin-top:16px">À espera <span class="n" id="n_esp">0</span></div>
           <div id="l_esp"></div>
@@ -375,7 +375,7 @@ body:not(.em-mc) .so-mc{display:none!important}
           <button class="b-mini" onclick="mes(1)">›</button>
           <h2 id="mes_tit" style="margin-left:6px!important"></h2>
           <span class="esp"></span>
-          <button class="b-ajuda" type="button" title="O mês inteiro: marcações, dias fechados (às riscas) e, em bolinhas, os clientes que deram horas nesse dia. Clica num dia para o abrir na agenda.">?</button>
+          <button class="b-ajuda" type="button" title="O mês inteiro: marcações, dias fechados (às riscas) e uma bolinha por cada cliente que deu horas nesse dia. Clica num dia para o abrir na agenda.">?</button>
         </div>
         <div class="mes" id="mes"></div>
       </div>
@@ -545,7 +545,7 @@ function blocoMarcacao(tipo){
   if(m.estado==='nada'){el.innerHTML='';}
   else if(m.estado==='enviado')
     h+=`<span class="chip env">Link enviado ${dpt(m.enviado)}</span><span class="chip nada">sem resposta</span><span class="esp"></span>
-        <button class="b-mini" onclick="anular('${tipo}')">Anular</button>${AJ('Anular: o link deixa de funcionar e as Datas ficam como antes.')}`;
+        <button class="b-mini" onclick="anular('${tipo}')">Anular</button>`;
   else if(m.estado==='respondeu')
     h+=`<span class="chip resp">Respondeu</span><span class="esp"></span>
         <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button>${APAGAR}`;
@@ -558,7 +558,7 @@ function blocoMarcacao(tipo){
   if(m.estado!=='nada'&&m.enviado)
     h+=`<div class="mk-link"><input readonly id="lk_${tipo}" value="${link}" onclick="this.select()"><button class="b-mini" onclick="copiar('${tipo}',this)">Copiar link</button></div>`;
   if(temDisp)
-    h+=`<div class="mk-sub"><span class="lg s"></span>Horas que deu${m.estado==='marcada'?'<span class="lg mc"></span>Marcado':''} ${AJ('Clica numa hora para marcar'+(m.estado==='marcada'?' de novo':'')+'. Pode ser fora das horas que o cliente deu.')}</div><div class="mk-grelha"><div class="sg" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
+    h+=`<div class="mk-sub"><span class="lg s"></span>Horas que deu${m.estado==='marcada'?'<span class="lg mc"></span>Marcado':''} </div><div class="mk-grelha"><div class="sg" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
   h+='</div>';
   if(m.estado!=='nada')el.innerHTML=h;
   if(temDisp){
@@ -667,7 +667,7 @@ const LIVRE=new Set();  // horas fechadas todas as semanas que se abriram só nu
 HS.forEach(x=>{FIXOS.add('0|'+x); FIXOS.add('6|'+x); if(x<9||x>=19)for(let w=1;w<=5;w++)FIXOS.add(w+'|'+x);});
 HS.forEach(x=>BLOQ.add('2026-12-08|'+x));
 let MODO='marcar';
-function corDe(k,t){const {resp}=listas();const i=resp.findIndex(r=>r.k===k&&r.t===t);return CORES[(i<0?0:i)%CORES.length];}
+function corDe(k,t){return '#8fb8de';}   // a mesma cor para todos
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const fechado=(d,x)=>FIXOS.has(d.getDay()+'|'+x)&&!LIVRE.has(iso(d)+'|'+x);
 const bloqueado=(ds,x)=>BLOQ.has(ds+'|'+x);
@@ -779,9 +779,9 @@ function desenharPop(){
   if(P.passo==='escolha'){
     const fe=tudoFechado();
     h+=`<div class="esc">
-      <button onclick="passo('marcar')">Marcar${AJ('Marca uma visita ou colocação de um cliente neste período.')}</button>
-      ${fe?`<button onclick="passo('desbloquear')">Desbloquear${AJ('Abre estas horas para se poderem marcar e para os clientes as poderem escolher.')}</button>`
-          :`<button onclick="passo('bloquear')">Bloquear${AJ('Fecha estas horas: não se marcam e não aparecem aos clientes.')}</button>`}
+      <button onclick="passo('marcar')">Marcar</button>
+      ${fe?`<button onclick="passo('desbloquear')">Desbloquear</button>`
+          :`<button onclick="passo('bloquear')">Bloquear</button>`}
     </div><div class="bts"><button class="b-cinza" onclick="fecharPop();desenharCal()">Cancelar</button></div>`;
   }else if(P.passo==='bloquear'||P.passo==='desbloquear'){
     const blq=P.passo==='bloquear';
@@ -790,7 +790,7 @@ function desenharPop(){
                    ['sempre','Todas as '+wd+'s','Bloqueia estas horas todas as semanas, sem fim. Muda-se em Horário.']]
                  :[['dia','Só neste dia','Abre estas horas só em '+dpt(P.d)+'. Nas outras semanas fica como está.'],
                    ['sempre','Todas as '+wd+'s','Abre estas horas todas as semanas. Muda-se em Horário.']];
-    h+=`<div class="esc">`+ops.map(([v,l,a])=>`<button class="${P.quanto===v?'on':''}" onclick="POP.quanto='${v}';desenharPop()">${l}${AJ(a)}</button>`+
+    h+=`<div class="esc">`+ops.map(([v,l,a])=>`<button class="${P.quanto===v?'on':''}" onclick="POP.quanto='${v}';desenharPop()">${l}</button>`+
         (v==='ate'&&P.quanto==='ate'?`<input type="date" id="p_ate" value="${iso(addD(dia,28))}">`:'')).join('')+`</div>
       <div class="bts"><button class="b-cinza" onclick="passo('escolha')">Voltar</button><button class="b-azul" onclick="${blq?'bloquear':'desbloquear'}()">${blq?'Bloquear':'Desbloquear'}</button></div>`;
   }else{
@@ -799,11 +799,11 @@ function desenharPop(){
     const pj=k&&CLIENTES[k].projs||[];
     let horas='';HS.forEach(x=>horas+=`<option value="${x}"${x===P.ini?' selected':''}>${hhmm(x)}</option>`);
     const durs=[.5,1,1.5,2,3,4,5,6,8,12].map(x=>`<option value="${x}"${x===P.dur?' selected':''}>${hpt(x)}</option>`).join('');
-    h+=`<div style="margin-bottom:10px"><label>Cliente ${AJ('Os clientes que já estão no programa.')}</label><select id="p_c" onchange="POP.k=this.value;desenharPop()">${k?'':'<option value="" selected>—</option>'}${clis}</select></div>
-      ${pj.length>1?`<div style="margin-bottom:10px"><label>Projeto ${AJ('Este cliente tem mais do que um projeto: a marcação fica no que escolheres.')}</label><select id="p_p">${pj.map(x=>`<option>${x}</option>`).join('')}</select></div>`:''}
-      <div class="lin2"><div><label>Tipo ${AJ('Visita: ir ver e medir. Colocação: ir montar.')}</label><select id="p_t" onchange="POP.t=this.value">${['visita','colocacao'].map(x=>`<option value="${x}"${x===P.t?' selected':''}>${NOME[x]}</option>`).join('')}</select></div>
-        <div><label>Duração ${AJ('Quanto tempo fica ocupado na agenda.')}</label><select id="p_d">${durs}</select></div></div>
-      <div class="lin2"><div><label>Hora ${AJ('A hora a que se chega a casa do cliente.')}</label><select id="p_h">${horas}</select></div><div></div></div>
+    h+=`<div style="margin-bottom:10px"><label>Cliente </label><select id="p_c" onchange="POP.k=this.value;desenharPop()">${k?'':'<option value="" selected>—</option>'}${clis}</select></div>
+      ${pj.length>1?`<div style="margin-bottom:10px"><label>Projeto </label><select id="p_p">${pj.map(x=>`<option>${x}</option>`).join('')}</select></div>`:''}
+      <div class="lin2"><div><label>Tipo </label><select id="p_t" onchange="POP.t=this.value">${['visita','colocacao'].map(x=>`<option value="${x}"${x===P.t?' selected':''}>${NOME[x]}</option>`).join('')}</select></div>
+        <div><label>Duração </label><select id="p_d">${durs}</select></div></div>
+      <div class="lin2"><div><label>Hora </label><select id="p_h">${horas}</select></div><div></div></div>
       <label style="font-size:12px;color:#33424f;margin:0 0 12px"><input type="checkbox" checked style="width:auto"> Avisar o cliente ${AJ('Manda ao cliente a confirmação com o dia e a hora, pelo mesmo meio por onde foi o link.')}</label>
       <div class="bts"><button class="b-cinza" onclick="passo('escolha')">Voltar</button><button class="b-azul" onclick="marcar('${P.d}')">Marcar</button></div>`;
   }
