@@ -102,6 +102,9 @@
 .modo-blq .k,.modo-blq .k.fx,.modo-sel .k,.modo-sel .k.fx{cursor:crosshair}
 .ev2{position:absolute;left:1px;right:1px;border-radius:4px;color:#fff;font-size:10.5px;line-height:1.2;padding:2px 4px;overflow:hidden;pointer-events:auto;cursor:pointer;z-index:2}
 .ev2 b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev2 i{display:block;font-style:normal;font-size:9.5px;text-transform:uppercase;letter-spacing:.3px;opacity:.85}
+.k.oc{background:#9aa5b1;box-shadow:none}
+.lg.oc{background:#9aa5b1}
 .ev2.visita{background:#2E6CA4}.ev2.colocacao{background:#b8742a}
 .ev2.novo{outline:2px solid #1f7a44;outline-offset:1px}
 .modos{display:inline-flex;background:#eef3f8;border-radius:8px;padding:2px}
@@ -140,13 +143,16 @@
 .md .me.visita{background:#2E6CA4}.md .me.colocacao{background:#b8742a}
 .lnk{cursor:pointer}.lnk:hover{color:var(--azul);text-decoration:underline}
 .md .me{cursor:pointer}
-.mk-sub{font-size:12px;color:#5b6b7b;margin:10px 0 0;display:flex;align-items:center;gap:6px}
+.md .me b{font-weight:bold}
+.mk-sub{font-size:12px;color:#5b6b7b;margin:10px 0 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .b-azul{background:var(--azul);color:#fff}
 .b-cinza{background:#eef3f8;color:#33424f}
 
 /* ---- bloco de marcação dentro das Datas ---- */
 .fase-tit .b-link{margin-left:auto;font-weight:bold}
-.fase-tit .b-link+.b-ajuda{margin-left:4px}
+.fase-tit .b-link2{margin-left:6px;font-weight:bold}
+.fase-tit .b-link[style*=none]+.b-link2{margin-left:auto}
+.fase-tit .b-link2+.b-ajuda{margin-left:4px}
 .mk{border:1px solid var(--linha);border-radius:8px;padding:10px 12px;margin-top:10px;background:#fafcfe}
 .mk-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mk-tit{font-size:12px;font-weight:bold;color:#33424f;min-width:72px}
@@ -275,7 +281,7 @@ body:not(.em-mc) .so-mc{display:none!important}
         </div>
         <div class="fase" data-fase="d_data_visita">
           <div class="fase-trilho"><span class="fase-ponto"></span></div>
-          <div class="fase-corpo"><div class="fase-tit">3 · Visita<button class="b-mini b-link" id="gl_visita" type="button" onclick="criarLink('visita')"><svg class="ico" style="width:14px;height:14px"><use href="#i-link"/></svg> <span>Gerar link</span></button><button class="b-ajuda" type="button" title="Cria a página onde o cliente escolhe as horas em que pode. O que ele escolher aparece aqui e na agenda das Marcações.">?</button></div>
+          <div class="fase-corpo"><div class="fase-tit">3 · Visita<button class="b-mini b-link" id="mm_visita" type="button" onclick="abrirMarcar('visita')"><svg class="ico" style="width:14px;height:14px"><use href="#i-calendar"/></svg> Marcar</button><button class="b-mini b-link2" id="gl_visita" type="button" onclick="criarLink('visita')"><svg class="ico" style="width:14px;height:14px"><use href="#i-link"/></svg> <span>Gerar link</span></button><button class="b-ajuda" type="button" title="Cria a página onde o cliente escolhe as horas em que pode. O que ele escolher aparece aqui e na agenda das Marcações.">?</button></div>
             <div class="fase-campos" style="grid-template-columns:minmax(0,1.3fr) minmax(0,2fr)">
               <div><label>Data e hora de visita</label><div class="lin"><input type="datetime-local" id="d_data_visita"><button class="b-mini" type="button">Agora</button></div></div>
             </div>
@@ -294,7 +300,7 @@ body:not(.em-mc) .so-mc{display:none!important}
         </div>
         <div class="fase" data-fase="d_data_colocacao">
           <div class="fase-trilho"><span class="fase-ponto"></span></div>
-          <div class="fase-corpo"><div class="fase-tit">5 · Colocação<button class="b-mini b-link" id="gl_colocacao" type="button" onclick="criarLink('colocacao')"><svg class="ico" style="width:14px;height:14px"><use href="#i-link"/></svg> <span>Gerar link</span></button><button class="b-ajuda" type="button" title="Cria a página onde o cliente escolhe as horas em que pode. O que ele escolher aparece aqui e na agenda das Marcações.">?</button></div>
+          <div class="fase-corpo"><div class="fase-tit">5 · Colocação<button class="b-mini b-link" id="mm_colocacao" type="button" onclick="abrirMarcar('colocacao')"><svg class="ico" style="width:14px;height:14px"><use href="#i-calendar"/></svg> Marcar</button><button class="b-mini b-link2" id="gl_colocacao" type="button" onclick="criarLink('colocacao')"><svg class="ico" style="width:14px;height:14px"><use href="#i-link"/></svg> <span>Gerar link</span></button><button class="b-ajuda" type="button" title="Cria a página onde o cliente escolhe as horas em que pode. O que ele escolher aparece aqui e na agenda das Marcações.">?</button></div>
             <input type="hidden" id="d_data_colocacao">
             <div class="docs-bloco">
               <div class="docs-cab">Guias<button class="b-ajuda" type="button" title="As guias deste projeto. As que o programa de faturação emite entram sozinhas e dão a data de colocação, se estiver vazia.">?</button>
@@ -350,6 +356,8 @@ body:not(.em-mc) .so-mc{display:none!important}
     <div class="mc">
       <div class="mc-lado">
         <div class="cartao">
+          <input type="search" id="mc_q" placeholder="Procurar cliente…" oninput="desenharLado()" style="margin-bottom:12px">
+          <div id="l_outros"></div>
           <div class="mc-grupo">Responderam <span class="n" id="n_resp">0</span>
             <button class="b-ajuda" type="button" style="margin-left:auto" title="Sem ninguém escolhido, a agenda mostra as horas de todos. Escolhe um cliente para ver só as dele.">?</button></div>
           <div id="l_resp"></div>
@@ -517,7 +525,7 @@ function desenharPedidos(){
       `<button class="b-mini" onclick="verNaAgenda('${k}','${t}')">Ver na agenda</button>`;
     return `<tr><td><b>${c.nome}</b></td><td><span class="pt t-${t}" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px"></span>${NOME[t]}</td><td>${c.loc}</td><td>${m.enviado?dpt(m.enviado):'—'}</td><td>${est}</td><td class="ac">${ac}<button class="b-mini" onclick="abrirCliente('${k}')">Abrir cliente</button></td></tr>`;}).join('')||'<tr><td colspan="6" class="vazio">Nada</td></tr>';
 }
-function abrirCliente(k){CLI=k;SEL=null;document.getElementById('sel_cli').value=k;aba('datas');scrollTo(0,0);}
+function abrirCliente(k){CLI=k;SEMD.visita=SEMD.colocacao=0;SEL=null;document.getElementById('sel_cli').value=k;aba('datas');scrollTo(0,0);}
 function desenharHorario(){
   const N=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
   let h=linhaHoras();
@@ -528,46 +536,64 @@ function desenharHorario(){
   });
   document.getElementById('hr').innerHTML=h;
 }
-function trocarCliente(c){CLI=c;desenhar();}
+function trocarCliente(c){CLI=c;SEMD.visita=SEMD.colocacao=0;desenhar();}
 
 // ---------- bloco de marcação nas Datas ----------
 const NOME={visita:'Visita',colocacao:'Colocação'};
+const SEMD={visita:0,colocacao:0}, ABERTO=new Set();
+function semD(t,n){SEMD[t]=n?SEMD[t]+n:0;fecharPop();desenhar();}
+function abrirMarcar(t){const k=CLI+'|'+t;ABERTO.has(k)?ABERTO.delete(k):ABERTO.add(k);COLAP.delete(k);desenhar();}
 function blocoMarcacao(tipo){
-  const m=CLIENTES[CLI][tipo], el=document.getElementById('mk_'+tipo);
+  const m=CLIENTES[CLI][tipo], el=document.getElementById('mk_'+tipo), key=CLI+'|'+tipo;
   const link='https://marcar.atelier.pt/'+(tipo==='visita'?'k7Qm2xT9':'r4Lp8wZ3');
-  const fx=COLAP.has(CLI+'|'+tipo);
+  document.querySelector('#gl_'+tipo+' span').textContent=m.estado==='nada'?'Gerar link':'Novo link';
+  // sem link e sem marcação: as Datas ficam como sempre, até se carregar em «Marcar»
+  const mostra=m.estado!=='nada'||ABERTO.has(key);
+  document.getElementById('mm_'+tipo).style.display=mostra?'none':'';
+  el.style.display=mostra?'':'none';
+  if(!mostra){el.innerHTML='';return limpaCampo(tipo,m);}
+  const fx=COLAP.has(key);
+  const APAGAR=`<button class="b-mini" onclick="apagarRespostas('${tipo}')">Apagar respostas</button>${AJ('Apaga as horas que o cliente deu'+(m.estado==='marcada'?' e desmarca':'')+'. O mesmo link volta a abrir para ele escolher outra vez.')}`;
   let h=`<div class="mk-l${fx?' fx':''}"><button class="mk-tg" type="button" onclick="colapsar('${tipo}')" title="${fx?'Mostrar':'Esconder'}">${fx?'▸':'▾'}</button><span class="mk-tit">Marcação</span>`+
     (m.de?`<span class="chip nada" title="Os dias em que o cliente pode escolher">${dpt(m.de)} a ${dpt(m.ate)}</span>`:'');
-  const APAGAR=`<button class="b-mini" onclick="apagarRespostas('${tipo}')">Apagar respostas</button>${AJ('Apaga as horas que o cliente deu'+(m.estado==='marcada'?' e desmarca':'')+'. O mesmo link volta a abrir para ele escolher outra vez.')}`;
-  // sem link: as Datas ficam como sempre; só o botão «Gerar link» no título da fase
-  document.querySelector('#gl_'+tipo+' span').textContent=m.estado==='nada'?'Gerar link':'Novo link';
-  el.style.display=m.estado==='nada'?'none':'';
-  if(m.estado==='nada'){el.innerHTML='';}
+  if(m.estado==='nada')
+    h+=`<span class="chip nada">por marcar</span><span class="esp"></span><button class="b-mini" onclick="abrirMarcar('${tipo}')">Fechar</button>`;
   else if(m.estado==='enviado')
     h+=`<span class="chip env">Link enviado ${dpt(m.enviado)}</span><span class="chip nada">sem resposta</span><span class="esp"></span>
         <button class="b-mini" onclick="anular('${tipo}')">Anular</button>`;
   else if(m.estado==='respondeu')
     h+=`<span class="chip resp">Respondeu</span><span class="esp"></span>
         <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button>${APAGAR}`;
-  else
-    h+=`<span class="chip ok">✓ Marcada ${dpt(m.quando[0])}, ${hhmm(m.quando[1])}</span><span class="esp"></span>
-        <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button><button class="b-mini" onclick="desmarcar('${tipo}')">Desmarcar</button>${m.disp?APAGAR:''}`;
-  const temDisp=(m.estado==='respondeu'||m.estado==='marcada')&&m.disp&&m.disp.length;
-  if(m.estado==='nada'){}else h+=`</div>`;
-  h+=`<div class="mk-resto"${fx?' hidden':''}>`;
+  else{const ds=m.dias||[m.quando[0]];
+    h+=`<span class="chip ok">✓ Marcada ${ds.length>1?dpt(ds[0])+' a '+dpt(ds[ds.length-1]):dpt(ds[0])}, ${hhmm(m.quando[1])}</span><span class="esp"></span>
+        <button class="b-mini" onclick="verNaAgenda('${CLI}','${tipo}')">Ver na agenda</button><button class="b-mini" onclick="desmarcar('${tipo}')">Desmarcar</button>${m.disp?APAGAR:''}`;}
+  h+=`</div><div class="mk-resto"${fx?' hidden':''}>`;
   if(m.estado!=='nada'&&m.enviado)
     h+=`<div class="mk-link"><input readonly id="lk_${tipo}" value="${link}" onclick="this.select()"><button class="b-mini" onclick="copiar('${tipo}',this)">Copiar link</button></div>`;
-  if(temDisp)
-    h+=`<div class="mk-sub"><span class="lg s"></span>Horas que deu${m.estado==='marcada'?'<span class="lg mc"></span>Marcado':''} </div><div class="mk-grelha"><div class="sg" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
+  const seg=addD(HOJE,SEMD[tipo]*7-((HOJE.getDay()+6)%7)), fim=addD(seg,13);
+  const temDisp=m.disp&&m.disp.length;
+  h+=`<div class="mk-sub">
+      <button class="b-mini" onclick="semD('${tipo}',-1)">‹</button><button class="b-mini" onclick="semD('${tipo}',0)">Hoje</button><button class="b-mini" onclick="semD('${tipo}',1)">›</button>
+      <b style="color:#33424f;margin:0 8px">${seg.getDate()} ${MES[seg.getMonth()]} – ${fim.getDate()} ${MES[fim.getMonth()]}</b><span class="esp" style="flex:1"></span>
+      ${temDisp?'<span class="lg s"></span>Horas que deu':''}${m.estado==='marcada'?'<span class="lg mc"></span>Marcado':''}<span class="lg oc"></span>Outras marcações
+      ${AJ('Arrasta sobre as horas (ou clica numa) para marcar '+CLIENTES[CLI].nome+'. Aqui só se marca este cliente; os outros marcam-se nas Marcações.')}</div>
+    <div class="mk-grelha"><div class="sg modo-sel" id="mg_${tipo}" data-cli="${CLI}" data-tipo="${tipo}" style="--kh:12px;--kg:3px"></div></div>`;
   h+='</div>';
-  if(m.estado!=='nada')el.innerHTML=h;
-  if(temDisp){
-    const q=m.estado==='marcada'?m.quando:null, dq=q?(EVENTOS.find(e=>e.cli===CLI&&e.tipo===tipo)||{}).dur||DUR[tipo]:0;
-    const cel=(d,ds,x)=>q&&ds===q[0]&&x>=q[1]&&x<q[1]+dq?['mc']:fechado(d,x)?['fx']:bloqueado(ds,x)?['bq']:m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2])?['s']:[''];
-    const d0=new Date(m.disp.map(v=>v[0]).sort()[0]+'T00:00'), s0=addD(d0,-((d0.getDay()+6)%7));
-    const w0=q?new Date(q[0]+'T00:00'):d0, sq=addD(w0,-((w0.getDay()+6)%7)), ini=sq<s0?sq:s0;
-    document.getElementById('mg_'+tipo).innerHTML=grelhaSemana(ini,cel)+grelhaSemana(addD(ini,7),cel);
-  }
+  el.innerHTML=h;
+  const meu=e=>e.cli===CLI&&e.tipo===tipo;
+  const cel=(d,ds,x)=>{
+    const ev=EVENTOS.find(e=>e.d===ds&&x>=e.h&&x<e.h+e.dur);
+    if(ev&&meu(ev))return['mc','',`${NOME[tipo]} marcada ${hhmm(ev.h)}–${hhmm(ev.h+ev.dur)}`];
+    if(ev)return['oc','',`${NOME[ev.tipo]} · ${ev.nome} · ${hhmm(ev.h)}–${hhmm(ev.h+ev.dur)}`];
+    if(fechado(d,x))return['fx'];
+    if(bloqueado(ds,x))return['bq'];
+    if(temDisp&&m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2]))return['s','','Horas que o cliente deu'];
+    return[''];
+  };
+  document.getElementById('mg_'+tipo).innerHTML=grelhaSemana(seg,cel)+grelhaSemana(addD(seg,7),cel);
+  limpaCampo(tipo,m);
+}
+function limpaCampo(tipo,m){
   const f=document.getElementById(tipo==='visita'?'d_data_visita':'guia_c_0');
   if(m.estado==='marcada')f.value=tipo==='visita'?m.quando[0]+'T'+hhmm(m.quando[1]):m.quando[0];
   else if(!m.manual)f.value='';
@@ -587,6 +613,7 @@ function criarLink(t){
     <div class="bts"><button class="b-cinza" onclick="fecharPop()">Cancelar</button><button class="b-azul" onclick="gerarLink('${t}')">Gerar</button></div>`;
   document.body.appendChild(p);
   const r=document.getElementById('gl_'+t).getBoundingClientRect();
+  ABERTO.add(CLI+'|'+t);
   p.style.left=Math.max(8,r.right-290)+'px'; p.style.top=(r.bottom+6)+'px';
 }
 function gerarLink(t){
@@ -596,7 +623,7 @@ function gerarLink(t){
   CLIENTES[CLI][t]={estado:'enviado',enviado:iso(HOJE),de,ate}; fecharPop(); desenhar();
 }
 function anular(t){CLIENTES[CLI][t]={estado:'nada'};desenhar();}
-function desmarcar(t){const c=CLIENTES[CLI],m=c[t];EVENTOS=EVENTOS.filter(e=>!(e.cli===CLI&&e.tipo===t));c[t]=m.disp?{estado:'respondeu',enviado:m.enviado,de:m.de,ate:m.ate,disp:m.disp}:{estado:'nada'};desenhar();}
+function desmarcar(t){const c=CLIENTES[CLI],m=c[t];EVENTOS=EVENTOS.filter(e=>!(e.cli===CLI&&e.tipo===t));c[t]=m.disp?{estado:'respondeu',enviado:m.enviado,de:m.de,ate:m.ate,disp:m.disp}:m.enviado?{estado:'enviado',enviado:m.enviado,de:m.de,ate:m.ate}:{estado:'nada'};desenhar();}
 function copiar(t,b){const i=document.getElementById('lk_'+t);i.select();
   (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(()=>document.execCommand('copy'));
   b.textContent='✓ Copiado';setTimeout(()=>b.textContent='Copiar link',1500);}
@@ -623,27 +650,37 @@ function listas(){
   return {resp,esp};
 }
 function dias(a){return Math.round((HOJE-new Date(a+'T00:00'))/864e5);}
+let ALVO=null;   // o cliente procurado: a próxima marcação já vem com ele
+const _n=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function desenharLado(){
-  const {resp,esp}=listas();
+  const q=_n((document.getElementById('mc_q')||{}).value||'');
+  const bate=k=>!q||_n(CLIENTES[k].nome+' '+CLIENTES[k].loc).includes(q);
+  let {resp,esp}=listas();
+  const todos=resp.length; resp=resp.filter(r=>bate(r.k)); esp=esp.filter(r=>bate(r.k));
   document.getElementById('n_resp').textContent=resp.length;
   document.getElementById('n_esp').textContent=esp.length;
-  document.getElementById('nav_badge').textContent=resp.length||'';
-  document.getElementById('nav_badge').style.display=resp.length?'':'none';
-  
-  
+  document.getElementById('nav_badge').textContent=todos||'';
+  document.getElementById('nav_badge').style.display=todos?'':'none';
+  const nome=k=>`<b class="lnk" title="Abrir o cliente" onclick="event.stopPropagation();abrirCliente('${k}')">${CLIENTES[k].nome}</b>`;
+  // ao procurar, aparecem também os clientes sem link: escolhe-se e marca-se na agenda
+  const ja=new Set([...resp,...esp].map(r=>r.k));
+  const outros=q?Object.keys(CLIENTES).filter(k=>bate(k)&&!ja.has(k)):[];
+  document.getElementById('l_outros').innerHTML=outros.length?`<div class="mc-grupo">Outros clientes <span class="n">${outros.length}</span></div>`+outros.map(k=>
+    `<div class="mc-item${ALVO===k?' sel':''}" onclick="alvo('${k}')"><span class="pt" style="background:#c3ced9"></span><div>${nome(k)}<small>${CLIENTES[k].loc}</small></div><span class="tag">${ALVO===k?'a marcar':''}</span></div>`).join('')+'<div style="height:14px"></div>':'';
   document.getElementById('l_resp').innerHTML=resp.length?resp.map(({k,t,m})=>{
-    const c=CLIENTES[k], s=SEL&&SEL.cli===k&&SEL.tipo===t;
+    const s=SEL&&SEL.cli===k&&SEL.tipo===t;
     return `<div class="mc-item${s?' sel':''}" onclick="selecionar('${k}','${t}')"><span class="pt" style="background:${corDe(k,t)}"></span>
-      <div><b class="lnk" title="Abrir o cliente" onclick="event.stopPropagation();abrirCliente('${k}')">${c.nome}</b><small>${NOME[t]} · ${c.loc}</small></div><span class="tag">${m.disp.length} int.</span></div>`;}).join('')
+      <div>${nome(k)}<small>${NOME[t]} · ${CLIENTES[k].loc}</small></div><span class="tag">${m.disp.length} int.</span></div>`;}).join('')
     :'<div class="vazio">Ninguém</div>';
   document.getElementById('l_esp').innerHTML=esp.length?esp.map(({k,t,m})=>{
-    const c=CLIENTES[k], n=dias(m.enviado);
-    return `<div class="mc-item espera"><span class="pt t-${t}"></span>
-      <div><b class="lnk" title="Abrir o cliente" onclick="event.stopPropagation();abrirCliente('${k}')">${c.nome}</b><small>${NOME[t]} · ${c.loc}</small></div><span class="tag">${n===0?'hoje':'há '+n+(n>1?' dias':' dia')}</span></div>`;}).join('')
+    const n=dias(m.enviado);
+    return `<div class="mc-item espera${ALVO===k?' sel':''}" onclick="alvo('${k}')"><span class="pt t-${t}"></span>
+      <div>${nome(k)}<small>${NOME[t]} · ${CLIENTES[k].loc}</small></div><span class="tag">${n===0?'hoje':'há '+n+(n>1?' dias':' dia')}</span></div>`;}).join('')
     :'<div class="vazio">Ninguém</div>';
 }
+function alvo(k){ALVO=ALVO===k?null:k;SEL=null;fecharPop();desenhar();}
 function selecionar(k,t){
-  SEL=(SEL&&SEL.cli===k&&SEL.tipo===t)?null:{cli:k,tipo:t};
+  SEL=(SEL&&SEL.cli===k&&SEL.tipo===t)?null:{cli:k,tipo:t}; ALVO=SEL?k:null;
   if(SEL){ // vai para a semana do primeiro intervalo
     const d=new Date(CLIENTES[k][t].disp[0][0]+'T00:00'); SEM=Math.floor((d-HOJE)/(7*864e5));
   }
@@ -660,14 +697,14 @@ function semana(n){SEM=n?SEM+n:0;MESV=null;fecharPop();desenhar();}
 // ---------- agenda: a grelha da página do cliente ----------
 const H0=8,H1=20, PASSO=.5;
 const HS=[];for(let x=H0;x<H1;x+=PASSO)HS.push(x);
-const CORES=['#2a9d8f','#8e44ad','#d35400','#2c7be5','#b5179e','#16a085'];
+const CORES=['#2a9d8f','#8e44ad','#e76f51','#d4a20a','#b5179e','#5c7c2b'];
 // FIXOS = fechado todas as semanas (dia da semana|hora); BLOQ = bloqueado só naquele dia (data|hora)
 const FIXOS=new Set(), BLOQ=new Set();
 const LIVRE=new Set();  // horas fechadas todas as semanas que se abriram só num dia (data|hora)
 HS.forEach(x=>{FIXOS.add('0|'+x); FIXOS.add('6|'+x); if(x<9||x>=19)for(let w=1;w<=5;w++)FIXOS.add(w+'|'+x);});
 HS.forEach(x=>BLOQ.add('2026-12-08|'+x));
 let MODO='marcar';
-function corDe(k,t){return '#8fb8de';}   // a mesma cor para todos
+function corDe(k,t){const ks=[...new Set(listas().resp.map(r=>r.k))];const i=ks.indexOf(k);return CORES[(i<0?0:i)%CORES.length];}   // uma cor por cliente
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const fechado=(d,x)=>FIXOS.has(d.getDay()+'|'+x)&&!LIVRE.has(iso(d)+'|'+x);
 const bloqueado=(ds,x)=>BLOQ.has(ds+'|'+x);
@@ -675,13 +712,13 @@ const bloqueado=(ds,x)=>BLOQ.has(ds+'|'+x);
 function grelhaSemana(seg,cel,evs,dh){
   const dom=addD(seg,6);
   let h=`<div class="sm"><div class="sm-t">${seg.getDate()} ${MES[seg.getMonth()]} – ${dom.getDate()} ${MES[dom.getMonth()]}</div><div class="cg"><div class="cg-h"><div style="height:34px;margin:0"></div>`+
-    HS.map(x=>`<div class="${x===H0?'':''}">${x%1?'':x+'h'}</div>`).join('')+'</div>';
+    HS.map(x=>`<div>${x%1?'':x+'h'}</div>`).join('')+'</div>';
   for(let i=0;i<7;i++){
     const d=addD(seg,i), ds=iso(d);
     h+=`<div class="cg-d" data-dia="${ds}"><div class="cg-dh${ds===iso(HOJE)?' hoje':''}" data-dia="${ds}">${dh?dh(d):DS[d.getDay()]+'<b>'+d.getDate()+'</b>'}</div>`;
-    HS.forEach(x=>{const [c,st]=cel(d,ds,x);h+=`<div class="k ${c}" data-x="${x}"${st?` style="${st}"`:''}></div>`;});
+    HS.forEach(x=>{const [c,st,ti]=cel(d,ds,x);h+=`<div class="k ${c}" data-x="${x}"${st?` style="${st}"`:''}${ti?` title="${ti}"`:''}></div>`;});
     (evs?evs(ds):[]).forEach(e=>{const i0=(e.h-H0)/PASSO, n=e.dur/PASSO;
-      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}" style="top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))" ${e.cli&&CLIENTES[e.cli]?` onclick="abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome} · ${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc} · clica para abrir o cliente"><b>${e.nome}</b>${hhmm(e.h)} · ${e.loc}</div>`;});
+      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}" style="top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` onclick="abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}"><i>${NOME[e.tipo]}</i><b>${e.nome}</b>${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
     h+='</div>';
   }
   return h+'</div></div>';
@@ -714,45 +751,50 @@ function desenharHorario(){
   el.innerHTML=grelhaSemana(addD(HOJE,0),(d,ds,x)=>[FIXOS.has(d.getDay()+'|'+x)?'fx':''],null,d=>`<b style="font-size:13px;margin-top:8px">${N[d.getDay()]}</b>`).replace(/<div class="sm-t">.*?<\/div>/,'');
   el.querySelectorAll('.cg-d').forEach(c=>c.dataset.wd=new Date(c.dataset.dia+'T00:00').getDay());
 }
-// ---------- arrastar: marcar ou bloquear ----------
+// ---------- arrastar: marcar ou bloquear (várias horas e vários dias) ----------
 let ARR=null;
 function celulas(col){return [...col.querySelectorAll('.k')];}
 document.addEventListener('mousedown',e=>{
+  if(e.button)return;
   const k=e.target.closest('.k'), dh=e.target.closest('.cg-dh');
-  const mg=e.target.closest('.mk-grelha .sg');            // nas Datas: clicar numa hora que o cliente deu
-  if(mg){ if(k){e.preventDefault();abrirPop(e,mg.dataset.cli,mg.dataset.tipo,k.parentNode.dataset.dia,+k.dataset.x,null,k,'marcar');} return; }
-  const caixa=e.target.closest('#cal,#hr'); if(!caixa)return;
-  const horario=caixa.id==='hr';
+  const caixa=e.target.closest('#cal,#hr,.mk-grelha .sg'); if(!caixa)return;
+  const horario=caixa.id==='hr', datas=!!caixa.dataset.cli;
   if(dh&&horario){                                             // o dia todo, todas as semanas
     const col=dh.parentNode, pre=col.dataset.wd+'|';
     const on=!HS.every(x=>FIXOS.has(pre+x)); HS.forEach(x=>on?FIXOS.add(pre+x):FIXOS.delete(pre+x)); desenharCal(); desenharHorario(); desenharMes(); return;}
-  if(dh){                                                      // agenda: o dia todo como período
+  if(dh&&!datas){                                              // agenda: o dia todo como período
     const col=dh.parentNode; e.preventDefault(); fecharPop();
     celulas(col).forEach(c=>c.classList.add('pre'));
-    abrirPop(e,null,'visita',col.dataset.dia,H0,H1-H0,dh); return;}
+    abrirPop(e,ALVO,'visita',[col.dataset.dia],H0,H1-H0,dh); return;}
   if(!k)return;
   e.preventDefault(); fecharPop();
   const col=k.parentNode, x=+k.dataset.x;
   if(horario){
     const S=FIXOS, chave=xx=>col.dataset.wd+'|'+xx;
     ARR={tipo:'blq',S,chave,on:!S.has(chave(x)),col,horario}; pintarBlq(k); return;}
-  ARR={tipo:'marcar',col,x0:x,x1:x}; marcaPre();
+  const cols=[...caixa.querySelectorAll('.cg-d')], i=cols.indexOf(col);
+  ARR={tipo:'marcar',caixa,cols,datas,c0:i,c1:i,x0:x,x1:x}; marcaPre();
 });
 document.addEventListener('mouseover',e=>{
-  if(!ARR)return; const k=e.target.closest('.k'); if(!k||k.parentNode!==ARR.col)return;
-  if(ARR.tipo==='blq')pintarBlq(k); else{ARR.x1=+k.dataset.x; marcaPre();}
+  if(!ARR)return; const k=e.target.closest('.k'); if(!k)return;
+  if(ARR.tipo==='blq'){if(k.parentNode===ARR.col)pintarBlq(k);return;}
+  const i=ARR.cols.indexOf(k.parentNode); if(i<0)return;
+  ARR.c1=i; ARR.x1=+k.dataset.x; marcaPre();
 });
 document.addEventListener('mouseup',e=>{
   if(!ARR)return; const a=ARR; ARR=null;
   if(a.tipo==='blq'){desenharCal();desenharHorario();desenharMes();return;}
-  const ini=Math.min(a.x0,a.x1), fim=Math.max(a.x0,a.x1)+PASSO, ds=a.col.dataset.dia;
-  // quem pode a essa hora (o escolhido primeiro)
-  const {resp}=listas();
-  let r=SEL?resp.find(r=>r.k===SEL.cli&&r.t===SEL.tipo):resp.find(r=>r.m.disp.some(v=>v[0]===ds&&ini>=v[1]&&ini<v[2]));
-  abrirPop(e,r?r.k:null,r?r.t:'visita',ds,ini,fim-ini,a.col.querySelectorAll('.k')[(ini-H0)/PASSO]);
+  const ini=Math.min(a.x0,a.x1), fim=Math.max(a.x0,a.x1)+PASSO;
+  const dias=a.cols.slice(Math.min(a.c0,a.c1),Math.max(a.c0,a.c1)+1).map(c=>c.dataset.dia);
+  const anc=a.cols[Math.max(a.c0,a.c1)].querySelectorAll('.k')[(ini-H0)/PASSO];
+  if(a.datas){abrirPop(e,a.caixa.dataset.cli,a.caixa.dataset.tipo,dias,ini,fim-ini>PASSO?fim-ini:null,anc,'marcar',true);return;}
+  // quem pode a essa hora (o escolhido ou o procurado primeiro)
+  const {resp}=listas(), ds=dias[0];
+  let r=SEL?resp.find(r=>r.k===SEL.cli&&r.t===SEL.tipo):ALVO?null:resp.find(r=>r.m.disp.some(v=>v[0]===ds&&ini>=v[1]&&ini<v[2]));
+  abrirPop(e,r?r.k:ALVO,r?r.t:'visita',dias,ini,fim-ini,anc);
 });
-function marcaPre(){const a=Math.min(ARR.x0,ARR.x1),b=Math.max(ARR.x0,ARR.x1);
-  celulas(ARR.col).forEach(c=>c.classList.toggle('pre',+c.dataset.x>=a&&+c.dataset.x<=b));}
+function marcaPre(){const a=Math.min(ARR.x0,ARR.x1),b=Math.max(ARR.x0,ARR.x1),c0=Math.min(ARR.c0,ARR.c1),c1=Math.max(ARR.c0,ARR.c1);
+  ARR.cols.forEach((col,i)=>celulas(col).forEach(c=>c.classList.toggle('pre',i>=c0&&i<=c1&&+c.dataset.x>=a&&+c.dataset.x<=b)));}
 function pintarBlq(k){const c=ARR.chave(k.dataset.x); ARR.on?ARR.S.add(c):ARR.S.delete(c);
   k.className='k '+(ARR.on?(ARR.horario?'fx':'bq'):''); k.removeAttribute('style');}
 
@@ -760,9 +802,10 @@ function pintarBlq(k){const c=ARR.chave(k.dataset.x); ARR.on?ARR.S.add(c):ARR.S.
 function fecharPop(){const p=document.getElementById('pop');if(p)p.remove();}
 const AJ=t=>`<button class="b-ajuda" type="button" title="${t}" onclick="event.stopPropagation()">?</button>`;
 let POP=null;
-function abrirPop(ev,k,t,d,hIni,dur,ancora,passo){
+function abrirPop(ev,k,t,dias,hIni,dur,ancora,passo,fixo){
   fecharPop();
-  POP={k,t,d,ini:hIni,dur:dur||PASSO,ancora:ancora||ev.target,passo:passo||'escolha',quanto:'dia'};
+  if(!Array.isArray(dias))dias=[dias];
+  POP={k,t,dias,d:dias[0],ini:hIni,dur:dur||PASSO,ancora:ancora||ev.target,passo:passo||'escolha',quanto:'dia',fixo:!!fixo};
   if(passo==='marcar')POP.dur=dur||DUR[t];
   const p=document.createElement('div'); p.className='pop'; p.id='pop';
   p.addEventListener('mousedown',e=>e.stopPropagation());
@@ -770,42 +813,38 @@ function abrirPop(ev,k,t,d,hIni,dur,ancora,passo){
   ev.stopPropagation&&ev.stopPropagation();
 }
 function horasDoPop(){const r=[];for(let x=POP.ini;x<POP.ini+POP.dur;x+=PASSO)r.push(x);return r;}
-function tudoFechado(){const d=new Date(POP.d+'T00:00');return horasDoPop().every(x=>fechado(d,x)||bloqueado(POP.d,x));}
-function algumFixo(){const d=new Date(POP.d+'T00:00');return horasDoPop().some(x=>fechado(d,x));}
+function tudoFechado(){return POP.dias.every(ds=>{const d=new Date(ds+'T00:00');return horasDoPop().every(x=>fechado(d,x)||bloqueado(ds,x));});}
+function cliDoNome(v){const e=Object.entries(CLIENTES).find(([k,c])=>_n(c.nome)===_n(v.trim()));return e?e[0]:'';}
 function desenharPop(){
-  const p=document.getElementById('pop'), P=POP;
+  const p=document.getElementById('pop'), P=POP, um=P.dias.length===1;
   const dia=new Date(P.d+'T00:00'), wd=['domingo','segunda','terça','quarta','quinta','sexta','sábado'][dia.getDay()];
-  let h=`<p style="margin:0 0 10px;font-weight:bold;color:#1d2733;font-size:14px">${dpt(P.d)} · ${hhmm(P.ini)}–${hhmm(P.ini+P.dur)}</p>`;
+  const quando=um?dpt(P.d):dpt(P.d)+' a '+dpt(P.dias[P.dias.length-1]);
+  let h=`<p style="margin:0 0 10px;font-weight:bold;color:#1d2733;font-size:14px">${quando} · ${hhmm(P.ini)}–${hhmm(P.ini+P.dur)}</p>`;
   if(P.passo==='escolha'){
-    const fe=tudoFechado();
     h+=`<div class="esc">
       <button onclick="passo('marcar')">Marcar</button>
-      ${fe?`<button onclick="passo('desbloquear')">Desbloquear</button>`
-          :`<button onclick="passo('bloquear')">Bloquear</button>`}
+      ${tudoFechado()?`<button onclick="passo('desbloquear')">Desbloquear</button>`:`<button onclick="passo('bloquear')">Bloquear</button>`}
     </div><div class="bts"><button class="b-cinza" onclick="fecharPop();desenharCal()">Cancelar</button></div>`;
   }else if(P.passo==='bloquear'||P.passo==='desbloquear'){
-    const blq=P.passo==='bloquear';
-    const ops=blq?[['dia','Só neste dia','Bloqueia estas horas só em '+dpt(P.d)+'.'],
-                   ['ate','Todas as '+wd+'s até…','Bloqueia estas horas todas as '+wd+'s, até ao dia que escolheres.'],
-                   ['sempre','Todas as '+wd+'s','Bloqueia estas horas todas as semanas, sem fim. Muda-se em Horário.']]
-                 :[['dia','Só neste dia','Abre estas horas só em '+dpt(P.d)+'. Nas outras semanas fica como está.'],
-                   ['sempre','Todas as '+wd+'s','Abre estas horas todas as semanas. Muda-se em Horário.']];
-    h+=`<div class="esc">`+ops.map(([v,l,a])=>`<button class="${P.quanto===v?'on':''}" onclick="POP.quanto='${v}';desenharPop()">${l}</button>`+
+    const blq=P.passo==='bloquear', ws=um?'as '+wd+'s':'as semanas, nestes dias';
+    const ops=blq?[['dia',um?'Só neste dia':'Só nestes dias'],['ate','Todas '+ws+' até…'],['sempre','Todas '+ws]]
+                 :[['dia',um?'Só neste dia':'Só nestes dias'],['sempre','Todas '+ws]];
+    h+=`<div class="esc">`+ops.map(([v,l])=>`<button class="${P.quanto===v?'on':''}" onclick="POP.quanto='${v}';desenharPop()">${l}</button>`+
         (v==='ate'&&P.quanto==='ate'?`<input type="date" id="p_ate" value="${iso(addD(dia,28))}">`:'')).join('')+`</div>
       <div class="bts"><button class="b-cinza" onclick="passo('escolha')">Voltar</button><button class="b-azul" onclick="${blq?'bloquear':'desbloquear'}()">${blq?'Bloquear':'Desbloquear'}</button></div>`;
   }else{
     const k=P.k&&CLIENTES[P.k]?P.k:'';
-    const clis=Object.entries(CLIENTES).sort((a,b)=>a[1].nome.localeCompare(b[1].nome)).map(([kk,c])=>`<option value="${kk}"${kk===k?' selected':''}>${c.nome}</option>`).join('');
     const pj=k&&CLIENTES[k].projs||[];
     let horas='';HS.forEach(x=>horas+=`<option value="${x}"${x===P.ini?' selected':''}>${hhmm(x)}</option>`);
     const durs=[.5,1,1.5,2,3,4,5,6,8,12].map(x=>`<option value="${x}"${x===P.dur?' selected':''}>${hpt(x)}</option>`).join('');
-    h+=`<div style="margin-bottom:10px"><label>Cliente </label><select id="p_c" onchange="POP.k=this.value;desenharPop()">${k?'':'<option value="" selected>—</option>'}${clis}</select></div>
-      ${pj.length>1?`<div style="margin-bottom:10px"><label>Projeto </label><select id="p_p">${pj.map(x=>`<option>${x}</option>`).join('')}</select></div>`:''}
-      <div class="lin2"><div><label>Tipo </label><select id="p_t" onchange="POP.t=this.value">${['visita','colocacao'].map(x=>`<option value="${x}"${x===P.t?' selected':''}>${NOME[x]}</option>`).join('')}</select></div>
-        <div><label>Duração </label><select id="p_d">${durs}</select></div></div>
-      <div class="lin2"><div><label>Hora </label><select id="p_h">${horas}</select></div><div></div></div>
-      <label style="font-size:12px;color:#33424f;margin:0 0 12px"><input type="checkbox" checked style="width:auto"> Avisar o cliente ${AJ('Manda ao cliente a confirmação com o dia e a hora, pelo mesmo meio por onde foi o link.')}</label>
-      <div class="bts"><button class="b-cinza" onclick="passo('escolha')">Voltar</button><button class="b-azul" onclick="marcar('${P.d}')">Marcar</button></div>`;
+    h+=(P.fixo?`<p style="color:#1d2733;margin:-4px 0 10px"><b>${CLIENTES[k].nome}</b> · ${NOME[P.t]}</p>`:
+        `<div style="margin-bottom:10px"><label>Cliente</label><input id="p_c" list="dl_cli" placeholder="Procurar cliente…" value="${k?CLIENTES[k].nome:''}" onchange="POP.k=cliDoNome(this.value);desenharPop()" autocomplete="off">
+         <datalist id="dl_cli">${Object.values(CLIENTES).sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<option value="${c.nome}">${c.loc}</option>`).join('')}</datalist></div>`)+
+      `${pj.length>1?`<div style="margin-bottom:10px"><label>Projeto</label><select id="p_p">${pj.map(x=>`<option>${x}</option>`).join('')}</select></div>`:''}
+      <div class="lin2">${P.fixo?'':`<div><label>Tipo</label><select id="p_t" onchange="POP.t=this.value">${['visita','colocacao'].map(x=>`<option value="${x}"${x===P.t?' selected':''}>${NOME[x]}</option>`).join('')}</select></div>`}
+        <div><label>Hora</label><select id="p_h">${horas}</select></div><div><label>Duração${um?'':' por dia'}</label><select id="p_d">${durs}</select></div></div>
+      <label style="font-size:12px;color:#33424f;margin:0 0 12px"><input type="checkbox" checked style="width:auto"> Avisar o cliente ${AJ('Manda ao cliente a confirmação com o dia e a hora.')}</label>
+      <div class="bts">${P.fixo?`<button class="b-cinza" onclick="fecharPop();desenhar()">Cancelar</button>`:`<button class="b-cinza" onclick="passo('escolha')">Voltar</button>`}<button class="b-azul" onclick="marcar()">Marcar</button></div>`;
   }
   p.innerHTML=h;
   const r=P.ancora.getBoundingClientRect(), H=p.offsetHeight;
@@ -814,32 +853,36 @@ function desenharPop(){
 }
 function passo(q){POP.passo=q;POP.quanto='dia';if(q==='marcar'&&POP.dur<=PASSO)POP.dur=DUR[POP.t];desenharPop();}
 function bloquear(){
-  const P=POP, dia=new Date(P.d+'T00:00'), hs=horasDoPop();
-  if(P.quanto==='sempre')hs.forEach(x=>FIXOS.add(dia.getDay()+'|'+x));
-  else{const fim=P.quanto==='ate'?new Date(document.getElementById('p_ate').value+'T00:00'):dia;
-    for(let d=dia;d<=fim;d=addD(d,7))hs.forEach(x=>{BLOQ.add(iso(d)+'|'+x);LIVRE.delete(iso(d)+'|'+x);});}
+  const P=POP, hs=horasDoPop();
+  P.dias.forEach(ds=>{const dia=new Date(ds+'T00:00');
+    if(P.quanto==='sempre')hs.forEach(x=>FIXOS.add(dia.getDay()+'|'+x));
+    else{const fim=P.quanto==='ate'?new Date(document.getElementById('p_ate').value+'T00:00'):dia;
+      for(let d=dia;d<=fim;d=addD(d,7))hs.forEach(x=>{BLOQ.add(iso(d)+'|'+x);LIVRE.delete(iso(d)+'|'+x);});}});
   fecharPop(); desenhar();
 }
 function desbloquear(){
-  const P=POP, dia=new Date(P.d+'T00:00'), hs=horasDoPop();
-  hs.forEach(x=>{BLOQ.delete(P.d+'|'+x);
-    if(P.quanto==='sempre')FIXOS.delete(dia.getDay()+'|'+x);
-    else if(FIXOS.has(dia.getDay()+'|'+x))LIVRE.add(P.d+'|'+x);});
+  const P=POP, hs=horasDoPop();
+  P.dias.forEach(ds=>{const dia=new Date(ds+'T00:00');
+    hs.forEach(x=>{BLOQ.delete(ds+'|'+x);
+      if(P.quanto==='sempre')FIXOS.delete(dia.getDay()+'|'+x);
+      else if(FIXOS.has(dia.getDay()+'|'+x))LIVRE.add(ds+'|'+x);});});
   fecharPop(); desenhar();
 }
-function marcar(d){
-  const k=document.getElementById('p_c').value, t=document.getElementById('p_t').value;
+function marcar(){
+  const P=POP, k=P.fixo?P.k:cliDoNome(document.getElementById('p_c').value);
+  if(!k){document.getElementById('p_c').focus();return;}
+  const t=P.fixo?P.t:document.getElementById('p_t').value;
   const h=+document.getElementById('p_h').value, dur=+document.getElementById('p_d').value;
-  if(!k)return;
   const c=CLIENTES[k], pj=document.getElementById('p_p'), ant=c[t];
   EVENTOS=EVENTOS.filter(e=>!(e.cli===k&&e.tipo===t));   // remarcar: sai a anterior
   EVENTOS.forEach(e=>e.novo=false);
-  EVENTOS.push({d,h,dur,tipo:t,nome:c.nome,loc:c.loc,cli:k,proj:pj?pj.value:'',novo:true});
-  c[t]={estado:'marcada',quando:[d,h],disp:ant.disp,enviado:ant.enviado,de:ant.de,ate:ant.ate};
+  P.dias.forEach(d=>EVENTOS.push({d,h,dur,tipo:t,nome:c.nome,loc:c.loc,cli:k,proj:pj?pj.value:'',novo:true}));
+  c[t]={estado:'marcada',quando:[P.d,h],dias:P.dias,disp:ant.disp,enviado:ant.enviado,de:ant.de,ate:ant.ate};
   if(SEL&&SEL.cli===k&&SEL.tipo===t)SEL=null;
+  if(ALVO===k)ALVO=null;
   fecharPop(); desenhar();
 }
-document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.k')&&!e.target.closest('.cg-dh')&&!e.target.closest('.b-link')&&document.getElementById('pop')){fecharPop();desenharCal();}});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.k')&&!e.target.closest('.cg-dh')&&!e.target.closest('.b-link')&&!e.target.closest('.b-link2')&&document.getElementById('pop')){fecharPop();desenharCal();}});
 
 // ---------- mês ----------
 let MESV=null;   // null = o mês da agenda
@@ -857,7 +900,7 @@ function desenharMes(){
     const ds=iso(d), fe=HS.every(x=>fechado(d,x)||bloqueado(ds,x));
     const cls=['md',d.getMonth()!==m0.getMonth()?'fora':'',d>=seg&&d<=fimV?'vis':'',fe?'fe':'',ds===iso(HOJE)?'hoje':''].join(' ');
     const pts=quem.filter(r=>r.m.disp.some(v=>v[0]===ds)).map(r=>`<i style="background:${corDe(r.k,r.t)}" title="${CLIENTES[r.k].nome}"></i>`).join('');
-    const evs=EVENTOS.filter(e=>e.d===ds).sort((a,b)=>a.h-b.h).map(e=>`<span class="me ${e.tipo}"${e.cli&&CLIENTES[e.cli]?` onclick="event.stopPropagation();abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${e.loc}">${hhmm(e.h)} ${e.nome}</span>`).join('');
+    const evs=EVENTOS.filter(e=>e.d===ds).sort((a,b)=>a.h-b.h).map(e=>`<span class="me ${e.tipo}"${e.cli&&CLIENTES[e.cli]?` onclick="event.stopPropagation();abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${e.loc}"><b>${e.tipo==='visita'?'Visita':'Colocação'}</b> ${hhmm(e.h)}–${hhmm(e.h+e.dur)} ${e.nome}</span>`).join('');
     h+=`<div class="${cls}" onclick="irPara('${ds}')"><div class="n">${d.getDate()}<span class="pts">${pts}</span></div>${evs}</div>`;
   }
   document.getElementById('mes').innerHTML=h;
