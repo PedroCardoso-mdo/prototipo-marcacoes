@@ -93,10 +93,11 @@
 .k.fx{background:#e3e7ec;box-shadow:none;cursor:default}
 .k.bq{background:repeating-linear-gradient(135deg,#c3cad3 0 3px,#e3e7ec 3px 6px);box-shadow:none}
 .k.s{background:var(--azul);box-shadow:none}
-.k.mc{background:#1f9d55;box-shadow:none}
+.k.mc{background:#fff}
+.k.s.mc{background:var(--azul)}
 .mk-sub .lg{width:11px;height:11px;border-radius:3px;display:inline-block;margin-left:6px}
 .mk-sub .lg:first-child{margin-left:0}
-.lg.s{background:var(--azul)}.lg.mc{background:#1f9d55}
+.lg.s{background:var(--azul)}.lg.mc{background:#fff;box-shadow:inset 0 0 0 2px #1d2733}
 .k.pre{box-shadow:inset 0 0 0 2px #1d2733}
 .k.cl{box-shadow:none}
 .modo-blq .k,.modo-blq .k.fx,.modo-sel .k,.modo-sel .k.fx{cursor:crosshair}
@@ -104,7 +105,7 @@
 .ev2 b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev2 i{display:block;font-style:normal;font-size:9.5px;text-transform:uppercase;letter-spacing:.3px;opacity:.85}
 .k.oc{background:#9aa5b1;box-shadow:none}
-.lg.oc{background:#9aa5b1}
+.lg.oc{background:linear-gradient(90deg,#2a9d8f 0 33%,#8e44ad 33% 66%,#e76f51 66%)}
 .ev2.visita{background:#2E6CA4}.ev2.colocacao{background:#b8742a}
 .ev2.novo{outline:2px solid #1f7a44;outline-offset:1px}
 .modos{display:inline-flex;background:#eef3f8;border-radius:8px;padding:2px}
@@ -583,8 +584,9 @@ function blocoMarcacao(tipo){
   const meu=e=>e.cli===CLI&&e.tipo===tipo;
   const cel=(d,ds,x)=>{
     const ev=EVENTOS.find(e=>e.d===ds&&x>=e.h&&x<e.h+e.dur);
-    if(ev&&meu(ev))return['mc','',`${NOME[tipo]} marcada ${hhmm(ev.h)}–${hhmm(ev.h+ev.dur)}`];
-    if(ev)return['oc','',`${NOME[ev.tipo]} · ${ev.nome} · ${hhmm(ev.h)}–${hhmm(ev.h+ev.dur)}`];
+    const deu=temDisp&&m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2]);
+    if(ev&&meu(ev))return[(deu?'s ':'')+'mc','box-shadow:inset 0 0 0 3px #1d2733',`${NOME[tipo]} marcada ${hhmm(ev.h)}–${hhmm(ev.h+ev.dur)}${deu?' · nas horas que deu':''}`];
+    if(ev)return['oc','background:'+corDe(ev.cli),`${NOME[ev.tipo]} · ${ev.nome} · ${hhmm(ev.h)}–${hhmm(ev.h+ev.dur)}`];
     if(fechado(d,x))return['fx'];
     if(bloqueado(ds,x))return['bq'];
     if(temDisp&&m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2]))return['s','','Horas que o cliente deu'];
@@ -697,14 +699,14 @@ function semana(n){SEM=n?SEM+n:0;MESV=null;fecharPop();desenhar();}
 // ---------- agenda: a grelha da página do cliente ----------
 const H0=8,H1=20, PASSO=.5;
 const HS=[];for(let x=H0;x<H1;x+=PASSO)HS.push(x);
-const CORES=['#2a9d8f','#8e44ad','#e76f51','#d4a20a','#b5179e','#5c7c2b'];
+const CORES=['#2a9d8f','#8e44ad','#e76f51','#c99a06','#b5179e','#5c7c2b','#2E6CA4','#b8742a','#c0392b','#16697a'];
 // FIXOS = fechado todas as semanas (dia da semana|hora); BLOQ = bloqueado só naquele dia (data|hora)
 const FIXOS=new Set(), BLOQ=new Set();
 const LIVRE=new Set();  // horas fechadas todas as semanas que se abriram só num dia (data|hora)
 HS.forEach(x=>{FIXOS.add('0|'+x); FIXOS.add('6|'+x); if(x<9||x>=19)for(let w=1;w<=5;w++)FIXOS.add(w+'|'+x);});
 HS.forEach(x=>BLOQ.add('2026-12-08|'+x));
 let MODO='marcar';
-function corDe(k,t){const ks=[...new Set(listas().resp.map(r=>r.k))];const i=ks.indexOf(k);return CORES[(i<0?0:i)%CORES.length];}   // uma cor por cliente
+function corDe(k,t){const i=Object.keys(CLIENTES).indexOf(k);return i<0?'#7b8794':CORES[i%CORES.length];}   // uma cor por cliente, sempre a mesma
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const fechado=(d,x)=>FIXOS.has(d.getDay()+'|'+x)&&!LIVRE.has(iso(d)+'|'+x);
 const bloqueado=(ds,x)=>BLOQ.has(ds+'|'+x);
@@ -718,7 +720,7 @@ function grelhaSemana(seg,cel,evs,dh){
     h+=`<div class="cg-d" data-dia="${ds}"><div class="cg-dh${ds===iso(HOJE)?' hoje':''}" data-dia="${ds}">${dh?dh(d):DS[d.getDay()]+'<b>'+d.getDate()+'</b>'}</div>`;
     HS.forEach(x=>{const [c,st,ti]=cel(d,ds,x);h+=`<div class="k ${c}" data-x="${x}"${st?` style="${st}"`:''}${ti?` title="${ti}"`:''}></div>`;});
     (evs?evs(ds):[]).forEach(e=>{const i0=(e.h-H0)/PASSO, n=e.dur/PASSO;
-      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}" style="top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` onclick="abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}"><i>${NOME[e.tipo]}</i><b>${e.nome}</b>${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
+      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}" style="background:${corDe(e.cli)};top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` onclick="abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)} · ${e.loc}"><i>${NOME[e.tipo]}</i><b>${e.nome}</b>${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
     h+='</div>';
   }
   return h+'</div></div>';
@@ -731,7 +733,7 @@ function desenharCal(){
   const cel=(d,ds,x)=>{
     if(fechado(d,x))return['fx'];
     if(bloqueado(ds,x))return['bq'];
-    const cs=quem.filter(r=>r.m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2])).map(r=>corDe(r.k,r.t));
+    const cs=quem.filter(r=>r.m.disp.some(v=>v[0]===ds&&x>=v[1]&&x<v[2])).map(r=>corDe(r.k,r.t)+'70');
     if(!cs.length)return[''];
     // um cliente: a cor toda; vários: às riscas, uma cor por cliente (vê-se a sobreposição)
     const g=cs.length===1?cs[0]:'linear-gradient(90deg,'+cs.map((c,i)=>`${c} ${i/cs.length*100}% ${(i+1)/cs.length*100}%`).join(',')+')';
@@ -900,7 +902,7 @@ function desenharMes(){
     const ds=iso(d), fe=HS.every(x=>fechado(d,x)||bloqueado(ds,x));
     const cls=['md',d.getMonth()!==m0.getMonth()?'fora':'',d>=seg&&d<=fimV?'vis':'',fe?'fe':'',ds===iso(HOJE)?'hoje':''].join(' ');
     const pts=quem.filter(r=>r.m.disp.some(v=>v[0]===ds)).map(r=>`<i style="background:${corDe(r.k,r.t)}" title="${CLIENTES[r.k].nome}"></i>`).join('');
-    const evs=EVENTOS.filter(e=>e.d===ds).sort((a,b)=>a.h-b.h).map(e=>`<span class="me ${e.tipo}"${e.cli&&CLIENTES[e.cli]?` onclick="event.stopPropagation();abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${e.loc}"><b>${e.tipo==='visita'?'Visita':'Colocação'}</b> ${hhmm(e.h)}–${hhmm(e.h+e.dur)} ${e.nome}</span>`).join('');
+    const evs=EVENTOS.filter(e=>e.d===ds).sort((a,b)=>a.h-b.h).map(e=>`<span class="me ${e.tipo}" style="background:${corDe(e.cli)}"${e.cli&&CLIENTES[e.cli]?` onclick="event.stopPropagation();abrirCliente('${e.cli}')"`:''} title="${NOME[e.tipo]} · ${e.nome}${e.proj?' · '+e.proj:''} · ${e.loc}"><b>${e.tipo==='visita'?'Visita':'Colocação'}</b> ${hhmm(e.h)}–${hhmm(e.h+e.dur)} ${e.nome}</span>`).join('');
     h+=`<div class="${cls}" onclick="irPara('${ds}')"><div class="n">${d.getDate()}<span class="pts">${pts}</span></div>${evs}</div>`;
   }
   document.getElementById('mes').innerHTML=h;
