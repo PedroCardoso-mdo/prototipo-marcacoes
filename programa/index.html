@@ -101,13 +101,14 @@
 .k.pre{box-shadow:inset 0 0 0 2px #1d2733}
 .k.cl{box-shadow:none}
 .modo-blq .k,.modo-blq .k.fx,.modo-sel .k,.modo-sel .k.fx{cursor:crosshair}
-.ev2{position:absolute;left:1px;right:1px;border-radius:4px;color:#fff;font-size:10.5px;line-height:1.2;padding:2px 4px;overflow:hidden;pointer-events:auto;cursor:pointer;z-index:2}
+.ev2{position:absolute;border-radius:4px;color:#fff;font-size:10.5px;line-height:1.2;padding:2px 4px;overflow:hidden;pointer-events:auto;cursor:pointer;z-index:2}
 .ev2 b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev2 i{display:block;font-style:normal;font-size:9.5px;text-transform:uppercase;letter-spacing:.3px;opacity:.85}
 .k.oc{background:#9aa5b1;box-shadow:none}
 .lg.oc{background:linear-gradient(90deg,#2a9d8f 0 33%,#8e44ad 33% 66%,#e76f51 66%)}
 .ev2.visita{background:#2E6CA4}.ev2.colocacao{background:#b8742a}
-.mk-grelha .ev2{pointer-events:none;left:7px;right:1px;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.cg-d{--evl:1px}.mk-grelha .cg-d{--evl:7px}
+.mk-grelha .ev2{pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .mk-grelha .k.s{background:#dce9f6;box-shadow:inset 4px 0 0 var(--azul)}
 .mk-sub .lg.s{background:#dce9f6;box-shadow:inset 3px 0 0 var(--azul)}
 .ev2.meu{outline:2px solid #1d2733;outline-offset:1px;z-index:3}
@@ -725,8 +726,17 @@ function grelhaSemana(seg,cel,evs,dh){
     const d=addD(seg,i), ds=iso(d);
     h+=`<div class="cg-d" data-dia="${ds}"><div class="cg-dh${ds===iso(HOJE)?' hoje':''}" data-dia="${ds}">${dh?dh(d):DS[d.getDay()]+'<b>'+d.getDate()+'</b>'}</div>`;
     HS.forEach(x=>{const [c,st,ti]=cel(d,ds,x);h+=`<div class="k ${c}" data-x="${x}"${st?` style="${st}"`:''}${ti?` title="${ti}"`:''}></div>`;});
-    (evs?evs(ds):[]).forEach(e=>{const i0=(e.h-H0)/PASSO, n=e.dur/PASSO;
-      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}${e.cls?' '+e.cls:''}" style="background:${e.bg||corDe(e.cli)};top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` onclick="abrirCliente('${e.cli}')"`:''} title="${e.rot||NOME[e.tipo]}${e.nome?' · '+e.nome:''}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)}${e.loc?' · '+e.loc:''}"><i>${e.rot||NOME[e.tipo]}</i>${e.nome?`<b>${e.nome}</b>`:''}${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
+    // o que se sobrepõe fica lado a lado: cada um na sua coluna, todos visíveis
+    const L=(evs?evs(ds):[]).slice().sort((a,b)=>a.h-b.h||b.dur-a.dur), fimC=[];
+    let grupo=[], gFim=-1;
+    const fecha=()=>{const n=Math.max(1,...grupo.map(e=>e._c+1));grupo.forEach(e=>e._n=n);grupo=[];fimC.length=0;};
+    L.forEach(e=>{ if(e.h>=gFim)fecha();
+      let c=fimC.findIndex(f=>f<=e.h); if(c<0)c=fimC.length; fimC[c]=e.h+e.dur; e._c=c;
+      grupo.push(e); gFim=Math.max(gFim,e.h+e.dur);});
+    fecha();
+    L.forEach(e=>{const i0=(e.h-H0)/PASSO, n=e.dur/PASSO;
+      const lw=`left:calc(var(--evl) + ${e._c} * (100% - var(--evl) - 1px) / ${e._n});width:calc((100% - var(--evl) - 1px) / ${e._n} - ${e._n>1?2:0}px);`;
+      h+=`<div class="ev2 ${e.tipo}${e.novo?' novo':''}${e.cls?' '+e.cls:''}" style="${lw}background:${e.bg||corDe(e.cli)};top:calc(34px + ${i0} * (var(--kh) + var(--kg)) + var(--kg));height:calc(${n} * (var(--kh) + var(--kg)) - var(--kg))"${e.cli&&CLIENTES[e.cli]?` onclick="abrirCliente('${e.cli}')"`:''} title="${e.rot||NOME[e.tipo]}${e.nome?' · '+e.nome:''}${e.proj?' · '+e.proj:''} · ${dpt(e.d)} ${hhmm(e.h)}–${hhmm(e.h+e.dur)}${e.loc?' · '+e.loc:''}"><i>${e.rot||NOME[e.tipo]}</i>${e.nome?`<b>${e.nome}</b>`:''}${hhmm(e.h)}–${hhmm(e.h+e.dur)}</div>`;});
     h+='</div>';
   }
   return h+'</div></div>';
